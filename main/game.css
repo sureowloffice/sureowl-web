@@ -121,7 +121,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#BFE3FF;font-family:In
 #bMute,#bMisi,#bPeta,#bCam,#kotaOn{display:none!important}
 #bMenu{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));pointer-events:auto;width:46px;height:46px;border-radius:14px;border:3px solid var(--ink);background:var(--krem);box-shadow:0 3px 0 var(--ink);font:900 22px Inter}
 #emoBar{left:118px!important;top:calc(10px + env(safe-area-inset-top))!important}
-#visitBar{top:calc(66px + env(safe-area-inset-top))!important}
+#visitBar{top:calc(236px + env(safe-area-inset-top))!important}
 #hZona{font:800 11px Inter;color:#5A4630;margin-top:2px}
 #babCard{top:calc(122px + env(safe-area-inset-top))!important}
 #ctl #bAksi{right:0;bottom:0;width:104px;height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font:800 11px Inter!important;letter-spacing:0;padding:0 6px;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -152,3 +152,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#BFE3FF;font-family:In
 #beliTag{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,0);z-index:40;background:#2E7D4F;color:#fff;font:800 13px Inter;padding:8px 14px;border-radius:12px;white-space:nowrap;opacity:0;pointer-events:none;z-index:5}
 #beliTag.on{animation:beliTag 2.2s}@keyframes beliTag{0%{opacity:0;transform:translate(-50%,-10px) scale(.9)}10%,80%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-10px)}}
 .flyItem{position:fixed;z-index:30;font-size:34px;transform:translate(-50%,-50%);transition:left .55s cubic-bezier(.4,-.4,.6,1),top .55s cubic-bezier(.3,-.9,.7,1),transform .55s;pointer-events:none}
+
+#miniBox{position:absolute;left:10px;top:calc(62px + env(safe-area-inset-top));pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:4px}
+#mini{width:112px;height:112px;border-radius:50%;border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);background:#86C065}
+#miniNm{background:var(--ink);color:#FFF6E0;font:800 10px Inter;padding:2px 8px;border-radius:10px;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bOvrMini{border:3px solid var(--ink);background:var(--krem);border-radius:12px;font:800 11px Inter;padding:4px 10px;box-shadow:0 2px 0 var(--ink)}
+#ovrBar{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);pointer-events:auto;background:var(--krem);border:3px solid var(--ink);border-radius:14px;padding:6px 8px 6px 14px;display:flex;gap:10px;align-items:center;font:800 13px Inter;box-shadow:0 3px 0 var(--ink);white-space:nowrap}
+#ovrBar button{border:3px solid var(--ink);background:var(--emas);border-radius:10px;font:800 13px Inter;padding:6px 12px}
+.petaWrap{max-height:62vh;overflow:auto;border:3px solid var(--ink);border-radius:12px;margin-bottom:6px}
