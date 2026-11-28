@@ -139,3 +139,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#BFE3FF;font-family:In
 #roda .rit.on{background:var(--emas);transform:translate(-50%,-50%) scale(1.22)}
 #roda .rpus{width:40px;height:40px;font-size:16px;background:#fff;opacity:.8}
 .tag.goal{background:none;border:0;font-size:20px;box-shadow:none;animation:gbob .6s infinite alternate}@keyframes gbob{to{margin-top:-6px}}
+
+#camBar{position:absolute;left:64px;top:calc(10px + env(safe-area-inset-top));pointer-events:auto;display:flex;border:3px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 3px 0 var(--ink);background:var(--krem)}
+#camBar button{border:0;background:none;font:800 12px Inter;padding:0 10px;height:40px;color:var(--ink)}
+#camBar button+button{border-left:2px solid var(--ink)}
+#camBar button.on{background:var(--emas)}
