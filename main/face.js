@@ -51,7 +51,10 @@ const __GS={diam:{R:{a:.22},L:{a:.22}},
  biola:{R:{a:.25,f:1.0,e:1.0,cl:1},L:{a:.35,f:1.45,e:1.7}},
  drum:{R:{a:.2,f:1.0,e:.9,hm:1},L:{a:.2,f:1.0,e:.9,hm:1}},
  kamera:{R:{a:.02,f:1.5,e:1.85},L:{a:.02,f:1.5,e:1.85}},
- tari:{R:{a:1.1,f:.4,e:.4,wv:1},L:{a:1.1,f:.4,e:.4,wv:1}}};
+ tari:{R:{a:1.1,f:.4,e:.4,wv:1},L:{a:1.1,f:.4,e:.4,wv:1}},
+ tonjok:{R:{a:.04,f:1.55,e:.04},L:{a:.3,f:1.0,e:1.9}},
+ peluk:{R:{a:.75,f:1.35,e:.95},L:{a:.75,f:1.35,e:.95}},
+ kena:{R:{a:1.15,f:.5,e:.4},L:{a:1.15,f:.5,e:.4}}};
 function __arms(r,L,Wm,t,sw){const H=window.__HERO,me=H&&r.u&&r.u.toLowerCase()===H.u,TT=me?(H.T||0):t;const NC={cast:false};
  let A=__GS.diam,B=__GS.diam,f=1;if((!me||!H.ges)&&r.__ges){A=B=__GS[r.__ges]||__GS.diam}
  const K3=window.__K3;if(!me&&!r.__ges&&K3&&K3.crowd&&K3.crowd.argue&&sw===0&&r.u&&r.u.startsWith('warga')){const i=Math.round((r.ph||0)/1.7);const g=['semangat','tunjuk','pinggang','tunjuk'][(i+Math.floor(t*1.2+i*.4))%4];A=B=__GS[g];r.__ex=i%2?'marah':'teriak';
