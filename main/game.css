@@ -144,3 +144,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#BFE3FF;font-family:In
 #camBar button{border:0;background:none;font:800 12px Inter;padding:0 10px;height:40px;color:var(--ink)}
 #camBar button+button{border-left:2px solid var(--ink)}
 #camBar button.on{background:var(--emas)}
+
+#ctl #bBenih{right:112px;bottom:76px}
+#ctl #bBenih #bnIc{font-size:22px}
+.punya{display:inline-block;background:#9FE0B0;color:#1F4D2B;border-radius:8px;padding:0 6px;font:800 10px Inter;margin-left:4px;vertical-align:1px}
+.row.dibeli{animation:dibeli .9s}@keyframes dibeli{0%{background:#C9F2D2;transform:scale(1.03)}100%{background:transparent;transform:none}}
+#beliTag{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,0);z-index:40;background:#2E7D4F;color:#fff;font:800 13px Inter;padding:8px 14px;border-radius:12px;white-space:nowrap;opacity:0;pointer-events:none;z-index:5}
+#beliTag.on{animation:beliTag 2.2s}@keyframes beliTag{0%{opacity:0;transform:translate(-50%,-10px) scale(.9)}10%,80%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-10px)}}
+.flyItem{position:fixed;z-index:30;font-size:34px;transform:translate(-50%,-50%);transition:left .55s cubic-bezier(.4,-.4,.6,1),top .55s cubic-bezier(.3,-.9,.7,1),transform .55s;pointer-events:none}
