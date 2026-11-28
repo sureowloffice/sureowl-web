@@ -39,7 +39,7 @@ const FW=16,FD=12;// lahan 16×12 petak, x 0..16, z 0..12
 const HOUSE={x:4,z:-3.2,w:5,d:4};const DOOR=[4,-1.0];const BOXP=[8.2,-0.7];
 const SHOP={studio:{x:27.6,z:-3,w:4.4,d:4,door:[27.6,-0.8],nm:'STUDIO',c:'#EDE4F7',roof:'#6A4C93',open:[7,22]},benih:{x:33,z:-3,w:5,d:4,door:[33,-0.8],nm:'TOKO BENIH',c:'#EAD9B8',roof:'#3E8E41',open:[9,17]},roti:{x:41,z:-3,w:5,d:4,door:[41,-0.8],nm:'TOKO ROTI',c:'#F6E3C4',roof:'#E53935',open:[8,20]}};
 const PLAZA=[37,8];
-const PAPAN={proyek:[34.2,3.6,'PROYEK KOTA','#E9C46A'],pameran:[37,3.6,'PAMERAN','#F4A6C8'],pasar:[39.8,3.6,'PASAR WARGA','#A8DADC']};const PANGGUNG={x:44.2,z:9.2,w:3.6,d:2.6};
+const PAPAN={proyek:[34.2,3.6,'PROYEK KOTA','#E9C46A'],pameran:[37,3.6,'PAMERAN','#F4A6C8'],pasar:[39.8,3.6,'PASAR WARGA','#A8DADC'],kota:[42.6,3.6,'PAPAN KOTA','#FFB74D']};const PANGGUNG={x:44.2,z:9.2,w:3.6,d:2.6};
 // area yang bisa dilewati: lahan, halaman, jalan, alun-alun, toko, studio, kompleks (di luar ini dibatasi pagar tanaman)
 const WALK=[[.25,15.75,.25,11.75],[2.6,5.4,-.7,.4],[.4,13.6,-2.0,-.55],[17.3,32.2,3.3,7.2],[31.5,34,3.3,7.2],[33.4,40.6,4.8,11.2],[29.6,44.6,.2,4.9],[26.6,28.6,-1.0,3.4],[22.8,25.2,7,62],[40.4,46.6,5.8,11.2]];
 const inWalk=(x,z)=>WALK.some(r=>x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3]);
@@ -337,7 +337,7 @@ function render(t){
  const VZ=INTRO?(INTRO.x>16.4?'kota':'rumah'):zonaNow();
  if(INSIDE)room(t);else if(TOKO)tokoRoom(t);else{
  D(G.box,M.chain(M.T(26,-.5,22),M.S(100,.5,92)),'#6FB556',{cast:false});
- if(VZ==='rumah'){bx(FW/2,0,FD/2,FW+.2,.02,FD+.2,'#B79A6E',NC);bx(5.5,0,.5,7,.03,1.2,'#D4B483',NC);fence();house();gerbangDraw();trees();for(const [x,z] of [[19,1],[19.5,5.2],[19,9.5],[21.5,3],[21.5,7.5]])D(G.sphHi,M.chain(M.T(x,1.6,z),M.S(1.3,1.2,1.3)),'#4CAF50',{})}else{path();building(SHOP.studio,t);if(S.day<3){const sd=SHOP.studio;bx(sd.door[0]-.7,0,sd.z+sd.d/2+.6,.08,1.0,.08,'#5B3A1E');bx(sd.door[0]+.7,0,sd.z+sd.d/2+.6,.08,1.0,.08,'#5B3A1E');D(G.box,M.chain(M.T(sd.door[0],1.0,sd.z+sd.d/2+.6),M.S(1.7,.42,.05)),'#FFFFFF',{tex:sign('BUKA HARI 3','#E9C46A'),em:.4,cast:false})}building(SHOP.benih,t);building(SHOP.roti,t);trees();plaza(t);wargaHouses();wapresChair();papan(t);}
+ if(VZ==='rumah'){lapakDraw(VISIT?VISIT.u:ME.u);bx(FW/2,0,FD/2,FW+.2,.02,FD+.2,'#B79A6E',NC);bx(5.5,0,.5,7,.03,1.2,'#D4B483',NC);fence();house();gerbangDraw();trees();for(const [x,z] of [[19,1],[19.5,5.2],[19,9.5],[21.5,3],[21.5,7.5]])D(G.sphHi,M.chain(M.T(x,1.6,z),M.S(1.3,1.2,1.3)),'#4CAF50',{})}else{path();building(SHOP.studio,t);if(S.day<3){const sd=SHOP.studio;bx(sd.door[0]-.7,0,sd.z+sd.d/2+.6,.08,1.0,.08,'#5B3A1E');bx(sd.door[0]+.7,0,sd.z+sd.d/2+.6,.08,1.0,.08,'#5B3A1E');D(G.box,M.chain(M.T(sd.door[0],1.0,sd.z+sd.d/2+.6),M.S(1.7,.42,.05)),'#FFFFFF',{tex:sign('BUKA HARI 3','#E9C46A'),em:.4,cast:false})}building(SHOP.benih,t);building(SHOP.roti,t);trees();plaza(t);wargaHouses();wapresChair();papan(t);}
  if(VZ==='rumah'){const TT=VISIT?VISIT.tiles:S.tiles;for(let x=0;x<FW;x++)for(let z=0;z<FD;z++)tileDraw(x,z,TT[x*FD+z]||{},t)}
  forage(t,VZ);fxDraw();if(VZ==='rumah'&&S.kandang&&!VISIT)kandangDraw(t);
  if(S.cuaca==='hujan')for(let i=0;i<80;i++){const x=cam.tx+((i*7.13)%26)-13,z=cam.tz+((i*3.71)%22)-11,y=6-((t*9+i*1.37)%6.5);D(G.box,M.chain(M.T(x,y,z),M.S(.025,.4,.025)),'#9FD8FF',{em:.4,alpha:.55,cast:false})}}
@@ -392,7 +392,7 @@ $('dlg').onclick=()=>dlgNext();
 $('bMute').onclick=()=>{audioOn();setMute(!MUTE)};
 $('vLike').onclick=()=>sukaLahan();
 $('bMenu').onclick=()=>{if(S&&!UI.busy)menu()};
-$('mini').onclick=()=>{if(S&&!UI.busy)peta()};$('bOvrMini').onclick=()=>{if(zonaNow()!=='kota')return toast('Keluar ke kota dulu buat lihat seluruh kota');lihatKota()};$('bOvrX').onclick=tutupOvr;
+$('mini').onclick=()=>{if(S&&!UI.busy)peta()};$('bChat').onclick=()=>{if(S&&!UI.busy)bukaChat()};$('bOvrMini').onclick=()=>{if(zonaNow()!=='kota')return toast('Keluar ke kota dulu buat lihat seluruh kota');lihatKota()};$('bOvrX').onclick=tutupOvr;
 document.querySelectorAll('#camBar button').forEach(b=>{b.classList.toggle('on',b.dataset.c===CAMM);b.onclick=()=>setCam(b.dataset.c)});
 $('bCam').onclick=()=>{const L=['dekat','lebar','belakang'];setCam(L[(L.indexOf(CAMM)+1)%3])};
 $('bPeta').onclick=()=>{if(S&&!UI.busy)peta()};
@@ -439,7 +439,7 @@ function addInv(k,n){S.inv[k]=(S.inv[k]||0)+n}
 function near(p,r){return Math.hypot(P.x-p[0],P.z-p[1])<(r||1.4)}
 function fgDeket(r){let b=null,bd=r;for(const f of S.fg){if(f.got||(f.x<16.4)!==(zonaNow()==='rumah'))continue;const d=Math.hypot(P.x-f.x,P.z-f.z);if(d<bd){bd=d;b=f}}return b}
 function ambilFg(f){f.got=1;addInv(f.k,1);sfx('pop');misiEv('forage');burst(f.x,.3,f.z,['#FFD23F','#FFFFFF'],10,1.2,2.2,.05);floatTxt('+1 '+ITEM[f.k].ic,f.x,1,f.z);buzz(20);toast('+1 '+ITEM[f.k].ic+' '+ITEM[f.k].nm);TUT.ev('ambil')}
-function useAksi(){if(INSIDE)return aksiDalam();if(TOKO)return aksiToko();if(VISIT&&P.x<16.4){if(near(DOOR,1.3))return toast('Rumah @'+VISIT.u+' dikunci. Keluar lewat gerbang KELUAR KE KOTA di timur lahan.');return toast('Ini lahan @'+VISIT.u+'. Lihat-lihat aja ya. Keluar lewat gerbang timur.')}
+function useAksi(){if(INSIDE)return aksiDalam();if(TOKO)return aksiToko();if(zonaNow()==='rumah'&&near([LAPAK[0],LAPAK[1]+.75],1.2))return lapakLahan();if(VISIT&&P.x<16.4){if(near([LAPAK[0],LAPAK[1]+.75],1.2))return lapakLahan();if(near(DOOR,1.3))return toast('Rumah @'+VISIT.u+' dikunci. Keluar lewat gerbang KELUAR KE KOTA di timur lahan.');return toast('Ini lahan @'+VISIT.u+'. Lihat-lihat aja ya. Keluar lewat gerbang timur.')}
  if(PNPC.show&&near([PNPC.x,PNPC.z],1.6))return TUT.talk();
  if(near(DOOR,1.3))return pindah(masukRumah,'🏠','Masuk rumah');
  if(near(SHOP.benih.door,1.4))return cobaMasuk('benih');
@@ -448,6 +448,7 @@ function useAksi(){if(INSIDE)return aksiDalam();if(TOKO)return aksiToko();if(VIS
  if(near([PAPAN.proyek[0],PAPAN.proyek[1]+.8],1.3))return proyek();
  if(near([PAPAN.pameran[0],PAPAN.pameran[1]+.8],1.3))return pameran();
  if(near([PAPAN.pasar[0],PAPAN.pasar[1]+.8],1.3))return pasar();
+ if(near([PAPAN.kota[0],PAPAN.kota[1]+.8],1.3))return papanKota();
  for(const n of NPCS)if(near([n.x,n.z],1.5)){const bd=isBday()?['Eh, hari ini ulang tahun lo kan? Selamat ya!']:[];if(TOKOH[n.u])hatiNgobrol(n.u,n.x,n.z);return say([...bd,lineOf(n.u,n.u.length)],(TOKOH[n.u]?TOKOH[n.u].nm+' ❤️'+hatiOf(n.u):n.nm.toUpperCase()))}
  if(zonaNow()==='kota'){for(const r of OTH.values())if(near([r.x,r.z],1.7))return interaksi(r,false);for(const w of JALAN)if(near([w.x,w.z],1.5)){w.wait=6;w.yaw=Math.atan2(P.x-w.x,P.z-w.z);return interaksi(w,true)}}
  for(const h of KSLOT){if(near([h.x,h.z+1.7],1.1)){sfx('ketuk');return ketuk(h)}}
@@ -723,7 +724,7 @@ function ketuk(h){const u=houseOf(h),B=CLUSTER.find(b=>b[0]===h.b);if(!u)return 
  panel('RUMAH @'+u,`<div class="small">${B[1]} · ${KOMPN[h.b]||0} warga di blok ini</div><button class="pri" id="bVisit">🌱 Main ke lahannya</button><button class="ghost" id="bNoV">Nanti aja</button>`);
  $('bNoV').onclick=closePanel;$('bVisit').onclick=async()=>{$('bVisit').disabled=true;const j=await api('mainLihat&u='+encodeURIComponent(u));
   if(!j.ok||!Array.isArray(j.tiles)){closePanel();return toast('Lahannya belum bisa dilihat. Coba lagi nanti.')}
-  closePanel();pindah(()=>{VISIT={u,h,tiles:j.tiles,seni:j.seni,likes:j.likes||0,rumah:j.rumah||1};INSIDE=false;P.x=15.0;P.z=5.25;P.yaw=-Math.PI/2;cam.tx=P.x;cam.tz=P.z+.4;misiEv('visit');
+  closePanel();muatLapak(u);pindah(()=>{VISIT={u,h,tiles:j.tiles,seni:j.seni,likes:j.likes||0,rumah:j.rumah||1};INSIDE=false;P.x=15.0;P.z=5.25;P.yaw=-Math.PI/2;cam.tx=P.x;cam.tz=P.z+.4;misiEv('visit');
   $('visitBar').classList.remove('hide');$('vName').textContent='👀 Lahan @'+u+(j.seni&&SENI[j.seni]?' '+SENI[j.seni].ic:'');$('vLike').textContent='❤️ '+VISIT.likes},'🏡 Masuk Area Rumah @'+u,'Lahan teman · lihat-lihat, kasih ❤️, bantu siram',true);
   setTimeout(()=>say(['Lo lagi main ke lahan @'+u+'. Lihat-lihat aja ya, nggak bisa diubah.','Pegang PENYIRAM buat bantu siram. Keluar lewat gerbang KELUAR KE KOTA di timur lahan.'],null),1800)}}
 async function sukaLahan(){if(!VISIT)return;if(!ME.tok)return toast('Masuk pakai username IG buat kasih ❤️');const r=await api('mainSukaLahan',{u:ME.u,tok:ME.tok,t:VISIT.u});
@@ -779,7 +780,7 @@ function gerbangDraw(){const x=16.6;for(const z of [3.85,6.65])bx(x,0,z,.28,2.6,
 function placeMe(){if(!ME||!ME.u)return;const b=CL_OF(S&&S.seni?S.seni:'baru');for(const C of CLUSTER)KOMP[C[0]]=(KOMP[C[0]]||[]).filter(u=>u!==ME.u);const C=CLUSTER.find(c=>c[0]===b);KOMP[b]=[ME.u,...KOMP[b]].slice(0,C[4]*4)}
 const myHouse=()=>KSLOT.find(h=>houseOf(h)===ME.u)||KSLOT[0];
 let TOURING=false;
-function pulang(){VISIT=null;$('visitBar').classList.add('hide');INSIDE=false;P.x=15.0;P.z=5.25;P.yaw=-Math.PI/2;cam.tx=P.x;cam.tz=P.z+.4;cam.yaw=CAMM==='belakang'?Math.PI/2:-.18}
+function pulang(){muatLapak(ME.u);VISIT=null;$('visitBar').classList.add('hide');INSIDE=false;P.x=15.0;P.z=5.25;P.yaw=-Math.PI/2;cam.tx=P.x;cam.tz=P.z+.4;cam.yaw=CAMM==='belakang'?Math.PI/2:-.18}
 function portalStep(){if(UI.busy||PINDAH||INSIDE||TOURING||INTRO)return;if(zonaNow()==='rumah'&&P.x>15.55&&P.z>4.1&&P.z<6.4)pindah(keKota,'🌐 Keluar ke Kota',VISIT?'Balik ke depan rumah @'+VISIT.u:'Online · ketemu warga lain di sini',true)}
 function keKota(){const h=VISIT&&VISIT.h?VISIT.h:myHouse();if(VISIT){VISIT=null;$('visitBar').classList.add('hide')}INSIDE=false;P.x=h.x;P.z=h.z+2.2;P.yaw=0;cam.tx=P.x;cam.tz=P.z;if(CAMM==='belakang')cam.yaw=Math.PI}
 
@@ -889,7 +890,7 @@ function ketukLayar(sx,sy){if(!S||UI.busy||camBelakang()||RODA.el)return;const g
  if(zonaNow()==='kota'&&!INSIDE){for(const r of OTH.values())if(dk([r.x,r.z],1.1)){GOAL={x:r.x,z:r.z,r:1.4,fx:r.x,fz:r.z,then:()=>{const bb=$('bAksi').getBoundingClientRect();rodaBuka(rodaOrang(r,false),bb.left+bb.width/2,bb.top+bb.height/2,true)}};return}
   for(const w of JALAN)if(dk([w.x,w.z],1.1)){w.wait=8;GOAL={x:w.x,z:w.z,r:1.3,fx:w.x,fz:w.z,then:()=>{const bb=$('bAksi').getBoundingClientRect();rodaBuka(rodaOrang(w,true),bb.left+bb.width/2,bb.top+bb.height/2,true)}};return}}
  if(TOKO){const R=TROOM[TOKO],L=[tPintu(R),tMeja(R),...(TOKO==='studio'?SPOT.map(q=>[R.x+q[2],R.z+q[3]]):[])];for(const q of L)if(dk(q,1)){GOAL={x:q[0],z:q[1]+(q===L[0]?0:.9),r:.4,fx:q[0],fz:q[1],then:()=>{const c=pintar();if(c&&c.k==='aksi')c.run()}};return}GOAL={x:gx,z:gz,r:.25};return}
- const titik=[];if(!INSIDE){titik.push(DOOR,SHOP.benih.door,SHOP.roti.door,SHOP.studio.door,[PAPAN.proyek[0],PAPAN.proyek[1]+.8],[PAPAN.pameran[0],PAPAN.pameran[1]+.8],[PAPAN.pasar[0],PAPAN.pasar[1]+.8],BOXP);for(const n of NPCS)titik.push([n.x,n.z]);if(PNPC.show)titik.push([PNPC.x,PNPC.z]);for(const h of KSLOT)titik.push([h.x,h.z+1.7])}else titik.push(BED,RDOOR,TVP);
+ const titik=[];if(!INSIDE){titik.push(DOOR,SHOP.benih.door,SHOP.roti.door,SHOP.studio.door,[PAPAN.proyek[0],PAPAN.proyek[1]+.8],[PAPAN.pameran[0],PAPAN.pameran[1]+.8],[PAPAN.pasar[0],PAPAN.pasar[1]+.8],[PAPAN.kota[0],PAPAN.kota[1]+.8],BOXP,[LAPAK[0],LAPAK[1]+.75]);for(const n of NPCS)titik.push([n.x,n.z]);if(PNPC.show)titik.push([PNPC.x,PNPC.z]);for(const h of KSLOT)titik.push([h.x,h.z+1.7])}else titik.push(BED,RDOOR,TVP);
  if(!INSIDE)for(const f of S.fg)if(!f.got&&(f.x<16.4)===(zonaNow()==='rumah')&&dk([f.x,f.z],.9)){GOAL={x:f.x,z:f.z,r:.5};return}
  for(const q of titik)if(dk(q,.9)){GOAL={x:q[0],z:q[1],r:1.05,fx:q[0],fz:q[1],then:()=>{const c=pintar();if(c&&c.k==='aksi')c.run()}};return}
  if(zonaNow()==='rumah'&&!INSIDE){const tx=Math.floor(gx),tz=Math.floor(gz),T=ti(tx,tz);if(T&&(T.t||T.c||T.til)){const cx=tx+.5,cz=tz+.5;let ax=P.x-cx,az=P.z-cz,ad=Math.hypot(ax,az)||1;GOAL={x:cx+ax/ad*.95,z:cz+az/ad*.95,r:.3,fx:cx,fz:cz,then:()=>{const c=pintar();if(c&&(c.k==='alat'||c.k==='aksi'))c.run()}};return}}
@@ -900,11 +901,12 @@ function aksiHint(){if(!S||UI.busy)return '';const nr=(p,r)=>near(p,r);
  if(TOKO)return hintToko();
  if(!INSIDE){const f=fgDeket(1.3);if(f)return '✋ Ambil '+ITEM[f.k].nm.toLowerCase()}
  if(INSIDE){if(Math.hypot(P.x-BED[0],P.z-BED[1])<2)return '😴 Tidur';if(nr(RDOOR,1))return '🌱 Ke lahan';if(Math.hypot(P.x+26.45,P.z+.7)<1.5)return '🖼️ Rak pajang';if(Math.hypot(P.x+33.5,P.z-1.7)<1.4)return '🪞 Ganti tampilan';if(nr(TVP,1.6))return '📺 Ramalan cuaca';if(Math.hypot(P.x+29.6,P.z+.4)<1.4)return '🏠 Renovasi';return ''}
+ if(!INSIDE&&zonaNow()==='rumah'&&nr([LAPAK[0],LAPAK[1]+.75],1.2))return VISIT?'🛍️ Lapak @'+VISIT.u:'🛍️ Lapak lo';
  if(VISIT&&P.x<16.4)return nr(DOOR,1.3)?'🔒 Dikunci':'';
  if(zonaNow()==='kota'){for(const r of OTH.values())if(nr([r.x,r.z],1.7))return '🤝 @'+r.u;for(const w of JALAN)if(nr([w.x,w.z],1.5))return '🤝 @'+w.u}
  if(PNPC.show&&nr([PNPC.x,PNPC.z],1.6))return '💬 President';if(nr(DOOR,1.3))return '🏠 Masuk rumah';
  if(nr(SHOP.benih.door,1.4))return '🚪 Masuk toko benih';if(nr(SHOP.roti.door,1.4))return '🚪 Masuk toko roti';if(nr(SHOP.studio.door,1.4))return '🚪 Masuk studio';
- if(nr([PAPAN.proyek[0],PAPAN.proyek[1]+.8],1.3))return '🏗️ Proyek';if(nr([PAPAN.pameran[0],PAPAN.pameran[1]+.8],1.3))return '🖼️ Pameran';if(nr([PAPAN.pasar[0],PAPAN.pasar[1]+.8],1.3))return '🛍️ Pasar';
+ if(nr([PAPAN.proyek[0],PAPAN.proyek[1]+.8],1.3))return '🏗️ Proyek';if(nr([PAPAN.pameran[0],PAPAN.pameran[1]+.8],1.3))return '🖼️ Pameran';if(nr([PAPAN.pasar[0],PAPAN.pasar[1]+.8],1.3))return '🛍️ Pasar';if(nr([PAPAN.kota[0],PAPAN.kota[1]+.8],1.3))return '📰 Papan kota';
  for(const n of NPCS)if(nr([n.x,n.z],1.5))return '💬 '+(TOKOH[n.u]?TOKOH[n.u].nm.toLowerCase().replace(/^\w/,c=>c.toUpperCase()):n.nm);
  for(const h of KSLOT)if(nr([h.x,h.z+1.7],1.1)){const u=houseOf(h);return u===ME.u?'🏡 Ke lahan lo':u?'🚪 @'+u:''}
  if(S.kandang&&nr([KANDANG[0],KANDANG[1]+1.5],1.3))return '🐔 Kandang';if(nr(BOXP,1.6))return '📦 Kotak jual';
@@ -914,10 +916,10 @@ let hintT=0;function hintStep(dt){hintT+=dt;if(hintT<.15)return;hintT=0;const c=
 $('bBenih').onclick=()=>{if(!bisaAlat())return;const bb=$('bBenih').getBoundingClientRect();rodaBuka(rodaBenih(),bb.left+bb.width/2,bb.top+bb.height/2,true)};
 // ---------- menu (semua tombol lain ngumpul di sini) ----------
 function menu(){panel('MENU',`<div class="mgrid">
- <button data-m="misi"><b>📋</b>Misi & Cerita</button><button data-m="teman"><b>👥</b>Teman</button><button data-m="peta"><b>🗺️</b>Peta</button><button data-m="tas"><b>🎒</b>Tas</button>
+ <button data-m="misi"><b>📋</b>Misi & Cerita</button><button data-m="teman"><b>👥</b>Teman</button><button data-m="peta"><b>🗺️</b>Peta</button><button data-m="tas"><b>🎒</b>Tas</button><button data-m="chat"><b>💬</b>Chat kota</button><button data-m="papan"><b>📰</b>Berita & Usulan</button><button data-m="donasi"><b>💛</b>Donasi</button><button data-m="lapak"><b>🛍️</b>Lapak lo</button>
  <button data-m="suara"><b>${MUTE?'🔇':'🔊'}</b>Suara ${MUTE?'mati':'nyala'}</button><button data-m="lite"><b>⚡</b>Mode ringan ${LITE?'nyala':'mati'}</button><button data-m="cara"><b>❓</b>Cara main</button></div>`);
  $('pBody').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;closePanel();
-  if(m==='misi')panelMisi();else if(m==='teman')panelTeman();else if(m==='peta')peta();else if(m==='tas')openTas();
+  if(m==='misi')panelMisi();else if(m==='chat')bukaChat();else if(m==='papan')papanKota();else if(m==='donasi')papanKota('donasi');else if(m==='lapak')lapakLahan();else if(m==='teman')panelTeman();else if(m==='peta')peta();else if(m==='tas')openTas();
   else if(m==='cam'){const L=['dekat','lebar','belakang'];setCam(L[(L.indexOf(CAMM)+1)%3]);menu()}else if(m==='suara'){audioOn();setMute(!MUTE);menu()}else if(m==='lite'){setLite(!LITE);menu()}else if(m==='cara')caraMain()})}
 function caraMain(){panel('CARA MAIN',`<div class="row"><div class="ic">🕹️</div><div class="tx">Jalan<small>geser lingkaran kiri bawah. Kamera Dekat & Lebar: bisa juga ketuk tanah, avatar jalan sendiri (komputer: WASD)</small></div></div>
  <div class="row"><div class="ic">🟢</div><div class="tx">Tombol bulet gede<small>gambarnya berubah sesuai yang ada di depan lo: Babat, Pecahin, Tebang, Gemburin, Tanam, Siram, Panen, Masuk, Ngobrol, Sapa. Tahan buat ngulang terus (komputer: E / Spasi)</small></div></div>
@@ -986,6 +988,59 @@ let miniT=0;function miniStep(dt){miniT+=dt;if(miniT<.2)return;miniT=0;const box
 let OVR=null;
 function lihatKota(){if(OVR)return tutupOvr();if(!S||UI.busy||INSIDE||TOKO)return;OVR={d:cam.dist,p:cam.pitch,y:cam.yaw};UI.busy=true;INTRO={x:36,z:27,k:1.6};cam.dist=TOUCH?78:66;cam.pitch=1.05;cam.yaw=-.18;$('ovrBar').classList.remove('hide');$('ctl').classList.add('hide');$('tags').classList.add('hide')}
 function tutupOvr(){if(!OVR)return;cam.dist=OVR.d;cam.pitch=OVR.p;cam.yaw=OVR.y;OVR=null;INTRO=null;UI.busy=false;$('ovrBar').classList.add('hide');$('ctl').classList.remove('hide');$('tags').classList.remove('hide')}
+
+// ---------- chat kota ----------
+const CHAT=[];let CHATS=0,chatBaru=0;const BUB=new Map();
+function terimaChat(L){for(const c of L||[]){if(c.ts<=CHATS)continue;CHATS=c.ts;if((S.blokir||[]).includes(c.u))continue;CHAT.push(c);if(CHAT.length>60)CHAT.shift();BUB.set(c.u,{m:c.m,ts:Date.now()});if(c.u!==ME.u){chatBaru++;if(UI.chat)panelChat()}}badgeChat()}
+function badgeChat(){const b=$('chatN');b.textContent=chatBaru>9?'9+':chatBaru;b.classList.toggle('hide',!chatBaru)}
+const CEPAT=['Halo semua! 👋','Mampir lahan gue dong','Ayo ke alun-alun!','Ada yang jual benih?','Festival Sabtu malam, jangan lupa!','Makasih ya 🙏','Mau temenan?','Gas main bareng!'];
+function panelChat(){UI.chat=true;chatBaru=0;badgeChat();const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const L=CHAT.slice(-30).map(c=>`<div class="cmsg${c.u===ME.u?' me':''}"><b>@${esc(c.u)}</b> ${esc(c.m)}${c.u!==ME.u&&ME.tok?`<button class="lapor" data-l="${esc(c.id)}" data-u="${esc(c.u)}" title="Laporkan">⚑</button>`:''}</div>`).join('')||'<div class="small">Belum ada obrolan. Sapa duluan!</div>';
+ panel('💬 CHAT KOTA',`<div id="cList">${L}</div>${ME.tok?`<div class="cCepat">${CEPAT.map((q,i)=>`<button data-q="${i}">${q}</button>`).join('')}</div><div class="cInp"><input id="cTxt" maxlength="120" placeholder="Tulis pesan…" autocomplete="off"><button class="pri" id="cKirim">Kirim</button></div><div class="small">Kata kasar otomatis disensor. Link & nomor HP disembunyiin. ⚑ = laporin pesan.</div>`:'<div class="small">Masuk pakai akun IG buat ikut ngobrol.</div>'}`,()=>{UI.chat=false});
+ const cl=$('cList');cl.scrollTop=cl.scrollHeight;
+ if(ME.tok){const kirim=async t=>{t=String(t||'').trim();if(!t)return;$('cKirim').disabled=true;const r=await api('mainChat',{u:ME.u,tok:ME.tok,m:t});if(!r.ok){toast(r.msg||'Gagal kirim');$('cKirim').disabled=false;return}terimaChat([r.c]);misiEv('chat');$('cTxt').value='';$('cKirim').disabled=false;panelChat();setTimeout(()=>{const i=$('cTxt');if(i)i.focus()},50)};
+  $('cKirim').onclick=()=>kirim($('cTxt').value);$('cTxt').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')kirim($('cTxt').value)});$('cTxt').addEventListener('keyup',e=>e.stopPropagation());
+  $('pBody').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>kirim(CEPAT[+b.dataset.q]));
+  $('pBody').querySelectorAll('[data-l]').forEach(b=>b.onclick=async()=>{const c=CHAT.find(x=>x.id===b.dataset.l);const r=await api('mainLapor',{u:ME.u,tok:ME.tok,id:b.dataset.l,t:b.dataset.u,m:c?c.m:'',why:'chat'});toast(r.ok?'Makasih, laporan masuk ke admin':(r.msg||'Gagal'));if(r.ok){S.blokir=S.blokir||[];if(!S.blokir.includes(b.dataset.u)&&confirm('Abaikan juga @'+b.dataset.u+'? Chat & aksinya nggak bakal muncul di lo.')){S.blokir.push(b.dataset.u);save();panelChat()}}})}}
+function bubbleStep(){for(const [u,b] of BUB){const umur=Date.now()-b.ts;if(umur>6000){BUB.delete(u);tag('cb:'+u,'',null);continue}const r=u===ME.u?P:OTH.get(u);const tx=b.m.length>40?b.m.slice(0,38)+'…':b.m;tag('cb:'+u,tx,r&&zonaNow()==='kota'&&!INSIDE?[r.x,2.45,r.z]:null,'chat')}}
+async function bukaChat(){try{const j=await api('mainChat&s='+CHATS);if(j.ok)terimaChat(j.chat)}catch(e){}panelChat()}
+async function chatAwal(){try{const j=await api('mainChat&s=0');if(j.ok){CHATS=0;terimaChat(j.chat);chatBaru=0;badgeChat();BUB.clear()}}catch(e){}}
+// ---------- berita, usulan, donasi ----------
+async function papanKota(tab){tab=tab||'berita';panel('📰 PAPAN KOTA','<div class="small">Memuat…</div>');const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const tabs=`<div class="tabs"><button data-t="berita" class="${tab==='berita'?'on':''}">📰 Berita</button><button data-t="usul" class="${tab==='usul'?'on':''}">💡 Usulan</button><button data-t="donasi" class="${tab==='donasi'?'on':''}">💛 Donasi</button></div>`;
+ let body='';const tgl=ts=>new Date(ts).toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+ if(tab==='berita'){const j=await api('mainBerita');const B=(j.berita||[]).map(b=>`<div class="berita"><small>${tgl(b.ts)}</small>${esc(b.t)}</div>`).join('');
+  body=`<div class="bstat"><div><b>${j.on||0}</b>lagi online</div><div><b>${j.baru||0}</b>warga baru hari ini</div></div>${festToday()?'<div class="berita hot">🎉 Festival malam ini jam 19.00 WIB di alun-alun!</div>':''}${(j.donasi||[]).slice(0,3).map(d=>`<div class="berita">💛 <b>${esc(d.n)}</b> nyumbang buat kota${d.m?': “'+esc(d.m)+'”':''}</div>`).join('')}${B||'<div class="small">Belum ada berita dari Balai Kota.</div>'}`}
+ else if(tab==='usul'){const j=await api('mainUsul');const ST={baru:'baru',dibahas:'🗣️ dibahas',diterima:'✅ diterima',dikerjakan:'🔨 dikerjain',selesai:'🎉 selesai',ditolak:'❌ ditolak'};
+  body=(ME.tok?`<div class="cInp"><input id="uTxt" maxlength="140" placeholder="Usul apa buat Kota Seni? (1 per hari)"><button class="pri" id="uKirim">Usul</button></div>`:'<div class="small">Masuk pakai akun IG buat ngusul & dukung.</div>')+
+   ((j.usul||[]).map(o=>`<div class="row"><div class="ic">💡</div><div class="tx">${esc(o.t)}<small>@${esc(o.u)} · ${ST[o.st]||''}</small></div><button data-v="${o.id}" ${ME.tok?'':'disabled'}>👍 ${o.v}</button></div>`).join('')||'<div class="small">Belum ada usulan. Jadi yang pertama!</div>')}
+ else{const j=await api('mainDonasi');const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+  body=`<div class="say">Donasi dipakai buat ngembangin Kota Seni: server, fitur baru, hadiah festival. Nama lo bakal muncul di papan ini.</div>${j.link?`<a class="btnLink" href="${esc(j.link)}" target="_blank" rel="noopener">💛 Donasi lewat Saweria</a>`:'<div class="small">Link donasi segera dibuka.</div>'}<div class="bstat"><div><b>${rp(j.total)}</b>terkumpul</div><div><b>${(j.donasi||[]).length}</b>donatur terbaru</div></div>`+((j.donasi||[]).map(d=>`<div class="row"><div class="ic">💛</div><div class="tx">${esc(d.n)}<small>${rp(d.a)}${d.m?' · '+esc(d.m):''}</small></div></div>`).join('')||'<div class="small">Belum ada donatur.</div>')}
+ panel('📰 PAPAN KOTA',tabs+body);$('pBody').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>papanKota(b.dataset.t));
+ if($('uKirim'))$('uKirim').onclick=async()=>{const t=$('uTxt').value.trim();if(t.length<8)return toast('Tulis lebih jelas ya');$('uKirim').disabled=true;const r=await api('mainUsul',{u:ME.u,tok:ME.tok,t});toast(r.ok?'💡 Usulan lo masuk! Ajak warga dukung':(r.msg||'Gagal'));papanKota('usul')};
+ if($('uTxt'))$('uTxt').addEventListener('keydown',e=>e.stopPropagation());
+ $('pBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await api('mainVote',{u:ME.u,tok:ME.tok,id:b.dataset.v});if(!r.ok)toast(r.msg||'Gagal');else{b.textContent='👍 '+r.v;sfx('pop')}})}
+// ---------- lapak di lahan (harga ditentuin sendiri) ----------
+const LAPAK=[13.0,-1.25];
+function lapakDraw(owner){const [x,z]=LAPAK;bx(x,0,z,1.3,.75,.5,'#A0662E');bx(x,.75,z,1.4,.06,.6,'#7A4B22');for(const q of [-1,1])bx(x+q*.62,0,z-.2,.07,1.7,.07,'#5B3A1E');
+ for(let k=0;k<5;k++)D(G.box,M.chain(M.T(x-.56+k*.28,1.68,z-.02),M.RX(.45),M.S(.28,.05,.75)),k%2?'#FFFFFF':'#2A9D8F',{});
+ D(G.box,M.chain(M.T(x,1.25,z-.2),M.S(1.2,.28,.03)),'#FFFFFF',{tex:sign('LAPAK','#FFD23F'),em:.5,cast:false});
+ const L=LAPAKC[owner]||[];L.slice(0,4).forEach((o,i)=>D(G.box,M.chain(M.T(x-.45+i*.3,.95,z+.05),M.S(.26,.26,.03)),'#FFFFFF',{tex:sign(ITEM[o.k]?ITEM[o.k].ic:'?','#FFF6E0'),em:.3,cast:false}))}
+const LAPAKC={};async function muatLapak(u){try{const j=await api('mainPasar&u='+encodeURIComponent(u));if(j.ok)LAPAKC[u]=j.jual||[]}catch(e){}}
+async function lapakLahan(){const owner=VISIT?VISIT.u:ME.u,mine=owner===ME.u;panel('LAPAK @'+owner,'<div class="small">Memuat…</div>');if(mine)await koleksi();await muatLapak(owner);const L=(LAPAKC[owner]||[]).filter(o=>ITEM[o.k]);
+ if(!mine){const rows=L.map(o=>`<div class="row"><div class="ic">${ITEM[o.k].ic}</div><div class="tx">${ITEM[o.k].nm} ×${o.n}<small>harga dari @${owner}</small></div><button data-b="${o.id}" data-h="${o.h}" ${!ME.tok||S.money<o.h?'disabled':''}>💰${o.h}</button></div>`).join('')||'<div class="small">Lapaknya lagi kosong.</div>';
+  panel('LAPAK @'+owner,`<div class="say">Barang jualan @${owner}. Harganya dia sendiri yang nentuin. Uang lo: 💰${S.money}</div>${rows}${ME.tok?'':'<div class="small">Masuk pakai akun IG buat beli.</div>'}`);
+  $('pBody').querySelectorAll('[data-b]').forEach(b=>b.onclick=async()=>{const h=+b.dataset.h;if(S.money<h)return;b.disabled=true;const r=await api('mainBeli',{u:ME.u,tok:ME.tok,id:b.dataset.b});
+   if(!r.ok){toast(r.msg||'Gagal');return lapakLahan()}S.money-=r.h;addInv(r.k,r.n);hud();sfx('koin');misiEv('pasar');save();await lapakLahan();tandaBeli('.row',ITEM[r.k].ic+' '+ITEM[r.k].nm+' ×'+r.n+' dibeli dari @'+owner)});return}
+ const mineR=L.map(o=>`<div class="row"><div class="ic">${ITEM[o.k].ic}</div><div class="tx">${ITEM[o.k].nm} ×${o.n}<small>dijual 💰${o.h}</small></div><button data-c="${o.id}">Tarik</button></div>`).join('')||'<div class="small">Lapak lo masih kosong.</div>';
+ const ks=Object.keys(S.inv).filter(k=>ITEM[k]&&!k.endsWith('_b')&&S.inv[k]>0);
+ const form=!ME.tok?'<div class="small">Masuk pakai akun IG buat buka lapak.</div>':ks.length?`<div class="jual"><select id="pjK">${ks.map(k=>`<option value="${k}">${ITEM[k].ic} ${ITEM[k].nm} (punya ${S.inv[k]})</option>`).join('')}</select><input id="pjN" type="number" min="1" value="1" aria-label="jumlah"><input id="pjH" type="number" min="1" aria-label="harga total"><button class="btn" id="pjGo">Pajang</button></div><div class="small">Lo yang nentuin harganya. Tamu yang main ke lahan lo bisa beli, uangnya masuk otomatis. Barang ini juga muncul di Pasar Warga (maks 5).</div>`:'<div class="small">Tas lo kosong.</div>';
+ panel('LAPAK LO',`<div class="say">Pajang barang, kasih harga sendiri. Warga yang mampir ke lahan lo bisa beli.</div><b>Lagi dipajang</b>${mineR}<b>Pajang barang</b>${form}`);
+ const sug=()=>{const k=$('pjK').value,n=Math.max(1,+$('pjN').value||1);$('pjH').value=Math.round(ITEM[k].sell*n*1.3)};if($('pjK')){sug();$('pjK').onchange=sug;$('pjN').oninput=sug;
+  for(const i of ['pjN','pjH'])$(i).addEventListener('keydown',e=>e.stopPropagation());
+  $('pjGo').onclick=async()=>{const k=$('pjK').value,n=Math.max(1,Math.min(S.inv[k]||0,+$('pjN').value|0)),h=Math.max(1,+$('pjH').value|0);if(!n)return;$('pjGo').disabled=true;
+   const r=await api('mainJual',{u:ME.u,tok:ME.tok,k,n,h});if(!r.ok){toast(r.msg||'Gagal');return lapakLahan()}S.inv[k]-=n;if(!S.inv[k])delete S.inv[k];misiEv('pasar');save();await lapakLahan();tandaBeli('.row',ITEM[k].ic+' '+ITEM[k].nm+' ×'+n+' dipajang 💰'+h)}}
+ $('pBody').querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await api('mainBatal',{u:ME.u,tok:ME.tok,id:b.dataset.c});if(r.ok){addInv(r.k,r.n);save();toast('Barang balik ke tas')}lapakLahan()})}
 // ---------- peta kota ----------
 function peta(){const k=7,x0=16,z0=-7,X=x=>((x-x0)*k).toFixed(1),Z=z=>((z-z0)*k).toFixed(1),Wd=(53-x0)*k,Hd=(KZEND+3-z0)*k;
  const jalan=WALK.filter(w=>w[0]>16).map(w=>`<rect x="${X(w[0])}" y="${Z(w[2])}" width="${((w[1]-w[0])*k).toFixed(1)}" height="${((w[3]-w[2])*k).toFixed(1)}" rx="4" fill="#F1DFB4"/>`).join('');
@@ -1008,8 +1063,8 @@ const OTH=new Map();let netT=3.4,netBusy=false,SKEW=0;const MY={e:null,eAt:0,g:n
 const inKota=()=>S&&!INSIDE&&P.x>16.4;
 async function netTick(){if(netBusy)return;netBusy=true;try{let j;
  if(!ME.guest&&ME.tok){const ea=MY.e?(Date.now()-MY.eAt)/1000:99;
-  j=await (await fetch('/api/akun?a=mainPos',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:ME.u,tok:ME.tok,p:{x:P.x,z:P.z,y:P.yaw,lk:PR.lk,col:PR.col,tas:PR.tas,aks:PR.aks|0,seni:S.seni||'',e:ea<5?MY.e:null,ea,g:MY.g&&Date.now()-MY.gAt<6000?MY.g:null,ga:MY.g?(Date.now()-MY.gAt)/1000:99}})})).json();
-  if(j.now)SKEW=Date.now()-j.now;for(const ev of (j.aksi||[]))terimaAksi(ev)}
+  j=await (await fetch('/api/akun?a=mainPos',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:ME.u,tok:ME.tok,p:{x:P.x,z:P.z,y:P.yaw,lk:PR.lk,col:PR.col,tas:PR.tas,aks:PR.aks|0,seni:S.seni||'',e:ea<5?MY.e:null,ea,g:MY.g&&Date.now()-MY.gAt<6000?MY.g:null,ga:MY.g?(Date.now()-MY.gAt)/1000:99},cs:CHATS})})).json();
+  if(j.now)SKEW=Date.now()-j.now;terimaChat(j.chat);for(const ev of (j.aksi||[]))terimaAksi(ev)}
  else j=await (await fetch('/api/akun?a=mainOn')).json();
  const seen=new Set();for(const o of (j.on||[])){if(o.u===ME.u)continue;seen.add(o.u);let r=OTH.get(o.u);
   if(!r){r={u:o.u,x:o.x,z:o.z,yaw:o.y,ph:Math.random()*6};OTH.set(o.u,r)}Object.assign(r,{tx:o.x,tz:o.z,ty:o.y,lk:o.lk,col:o.col,tas:o.tas,aks:o.aks|0,g:o.g,gt:o.gt,seni:o.seni,e:o.e,et:o.et})}
@@ -1049,12 +1104,12 @@ function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1
  if(S&&!perfDone&&!UI.busy){perfN++;perfT+=dt;if(perfT>5){perfDone=true;if(!LITE&&perfT/perfN>1/30){setLite(true);toast('HP lo agak berat, mode ringan dinyalain biar lancar')}}}
  if(S&&SPIN)P.yaw+=dt*1.1;
  fxStep(dt);if(SHAKE>.01){cam.tx+=(Math.random()-.5)*SHAKE;cam.tz+=(Math.random()-.5)*SHAKE;SHAKE*=.82}
- if(S){portalStep();zonaStep();miniStep(dt);hintStep(dt);if(AJAK.length&&!UI.busy)tampilAjak();netStep(dt);cekFestival();cekVisit();babStep(dt);jalanStep(dt);misiT+=dt;if(misiT>30){misiT=0;cekMisi()}kolT+=dt;if(kolT>120){kolT=0;koleksi()}}
+ if(S){portalStep();zonaStep();miniStep(dt);bubbleStep();hintStep(dt);if(AJAK.length&&!UI.busy)tampilAjak();netStep(dt);cekFestival();cekVisit();babStep(dt);jalanStep(dt);misiT+=dt;if(misiT>30){misiT=0;cekMisi()}kolT+=dt;if(kolT>120){kolT=0;koleksi()}}
  if(camBelakang()&&Math.hypot(P.vx,P.vz)>.1){let d=(P.yaw+Math.PI)-cam.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));cam.yaw+=d*(1-Math.exp(-dt*2.6))}
  if(S){const k=1-Math.exp(-dt*(INTRO?(INTRO.k||1.2):6));const fx=INTRO?INTRO.x:P.x,fz=INTRO?INTRO.z:P.z+.4;cam.tx+=(fx-cam.tx)*k;cam.tz+=(fz-cam.tz)*k;render(t)}
  music(t);
  requestAnimationFrame(step)}
-const SOLID=[[HOUSE.x,HOUSE.z,HOUSE.w,HOUSE.d],[SHOP.studio.x,SHOP.studio.z,SHOP.studio.w,SHOP.studio.d],[SHOP.benih.x,SHOP.benih.z,5,4],[SHOP.roti.x,SHOP.roti.z,5,4],[BOXP[0],BOXP[1],1.1,.8],[PLAZA[0],PLAZA[1],2.4,2.4],[CHAIR[0],CHAIR[1],.9,.8],...KSLOT.map(h=>[h.x,h.z,2.6,2.2]),...KSLOT.flatMap(h=>[[h.x-3.2,h.z+1.9,.25,1.5],[h.x+3.2,h.z+1.9,.25,1.5]]),...Object.values(PAPAN).map(([x,z])=>[x,z,1.5,.3])];
+const SOLID=[[HOUSE.x,HOUSE.z,HOUSE.w,HOUSE.d],[SHOP.studio.x,SHOP.studio.z,SHOP.studio.w,SHOP.studio.d],[SHOP.benih.x,SHOP.benih.z,5,4],[SHOP.roti.x,SHOP.roti.z,5,4],[BOXP[0],BOXP[1],1.1,.8],[LAPAK[0],LAPAK[1],1.3,.5],[PLAZA[0],PLAZA[1],2.4,2.4],[CHAIR[0],CHAIR[1],.9,.8],...KSLOT.map(h=>[h.x,h.z,2.6,2.2]),...KSLOT.flatMap(h=>[[h.x-3.2,h.z+1.9,.25,1.5],[h.x+3.2,h.z+1.9,.25,1.5]]),...Object.values(PAPAN).map(([x,z])=>[x,z,1.5,.3])];
 function free(x,z){if(TOKO){const R=TROOM[TOKO];if(x<R.x-R.w/2+.35||x>R.x+R.w/2-.35||z<R.z-R.d/2+.4||z>R.z+R.d/2-.15)return false;for(const [cx,cz,w,d] of tokoSolid(R))if(Math.abs(x-cx)<w/2+.25&&Math.abs(z-cz)<d/2+.25)return false;return true}
  if(INSIDE){const R=ROOM;if(x<R.x-R.w/2+.3||x>R.x+R.w/2-.3||z<R.z-R.d/2+.35||z>R.z+R.d/2-.2)return false;for(const [cx,cz,w,d] of RSOLID.concat((S.perabot||[]).filter(k=>PSOLID[k]).map(k=>PSOLID[k])))if(Math.abs(x-cx)<w/2+.25&&Math.abs(z-cz)<d/2+.25)return false;return true}
  if(!inWalk(x,z))return false;if(S&&S.kandang&&Math.abs(x-KANDANG[0])<1.55&&Math.abs(z-KANDANG[1])<1.25)return false;for(const [cx,cz,w,d] of SOLID)if(Math.abs(x-cx)<w/2+.25&&Math.abs(z-cz)<d/2+.25)return false;
@@ -1065,7 +1120,7 @@ function free(x,z){if(TOKO){const R=TROOM[TOKO];if(x<R.x-R.w/2+.35||x>R.x+R.w/2-
 
 // ---------- masuk ----------
 async function api(a,body){const r=await fetch('/api/akun?a='+a,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});return r.json().catch(()=>({}))}
-function start(st){S=st;setTimeout(loadTeman,2500);cam.dist=CAMM==='lebar'?(TOUCH?30:26):(TOUCH?19:17);S.perabot=S.perabot||[];if(!S.cuaca)S.cuaca=cuacaOf(S.day);setTimeout(cekJuara,5000);loadKompleks();cekMisi();setTimeout(koleksi,3000);S.proses=S.proses||[];S.tlv=S.tlv||{};S.foto=S.foto||{};S.pajang=S.pajang||[];audioOn();pakaiLook();if(!S.fg||!S.fg.length)spawnForage();
+function start(st){S=st;setTimeout(loadTeman,2500);setTimeout(chatAwal,1500);cam.dist=CAMM==='lebar'?(TOUCH?30:26):(TOUCH?19:17);S.perabot=S.perabot||[];if(!S.cuaca)S.cuaca=cuacaOf(S.day);setTimeout(cekJuara,5000);loadKompleks();cekMisi();setTimeout(koleksi,3000);S.proses=S.proses||[];S.tlv=S.tlv||{};S.foto=S.foto||{};S.pajang=S.pajang||[];audioOn();pakaiLook();if(!S.fg||!S.fg.length)spawnForage();
  if(!S.j0)S.j0=junk(newState(ME.u,false).tiles);
  if(S.tut>=99)PNPC.x=PNPC.tx=PLAZA[0]-1.2,PNPC.z=PNPC.tz=PLAZA[1]+1.6;
  $('gate').classList.add('hide');hud();
@@ -1120,8 +1175,8 @@ $('gCek').onclick=async()=>{const u=$('gUser').value.trim().replace(/^@/,'').toL
  gateMsg('Bentar, gue cek di Buku Warga…');
  const r=await api('mainCek&u='+encodeURIComponent(u));
  if(!r.ok){gateMsg(r.msg||'Server lagi sibuk, coba lagi ya.');return}
- GU=u;GNEW=!r.pin;$('gStep1').classList.add('hide');$('gStep2').classList.remove('hide');
- if(GNEW){gateMsg(r.buku?'Ketemu! @'+u+(r.lama?' (Warga Lama, ada hadiah awal)':'')+'. Bikin kode 4 angka buat ngunci lahan lo.':'@'+u+' belum ada di Buku Warga, tapi lo tetap bisa main sekarang! Bikin kode 4 angka dulu. Biar resmi jadi warga, follow @viralindongid + komen <b>PINDAH</b>.');$('gPinMsg').textContent='Kode ini dipakai tiap mau main. Lupa kode? DM @viralindongid.';$('gPin2').classList.remove('hide')}
+ GU=u;GNEW=!r.pin;$('gStep3').classList.add('hide');$('gStep1').classList.add('hide');$('gStep2').classList.remove('hide');
+ if(GNEW){gateMsg(r.buku?'Ketemu! @'+u+(r.lama?' (Warga Lama, ada hadiah awal)':'')+'. Bikin kode 4 angka buat ngunci lahan lo.':'Username baru: @'+u+'. Bikin kode 4 angka dulu. Habis itu lo DM kode ke @viralindongid buat buktiin ini akun lo, biar 1 akun IG = 1 warga.');$('gPinMsg').textContent='Kode ini dipakai tiap mau main. Lupa kode? DM @viralindongid.';$('gPin2').classList.remove('hide')}
  else{gateMsg('Selamat datang lagi, @'+u+'! Masukin kode 4 angka lo.');$('gPinMsg').textContent='';$('gPin2').classList.add('hide')}
  GU_LAMA=!!r.lama;$('gPin').focus()};
 let GU_LAMA=false;
@@ -1129,9 +1184,13 @@ $('gBalik').onclick=()=>{$('gStep2').classList.add('hide');$('gStep1').classList
 $('gMasuk').onclick=async()=>{const p=$('gPin').value.trim();if(!/^\d{4}$/.test(p))return gateMsg('Kodenya harus 4 angka.');if(GNEW&&$('gPin2').value.trim()!==p)return gateMsg('Kode kedua beda. Ulangin ya.');
  gateMsg('Bentar…');const r=await api('mainMasuk',{u:GU,pin:p,baru:GNEW});
  if(!r.ok)return gateMsg(r.msg||'Kode salah. Lupa? DM @viralindongid.');
+ if(r.pending)return tungguVerif(r.kode,p);
  ME={u:GU,guest:false,pin:p,tok:r.tok,verif:r.verif!==false};let st=r.s;let loc=null;try{loc=JSON.parse(localStorage.getItem('ks_main_'+GU)||'null')}catch(e){}
  let push=false;if(loc&&(!st||((loc.ts||0)>(st.ts||0)&&(loc.day||0)>=(st.day||0)))){push=true;st=loc}
  if(!st)st=newState(GU,GU_LAMA);start(st);if(push)saveServer()};
+function tungguVerif(kode,p){$('gStep2').classList.add('hide');$('gStep3').classList.remove('hide');$('gKode').textContent=kode;gateMsg('Tinggal satu langkah! Buktiin <b>@'+GU+'</b> beneran akun IG lo: kirim DM berisi kode di bawah ke <b>@viralindongid</b>. Begitu dicek tim, akun lo aktif.');
+ $('gKode').onclick=()=>{try{navigator.clipboard.writeText(kode);toast('Kode disalin')}catch(e){}};$('gDM').href='https://ig.me/m/viralindongid';
+ $('gCekLagi').onclick=async()=>{gateMsg('Bentar, gue cek…');const r=await api('mainMasuk',{u:GU,pin:p,baru:false});if(r.ok&&!r.pending){$('gStep3').classList.add('hide');$('gStep2').classList.remove('hide');$('gPin').value=p;GNEW=false;$('gMasuk').click()}else gateMsg(r.ok?'Belum dicek tim. DM-nya udah kekirim? Coba cek lagi sebentar lagi ya.':(r.msg||'Gagal, coba lagi.'))}}
 $('gTamu').onclick=()=>{ME={u:'tamu',guest:true,pin:null};let loc=null;try{loc=JSON.parse(localStorage.getItem('ks_main_tamu')||'null')}catch(e){}start(loc||newState('tamu',false));toast('Mode lihat-lihat: progres cuma kesimpen di HP ini')};
 $('gUser').addEventListener('keydown',e=>{if(e.key=='Enter')$('gCek').click()});$('gPin').addEventListener('keydown',e=>{if(e.key=='Enter'&&(!GNEW))$('gMasuk').click()});
 addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});addEventListener('pagehide',()=>{if(S)save()});
