@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#F4E9D2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Bangers&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/main/game.css?v=12">
+<link rel="stylesheet" href="/main/game.css?v=13">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -16,10 +16,10 @@
 
 <!-- HUD -->
 <div id="hud" class="hide">
-  <div id="miniBox"><canvas id="mini" width="240" height="240"></canvas><div id="miniNm"></div><button id="bOvrMini">🔭 Kota</button><button id="bChat">💬 Chat<span id="chatN" class="hide">0</span></button></div>
-  <div id="ovrBar" class="hide"><b>🔭 Seluruh Kota Seni</b><button id="bOvrX">Kembali</button></div>
+  <div id="miniBox"><canvas id="mini" width="240" height="240"></canvas><div id="miniNm"></div><button id="bOvrMini">🔭 Kota</button><button id="bChat">💬 Chat<span id="chatN" class="hide">0</span></button><button id="bDon"><span>💛 Dukung Kota</span><span class="donMini"><i id="donFill"></i></span><small id="donPct">0%</small></button></div>
+  <div id="ovrBar" class="hide"><b>🔭 Seluruh Kota Seni</b><button id="bOvrX">← Balik main</button></div>
   <div class="card" id="clock"><div id="hDay">Semi · Hari 1</div><div id="hTime">06:00 <span id="hWx">☀️</span></div><div id="hMoney">💰 500</div><div id="hZona"></div></div>
-  <button id="bMenu">☰</button><div id="camBar"><button data-c="dekat">Dekat</button><button data-c="lebar">Lebar</button><button data-c="belakang">Belakang</button></div><button id="bMute">🔊</button>
+  <button id="bMenu" aria-label="Menu"><span class="mIc"><i></i><i></i><i></i><i></i></span><small>MENU</small></button><div id="camBar"><button data-c="dekat">Dekat</button><button data-c="lebar">Lebar</button><button data-c="belakang">Belakang</button></div><button id="bMute">🔊</button>
   <button id="bMisi">📋</button><button id="bPeta">🗺️</button><button id="bCam">🎥</button><div id="emoBar" class="hide"></div><div id="kotaOn" class="hide"></div><div id="visitBar" class="hide"><span id="vName"></span><button id="vLike">❤️ 0</button></div>
   <div id="babCard" class="hide"></div>
   <div id="zoneFade"><div id="zT"></div><div id="zS"></div><div id="zBar"><i></i></div></div>
@@ -28,7 +28,8 @@
 </div>
 
 <!-- kontrol -->
-<div id="ctl" class="hide">
+<div id="chatLog" class="hide"></div><div id="hotbar" class="hide"></div>
+  <div id="ctl" class="hide">
   <div id="joy"><div id="knob"></div></div>
   <div id="btns">
     <button id="bTas" class="sm">🎒<small>Tas</small></button>
@@ -80,7 +81,7 @@
 <script>
 // Muat mesin yang sama dengan video reel, lalu tambal (bola halus, wajah & tangan versi film).
 (async()=>{
-  const V='?v=12';
+  const V='?v=13';
   const get=u=>fetch(u+V).then(r=>{if(!r.ok)throw new Error(u);return r.text()});
   const run=src=>{const s=document.createElement('script');s.textContent=src;document.body.appendChild(s)};
   let eng=await get('/engine.js');
