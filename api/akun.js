@@ -208,7 +208,7 @@ module.exports = async (req, res) => {
         const num = (v, a, b) => Math.max(a, Math.min(b, +v || 0));
         const EMO = ['👋', '❤️', '👏', '😂', '🔥', '🎵'], SENI = ['musik', 'lukis', 'kriya', 'foto', 'editor', 'ilustrator'], hexok = c => /^#[0-9a-f]{6}$/i.test(c || '');
         const q = { x: +num(p.x, 16.5, 150).toFixed(2), z: +num(p.z, -8, 64).toFixed(2), y: +num(p.y, -7, 7).toFixed(2),
-          lk: /^\d:\d:\d$/.test(p.lk || '') ? p.lk : '1:0:0', col: hexok(p.col) ? p.col : '#3F7CC4', tas: hexok(p.tas) ? p.tas : '#C0392B', aks: Math.max(0, Math.min(4, p.aks | 0)), seni: SENI.includes(p.seni) ? p.seni : '', lv: Math.max(1, Math.min(20, p.lv | 0)) };
+          lk: /^\d{1,2}(:\d{1,2}){2,4}$/.test(p.lk || '') ? p.lk : '1:0:0', col: hexok(p.col) ? p.col : '#3F7CC4', tas: hexok(p.tas) ? p.tas : '#C0392B', aks: Math.max(0, Math.min(7, p.aks | 0)), seni: SENI.includes(p.seni) ? p.seni : '', lv: Math.max(1, Math.min(20, p.lv | 0)) };
         if (EMO.includes(p.e) && +p.ea >= 0 && +p.ea < 6) { q.e = p.e; q.et = Date.now() - Math.round(+p.ea * 1000) }
         const GES = ['lambai', 'angkat', 'kasih', 'tari', 'dorong', 'tepuk', 'semangat', 'bingung', 'dada', 'tos', 'peluk', 'tonjok', 'kena', 'hore', 'ketawa', 'gitar', 'kamera'];
         if (GES.includes(p.g) && +p.ga >= 0 && +p.ga < 7) { q.g = p.g; q.gt = Date.now() - Math.round(+p.ga * 1000) }
@@ -245,7 +245,7 @@ module.exports = async (req, res) => {
       const minggu = () => { const d = new Date(Date.now() + 7 * 3600e3); const i = (d.getUTCDay() + 6) % 7; return new Date(d.getTime() - i * 864e5).toISOString().slice(0, 10) };
       const body0 = () => { let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b) } catch (e) { b = {} } } return b || {} };
       const auth = b => { const u = String(b.u || '').toLowerCase().slice(0, 40); return u && b.tok === mainTok(u) ? u : null };
-      const lookOk = l => { l = l || {}; const hx = c => /^#[0-9a-f]{6}$/i.test(c || ''); return { lk: /^\d:\d:\d$/.test(l.lk || '') ? l.lk : '1:0:0', col: hx(l.col) ? l.col : '#3F7CC4', tas: hx(l.tas) ? l.tas : '#C0392B', aks: Math.max(0, Math.min(4, l.aks | 0)) } };
+      const lookOk = l => { l = l || {}; const hx = c => /^#[0-9a-f]{6}$/i.test(c || ''); return { lk: /^\d{1,2}(:\d{1,2}){2,4}$/.test(l.lk || '') ? l.lk : '1:0:0', col: hx(l.col) ? l.col : '#3F7CC4', tas: hx(l.tas) ? l.tas : '#C0392B', aks: Math.max(0, Math.min(7, l.aks | 0)) } };
       const W30 = String(86400 * 30);
       if (ga === 'mainPameran' && req.method === 'GET') { const wk = minggu(); const [h] = await redis([['HGETALL', 'pameran:' + wk]]); const ent = [];
         for (let i = 0; i < (h || []).length; i += 2) { try { ent.push(Object.assign({ u: h[i] }, JSON.parse(h[i + 1]))) } catch (e) {} }
@@ -469,7 +469,7 @@ module.exports = async (req, res) => {
           const [old] = await redis([['GET', 'main:' + gu]]); let o = null; try { o = old ? JSON.parse(old) : null } catch (e) { o = null }
           const inv = s.inv && typeof s.inv === 'object' ? s.inv : {}; if (Object.keys(inv).length > 120 || Object.values(inv).some(v => !(v >= 0 && v <= 9999))) return send(res, 200, { ok: false, msg: 'Isi tas nggak wajar, simpanan ditolak.' });
           if (o && Number.isFinite(+o.money) && money - +o.money > 30000) return send(res, 200, { ok: false, msg: 'Uang naik nggak wajar, simpanan ditolak.' });
-          if (o && o.inv && typeof o.inv === 'object') { const dd = Math.max(0, day - (+o.day || day)); const batas = 250 + dd * 400; let naik = 0; for (const k in inv) naik += Math.max(0, (+inv[k] || 0) - (+o.inv[k] || 0)); if (naik > batas) { await redis([['LPUSH', 'curang', JSON.stringify({ u: gu, naik, batas, ts: Date.now() })], ['LTRIM', 'curang', '0', '99']]); return send(res, 200, { ok: false, msg: 'Isi tas naik nggak wajar, simpanan ditolak.' }) } }
+          if (o && o.inv && typeof o.inv === 'object') { const dd = Math.max(0, day - (+o.day || day)); const batas = 250 + dd * 400; let naik = 0; const mig = s.biji && !o.biji; for (const k in inv) if (!(mig && /_b$/.test(k))) naik += Math.max(0, (+inv[k] || 0) - (+o.inv[k] || 0)); if (naik > batas) { await redis([['LPUSH', 'curang', JSON.stringify({ u: gu, naik, batas, ts: Date.now() })], ['LTRIM', 'curang', '0', '99']]); return send(res, 200, { ok: false, msg: 'Isi tas naik nggak wajar, simpanan ditolak.' }) } }
           if (o && +o.day > day) return send(res, 200, { ok: false, old: true, msg: 'Ada simpanan yang lebih baru (Hari ' + o.day + '). Muat ulang buat lanjut dari sana.' });
           await redis([['SET', 'main:' + gu, js], ['ZADD', 'mainhari', String((bd.s && bd.s.day) || 0), gu], ['HSET', 'mainseni', gu, ['musik', 'lukis', 'kriya', 'foto', 'editor', 'ilustrator'].includes(s.seni) ? s.seni : 'baru'], ['SADD', 'main:aktif:' + tglJkt(), gu], ['EXPIRE', 'main:aktif:' + tglJkt(), EXP]]); return send(res, 200, { ok: true }) }
         return send(res, 400, { ok: false });
