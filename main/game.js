@@ -381,7 +381,7 @@ function tags(t){tag('pres','PRESIDENT',PNPC.show&&!INSIDE&&(PNPC.x<16.4)===(zon
 
 // ---------- input ----------
 const KEY=new Set();let JOY=[0,0];
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();KEY.add(k);if(UI.dlg&&(k==' '||k=='e'||k=='enter')){dlgNext();e.preventDefault();return}if(UI.busy)return;if(k==' '||k=='e'){const c=pintar();if(c)jalanin(c);e.preventDefault()}if(k=='f')rodaBuka(rodaGaya(),innerWidth-80,innerHeight-80,true);if(k=='r'){const c=pintar();if(c&&c.k==='orang')rodaBuka(rodaOrang(c.r,c.npc),innerWidth-80,innerHeight-80,true)}if(k=='escape')rodaTutup();if(k=='i'||k=='tab'){openTas();e.preventDefault()}});
+addEventListener('keydown',e=>{const tg=e.target;if(tg&&(/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable))return;const k=e.key.toLowerCase();KEY.add(k);if(UI.dlg&&(k==' '||k=='e'||k=='enter')){dlgNext();e.preventDefault();return}if(UI.busy)return;if(k==' '||k=='e'){const c=pintar();if(c)jalanin(c);e.preventDefault()}if(k=='f')rodaBuka(rodaGaya(),innerWidth-80,innerHeight-80,true);if(k=='r'){const c=pintar();if(c&&c.k==='orang')rodaBuka(rodaOrang(c.r,c.npc),innerWidth-80,innerHeight-80,true)}if(k=='escape')rodaTutup();if(k=='i'||k=='tab'){openTas();e.preventDefault()}});
 addEventListener('keyup',e=>KEY.delete(e.key.toLowerCase()));
 {const j=$('joy'),kn=$('knob');let id=null,c=null;const R=50;
  j.addEventListener('pointerdown',e=>{id=e.pointerId;const b=j.getBoundingClientRect();c=[b.left+b.width/2,b.top+b.height/2];j.setPointerCapture(id);mv(e)});
