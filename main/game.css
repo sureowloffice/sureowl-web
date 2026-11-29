@@ -228,3 +228,7 @@ body.ovr #clock,body.ovr #camBar,body.ovr #bMenu,body.ovr #babCard,body.ovr #cha
 .cmsg b{cursor:pointer}
 .tag.chat{animation:bubPop .25s cubic-bezier(.3,1.6,.6,1);font-size:12px!important}@keyframes bubPop{from{transform:translate(-50%,-100%) scale(.4)}}
 body.hb #chatLog{bottom:calc(266px + env(safe-area-inset-bottom))}
+
+#hotbar button.oto{background:#9FE0B0}#hotbar button.oto.on{background:#2E9E6E;color:#fff}
+#hotbar button.hbTog{background:#2B1D0E;color:#FFF6E0;min-width:52px}#hotbar.tutup{justify-content:flex-start}
+#hotbar.tutup button.hbTog{background:var(--emas);color:var(--ink);min-width:70px}

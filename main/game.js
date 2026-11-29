@@ -1047,9 +1047,14 @@ async function lapakLahan(){const owner=VISIT?VISIT.u:ME.u,mine=owner===ME.u;pan
 
 // ---------- hotbar alat (mode) ----------
 let MODE='auto';const MODES=[['auto','✨','Otomatis'],['cangkul','⛏️','Cangkul'],['siram','💧','Siram'],['sabit','🌾','Sabit'],['kapak','🪓','Kapak'],['palu','🔨','Palu']];
+let hbBuka=(()=>{try{return localStorage.getItem('ks_hb')!=='0'}catch(e){return true}})();
 let hbSig='';function hotbarStep(){const show=bisaAlat()&&S.tut>=3;const el=$('hotbar');el.classList.toggle('hide',!show);document.body.classList.toggle('hb',show);if(!show)return;const sl=seedList();
- if(MODE.startsWith('b:')&&!sl.includes(MODE.slice(2)))MODE='auto';const sig=MODE+'|'+sl.map(k=>k+S.inv[k+'_b']).join(',');if(sig===hbSig)return;hbSig=sig;
- el.innerHTML=MODES.map(([k,ic,nm])=>`<button data-m="${k}" class="${MODE===k?'on':''}"><b>${ic}</b>${nm}</button>`).join('')+(sl.length?'<i></i>':'')+sl.map(k=>`<button data-m="b:${k}" class="${MODE==='b:'+k?'on':''}"><b>${CROP[k].ic}</b>${CROP[k].nm}<em>${S.inv[k+'_b']}</em></button>`).join('');
+ if(MODE.startsWith('b:')&&!sl.includes(MODE.slice(2)))MODE='auto';const sig=MODE+'|'+sl.map(k=>k+S.inv[k+'_b']).join(',');
+ const sig2=sig+(hbBuka?'|b':'|t');if(sig2===hbSig)return;hbSig=sig2;el.classList.toggle('tutup',!hbBuka);
+ const cur=MODE.startsWith('b:')?[CROP[MODE.slice(2)].ic,CROP[MODE.slice(2)].nm]:(MODES.find(m=>m[0]===MODE)||MODES[0]).slice(1);
+ const tg=`<button class="hbTog" data-t="1"><b>${hbBuka?'✕':cur[0]}</b>${hbBuka?'Tutup':cur[1]+' ▲'}</button>`;
+ el.innerHTML=tg+(hbBuka?MODES.map(([k,ic,nm])=>`<button data-m="${k}" class="${k==='auto'?'oto ':''}${MODE===k?'on':''}"><b>${ic}</b>${nm}</button>`).join('')+(sl.length?'<i></i>':'')+sl.map(k=>`<button data-m="b:${k}" class="${MODE==='b:'+k?'on':''}"><b>${CROP[k].ic}</b>${CROP[k].nm}<em>${S.inv[k+'_b']}</em></button>`).join(''):'');
+ el.querySelector('[data-t]').onclick=()=>{hbBuka=!hbBuka;try{localStorage.setItem('ks_hb',hbBuka?'1':'0')}catch(e){}hbSig='';sfx('pop');hotbarStep()};
  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;hbSig='';sfx('pop');buzz(10);if(MODE.startsWith('b:'))S.sel=MODE.slice(2);hotbarStep();hintT=1})}
 function pintarMode(T){const m=MODE;if(m==='auto')return null;const D=nm=>({ic:'🚫',nm,k:'diam'});
  if(m==='cangkul')return T.c?D('Ada tanaman'):T.t?D('Bersihin dulu'):T.til?{ic:'↩️',nm:'Ratain',k:'alat',run:()=>pakaiAlat('cangkul')}:{ic:'⛏️',nm:'Gemburin',k:'alat',run:()=>pakaiAlat('cangkul')};
