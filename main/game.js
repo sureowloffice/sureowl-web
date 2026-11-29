@@ -566,7 +566,9 @@ function sleep(fainted,why){UI.busy=true;sfx('tidur');const line=TUT.sleepLine()
  const rows=Object.entries(cnt).map(([k,n])=>`<div class="sumL">${ITEM[k].ic} ${ITEM[k].nm} ×${n} = ${ITEM[k].sell*n}</div>`).join('')||'<div class="sumL">Belum ada barang yang dijual.</div>';
  const q=tgl(S.day);
  panel('HASIL HARI '+prevDay,(fainted?'<div class="say">Lo pingsan kecapekan! Warga bawa lo pulang. Jangan dipaksa ya.</div>':why=='late'?'<div class="say">Lo ketiduran jam 2 pagi. President nganter lo pulang. Besok jangan begadang ya.</div>':'')+rows+(jadi.length?`<div class="say">🎨 Karya jadi: ${jadi.map(k=>ITEM[k].ic+' '+ITEM[k].nm).join(', ')}</div>`:'')+`<div class="sumT">+💰${earned}</div>${pulihBar()}<div class="say"><b>President:</b> ${line}</div><button class="pri" id="bPagi">☀️ Pagi! ${MUSIM[q.m]} · Hari ${q.d}</button>`);
- playVO(line);$('bPagi').onclick=()=>{if(voA){voA.pause();voA=null}closePanel();TIDUR=false;P.x=BED[0]+1.25;P.z=BED[1]+.6;P.yaw=0;gesMe('hore',1.8,'nguap');sfx('pop');hud();TUT.morning()}}
+ playVO(line);$('pX').onclick=()=>bangun();$('bPagi').onclick=()=>bangun()}
+let bangunT=0;function bangun(){if(voA){voA.pause();voA=null}closePanel();const tadi=TIDUR;TIDUR=false;bangunT=0;P.x=BED[0]+1.25;P.z=BED[1]+.6;P.yaw=0;P.gesT=0;if(tadi){gesMe('hore',1.8,'nguap');sfx('pop');hud();TUT.morning()}}
+function tidurJaga(dt){if(!TIDUR||UI.busy||$('zoneFade').classList.contains('on')){bangunT=0;return}bangunT+=dt;if(bangunT>.8)bangun()}
 function faint(){if(UI.busy)return;S.E=0;tidurAnim(true)}
 let TIDUR=false;
 function tidurAnim(fainted,why){if(TIDUR)return;UI.busy=true;const di=INSIDE&&!fainted&&why!=='late';
@@ -1221,7 +1223,7 @@ function selesaiLukis(){const L=LUKIS;batalLukis();
  const img=L.cv.toDataURL('image/jpeg',.72);try{localStorage.setItem('ks_lukis_'+ME.u,img)}catch(e){}gbrTex('rumahLukis',img);
  panel('🖼️ LUKISAN JADI',`<img class="hasilFoto" src="${img}" alt="lukisan"><div class="say">Pemandangan di depan lo udah jadi lukisan! +1 🖼️ Lukisan di tas, dan lukisannya kepajang di dinding rumah lo.</div>${ME.tok?'<input id="lkCap" maxlength="60" placeholder="Judul lukisan (boleh kosong)"><button class="pri" id="bPajangLk">🖼️ Pajang di Pameran kota</button>':''}<button class="ghost" id="bLkOk">Mantap!</button>`);
  $('bLkOk').onclick=closePanel;if($('bPajangLk'))$('bPajangLk').onclick=async()=>{$('bPajangLk').disabled=true;const r=await api('mainLukis',{u:ME.u,tok:ME.tok,img,cap:$('lkCap').value});toast(r.ok?'🖼️ Lukisan lo dipajang! Liat di papan PAMERAN → Lukisan warga':(r.msg||'Gagal'));if(r.ok)closePanel();else $('bPajangLk').disabled=false}}
-async function galeriLukis(){panel('🖼️ LUKISAN WARGA','<div class="small">Memuat…</div>');const j=await api('mainLukis');const L=j.lukis||[];
+window.galeriLukis=()=>galeriLukis();async function galeriLukis(){panel('🖼️ LUKISAN WARGA','<div class="small">Memuat…</div>');const j=await api('mainLukis');const L=j.lukis||[];
  panel('🖼️ LUKISAN WARGA',L.length?'<div class="lyGrid">'+L.map(o=>`<div class="lyIt"><img src="${o.img}" alt="lukisan"><span>@${escS(o.u)}${o.cap?' · '+escS(o.cap):''}</span></div>`).join('')+'</div>':'<div class="say">Belum ada lukisan. Pelukis: jalan ke kota, pencet 🎨 Lukis pemandangan!</div>')}
 // ✏️ MURAL: gambar pakai jari di tembok kota
 let MUR=null,murSiap=false;const MWARNA=['#2B1D0E','#FFFFFF','#E53935','#FF8A3D','#FFD23F','#3E8E41','#2E86DE','#FF5FA2','#8E44AD','#E8D9C0'];
@@ -1392,7 +1394,7 @@ function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1
  if(S&&!perfDone&&!UI.busy){perfN++;perfT+=dt;if(perfT>5){perfDone=true;if(!LITE&&perfT/perfN>1/30){setLite(true);toast('HP lo agak berat, mode ringan dinyalain biar lancar')}}}
  if(S&&SPIN)P.yaw+=dt*1.1;
  fxStep(dt);if(SHAKE>.01){cam.tx+=(Math.random()-.5)*SHAKE;cam.tz+=(Math.random()-.5)*SHAKE;SHAKE*=.82}
- if(S){festStep(dt);tombolSeni();portalStep();zonaStep();miniStep(dt);bubbleStep();hotbarStep();logStep(dt);evStep(dt);ngamenStep(dt,performance.now()/1000);lukisStep();bidikStep(dt);dengarNgamen(dt);hintStep(dt);if(AJAK.length&&!UI.busy)tampilAjak();netStep(dt);cekFestival();cekVisit();babStep(dt);jalanStep(dt);misiT+=dt;if(misiT>30){misiT=0;cekMisi()}kolT+=dt;if(kolT>120){kolT=0;koleksi()}}
+ if(S){festStep(dt);tombolSeni();portalStep();zonaStep();miniStep(dt);bubbleStep();hotbarStep();logStep(dt);evStep(dt);ngamenStep(dt,performance.now()/1000);tidurJaga(dt);lukisStep();bidikStep(dt);dengarNgamen(dt);hintStep(dt);if(AJAK.length&&!UI.busy)tampilAjak();netStep(dt);cekFestival();cekVisit();babStep(dt);jalanStep(dt);misiT+=dt;if(misiT>30){misiT=0;cekMisi()}kolT+=dt;if(kolT>120){kolT=0;koleksi()}}
  if(camBelakang()&&Math.hypot(P.vx,P.vz)>.1){let d=(P.yaw+Math.PI)-cam.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));cam.yaw+=d*(1-Math.exp(-dt*2.6))}
  if(S){const k=1-Math.exp(-dt*(INTRO?(INTRO.k||1.2):6));const fx=INTRO?INTRO.x:P.x,fz=INTRO?INTRO.z:P.z+.4;cam.tx+=(fx-cam.tx)*k;cam.tz+=(fz-cam.tz)*k;render(t)}
  music(t);
@@ -1488,7 +1490,7 @@ addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});addEvent
 $('load').classList.add('hide');
 // pratinjau cepat: ?tamu=1
 if(new URLSearchParams(location.search).get('tamu'))$('gTamu').click();
-window.__G={SK,muatSeniKota,mulaiMural,pasangKriya,mulaiLukis,panelLayar,get S(){return S},get ME(){return ME},free,P,TUT,useAksi,usePakai,dlgNext,sleep,UI,isiFrame,project};
+window.__G={tidurAnim,tidur:()=>TIDUR,SK,muatSeniKota,mulaiMural,pasangKriya,mulaiLukis,panelLayar,get S(){return S},get ME(){return ME},free,P,TUT,useAksi,usePakai,dlgNext,sleep,UI,isiFrame,project};
 requestAnimationFrame(step);
 })();
 
