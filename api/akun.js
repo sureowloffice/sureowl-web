@@ -317,6 +317,24 @@ module.exports = async (req, res) => {
         if (d === 'hapusbug') { await redis([['DEL', 'bug']]); return send(res, 200, { ok: true }) }
         if (d === 'hapuslapor') { await redis([['DEL', 'lapor']]); return send(res, 200, { ok: true }) }
         return send(res, 400, { ok: false }) }
+      if (ga === 'mainFest') { // Festival Sabtu 19.00–23.59 WIB: antre tampil di panggung, penonton tepuk tangan, juara mingguan
+        const j = new Date(Date.now() + 7 * 3600e3), sabtu = j.getUTCDay() === 6, aktif = (sabtu && j.getUTCHours() >= 19) || (ADMIN && q0.get('uji') === ADMIN);
+        const lalu = new Date(j.getTime() - (((j.getUTCDay() + 1) % 7) || 7) * 864e5).toISOString().slice(0, 10); const kini = j.toISOString().slice(0, 10); const SLOT = 45000;
+        const ambil = async () => { const [v] = await redis([['GET', 'fest:' + kini]]); let st = null; try { st = JSON.parse(v) } catch (e) {} return st || { now: null, antri: [] } };
+        const simpan = st => redis([['SET', 'fest:' + kini, JSON.stringify(st), 'EX', '172800']]);
+        const maju = async st => { let ubah = false; if (st.now && Date.now() - st.now.mulai > SLOT) { await redis([['ZADD', 'festskor:' + kini, 'GT', String(st.now.tepuk + (st.now.bonus || 0)), st.now.u], ['EXPIRE', 'festskor:' + kini, String(86400 * 30)]]); st.now = null; ubah = true }
+          if (!st.now && st.antri.length) { const nx = st.antri.shift(); st.now = { u: nx.u, seni: nx.seni, mulai: Date.now(), tepuk: 0, bonus: 0 }; ubah = true } if (ubah) await simpan(st); return st };
+        const skor = async d => { const [r] = await redis([['ZREVRANGE', 'festskor:' + d, '0', '9', 'WITHSCORES']]); const o = []; for (let i = 0; i < (r || []).length; i += 2)o.push({ u: r[i], n: +r[i + 1] }); return o };
+        if (req.method === 'GET') { if (!aktif) return send(res, 200, { ok: true, aktif: false, juara: (await skor(sabtu ? kini : lalu)).slice(0, 3), tgl: sabtu ? kini : lalu });
+          const st = await maju(await ambil()); return send(res, 200, { ok: true, aktif: true, now: st.now, sisa: st.now ? Math.max(0, SLOT - (Date.now() - st.now.mulai)) : 0, antri: st.antri.slice(0, 10).map(a => a.u), skor: await skor(kini), tgl: kini }) }
+        const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); if (!aktif) return send(res, 200, { ok: false, msg: 'Festival cuma Sabtu jam 19.00 WIB.' });
+        const st = await maju(await ambil());
+        if (b.do === 'daftar') { if ((st.now && st.now.u === u) || st.antri.some(a => a.u === u)) return send(res, 200, { ok: true, antri: st.antri.findIndex(a => a.u === u) + 1 }); if (st.antri.length >= 30) return send(res, 200, { ok: false, msg: 'Antrean penuh, coba bentar lagi.' });
+          st.antri.push({ u, seni: String(b.seni || '').slice(0, 12) }); await simpan(st); await maju(st); return send(res, 200, { ok: true, antri: st.antri.findIndex(a => a.u === u) + 1 }) }
+        if (b.do === 'tepuk') { if (!st.now || st.now.u === u || st.now.u !== b.t) return send(res, 200, { ok: false }); const [rl] = await redis([['SET', 'festtp:' + u, '1', 'NX', 'PX', '700']]); if (rl !== 'OK') return send(res, 200, { ok: false });
+          const [c] = await redis([['INCR', 'festtpn:' + kini + ':' + st.now.mulai + ':' + u], ['EXPIRE', 'festtpn:' + kini + ':' + st.now.mulai + ':' + u, '120']]); if (+c > 25) return send(res, 200, { ok: false }); st.now.tepuk++; await simpan(st); return send(res, 200, { ok: true, n: st.now.tepuk }) }
+        if (b.do === 'bonus') { if (!st.now || st.now.u !== u) return send(res, 200, { ok: false }); st.now.bonus = Math.max(st.now.bonus || 0, Math.min(40, b.n | 0)); await simpan(st); return send(res, 200, { ok: true }) }
+        return send(res, 400, { ok: false }) }
       if (ga === 'mainFoto' && req.method === 'GET') { const [L] = await redis([['LRANGE', 'foto', '0', '29']]); return send(res, 200, { ok: true, foto: parseL(L) }) }
       if (ga === 'mainFoto') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); const img = String(b.img || ''); if (!img.startsWith('data:image/jpeg') || img.length > 70000) return send(res, 200, { ok: false, msg: 'Fotonya kegedean.' });
         const [rl] = await redis([['SET', 'fotorl:' + u, '1', 'NX', 'EX', '90']]); if (rl !== 'OK') return send(res, 200, { ok: false, msg: 'Tunggu sebentar sebelum majang foto lagi.' });

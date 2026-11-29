@@ -253,3 +253,5 @@ body.hb #chatLog{bottom:calc(266px + env(safe-area-inset-bottom))}
 .lvBig{font:900 64px/1 Bangers,Impact,sans-serif;text-align:center;color:var(--emas);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;margin:6px 0 10px}
 .kal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.kal div{border:2px solid var(--ink);border-radius:10px;background:#fff;padding:5px 2px;text-align:center;font:700 9px Inter;display:flex;flex-direction:column;align-items:center;gap:1px}
 .kal div b{font-size:20px}.kal div.udah{background:#D8F0E0;opacity:.7}.kal div.kini{background:var(--emas);transform:scale(1.06);box-shadow:0 3px 0 var(--ink)}.kal div:last-child{grid-column:span 2}
+
+.tag.fest{background:#2B1D0E;color:#FFD23F;border-color:#FFD23F;font-size:12px;padding:4px 10px}
