@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#F4E9D2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Bangers&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/main/game.css?v=16">
+<link rel="stylesheet" href="/main/game.css?v=17">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -28,7 +28,8 @@
 </div>
 
 <!-- kontrol -->
-<div id="chatLog" class="hide"></div><div id="hotbar" class="hide"></div>
+<div id="chatLog" class="hide"></div><div id="hotbar" class="hide"></div><div id="seniBar" class="hide"></div>
+  <div id="bidik" class="hide"><i class="sd a"></i><i class="sd b"></i><i class="sd c"></i><i class="sd d"></i><i class="cross"></i><div id="bdInfo"></div></div><div id="flash"></div>
   <div id="ctl" class="hide">
   <div id="joy"><div id="knob"></div></div>
   <div id="btns">
@@ -89,7 +90,7 @@
 <script>
 // Muat mesin yang sama dengan video reel, lalu tambal (bola halus, wajah & tangan versi film).
 (async()=>{
-  const V='?v=16';window.__V=16;
+  const V='?v=17';window.__V=17;
   const get=u=>fetch(u+V).then(r=>{if(!r.ok)throw new Error(u);return r.text()});
   const run=src=>{const s=document.createElement('script');s.textContent=src;document.body.appendChild(s)};
   let eng=await get('/engine.js');

@@ -210,7 +210,7 @@ module.exports = async (req, res) => {
         const q = { x: +num(p.x, 16.5, 150).toFixed(2), z: +num(p.z, -8, 64).toFixed(2), y: +num(p.y, -7, 7).toFixed(2),
           lk: /^\d:\d:\d$/.test(p.lk || '') ? p.lk : '1:0:0', col: hexok(p.col) ? p.col : '#3F7CC4', tas: hexok(p.tas) ? p.tas : '#C0392B', aks: Math.max(0, Math.min(4, p.aks | 0)), seni: SENI.includes(p.seni) ? p.seni : '' };
         if (EMO.includes(p.e) && +p.ea >= 0 && +p.ea < 6) { q.e = p.e; q.et = Date.now() - Math.round(+p.ea * 1000) }
-        const GES = ['lambai', 'angkat', 'kasih', 'tari', 'dorong', 'tepuk', 'semangat', 'bingung', 'dada', 'tos', 'peluk', 'tonjok', 'kena', 'hore', 'ketawa'];
+        const GES = ['lambai', 'angkat', 'kasih', 'tari', 'dorong', 'tepuk', 'semangat', 'bingung', 'dada', 'tos', 'peluk', 'tonjok', 'kena', 'hore', 'ketawa', 'gitar', 'kamera'];
         if (GES.includes(p.g) && +p.ga >= 0 && +p.ga < 7) { q.g = p.g; q.gt = Date.now() - Math.round(+p.ga * 1000) }
         const cmd = [['SET', 'mainpos:' + pu, JSON.stringify(q), 'EX', '20'], ['ZADD', 'mainon', String(Date.now()), pu]];
         if (Math.random() < .05) cmd.push(['ZREMRANGEBYSCORE', 'mainon', '-inf', String(Date.now() - 60000)]);
@@ -223,9 +223,9 @@ module.exports = async (req, res) => {
       if (ga === 'mainAksi') { let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b) } catch (e) { b = {} } } b = b || {};
         const u = String(b.u || '').toLowerCase().slice(0, 40), t = String(b.t || '').toLowerCase().slice(0, 40), a = String(b.a || '');
         if (!u || b.tok !== mainTok(u) || !t || t === u) return send(res, 200, { ok: false });
-        const OK = ['sapa', 'tos', 'tepuk', 'pukul', 'hadiah', 'peluk_req', 'peluk_ok', 'joget_req', 'joget_ok', 'teman_req', 'teman_ok', 'tolak'];
+        const OK = ['sapa', 'tos', 'tepuk', 'pukul', 'hadiah', 'tip', 'peluk_req', 'peluk_ok', 'joget_req', 'joget_ok', 'teman_req', 'teman_ok', 'tolak'];
         if (!OK.includes(a)) return send(res, 200, { ok: false });
-        const ev = { from: u, a, ts: Date.now() }; if (a === 'tolak') ev.apa = String(b.apa || '').slice(0, 10);
+        const ev = { from: u, a, ts: Date.now() }; if (a === 'tolak') ev.apa = String(b.apa || '').slice(0, 10); if (a === 'tip') ev.n = Math.max(1, Math.min(50, b.n | 0));
         if (a === 'hadiah') { const IT = ['wortel', 'tomat', 'gandum', 'bambu', 'kapas', 'pewarna', 'stroberi', 'jagung', 'labu', 'jamur', 'bunga', 'buah', 'kayu', 'batu', 'tanahliat', 'momen', 'roti', 'telur', 'suling', 'gitar', 'drum', 'lukisan', 'lukisanbesar', 'gerabah', 'patung', 'fotokota', 'videopendek', 'videojadi', 'trailer', 'ilustrasi', 'poster', 'komik'];
           if (!IT.includes(b.item)) return send(res, 200, { ok: false }); ev.item = b.item; ev.n = Math.max(1, Math.min(20, b.n | 0)) }
         const pair = [u, t].sort().join('|'); const cmd = [['RPUSH', 'aksi:' + t, JSON.stringify(ev)], ['LTRIM', 'aksi:' + t, '-30', '-1'], ['EXPIRE', 'aksi:' + t, '120']];
@@ -317,6 +317,10 @@ module.exports = async (req, res) => {
         if (d === 'hapusbug') { await redis([['DEL', 'bug']]); return send(res, 200, { ok: true }) }
         if (d === 'hapuslapor') { await redis([['DEL', 'lapor']]); return send(res, 200, { ok: true }) }
         return send(res, 400, { ok: false }) }
+      if (ga === 'mainFoto' && req.method === 'GET') { const [L] = await redis([['LRANGE', 'foto', '0', '29']]); return send(res, 200, { ok: true, foto: parseL(L) }) }
+      if (ga === 'mainFoto') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); const img = String(b.img || ''); if (!img.startsWith('data:image/jpeg') || img.length > 70000) return send(res, 200, { ok: false, msg: 'Fotonya kegedean.' });
+        const [rl] = await redis([['SET', 'fotorl:' + u, '1', 'NX', 'EX', '90']]); if (rl !== 'OK') return send(res, 200, { ok: false, msg: 'Tunggu sebentar sebelum majang foto lagi.' });
+        await redis([['LPUSH', 'foto', JSON.stringify({ id: Date.now().toString(36), u, img, cap: saring(b.cap, 80), b: Math.max(1, Math.min(5, b.b | 0)), ts: Date.now() })], ['LTRIM', 'foto', '0', '29']]); return send(res, 200, { ok: true }) }
       if (ga === 'mainPulih') { const b = body0(); const gu = String(b.u || '').trim().replace(/^@/, '').toLowerCase().slice(0, 40), f = String(b.f || '').trim().toLowerCase().replace(/\s+/g, '-'), pin = String(b.pin || '');
         if (!gu || !f || !/^\d{4}$/.test(pin)) return send(res, 200, { ok: false, msg: 'Isi username, kode pemulihan, dan kode 4 angka baru.' });
         const [h, gagal] = await redis([['HGET', 'mainpulih', gu], ['GET', 'pulihfail:' + gu]]); if (+gagal >= 6) return send(res, 200, { ok: false, msg: 'Kebanyakan salah. Coba lagi 1 jam lagi.' });
