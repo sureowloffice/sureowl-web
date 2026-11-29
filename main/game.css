@@ -232,3 +232,8 @@ body.hb #chatLog{bottom:calc(266px + env(safe-area-inset-bottom))}
 #hotbar button.oto{background:#9FE0B0}#hotbar button.oto.on{background:#2E9E6E;color:#fff}
 #hotbar button.hbTog{background:#2B1D0E;color:#FFF6E0;min-width:52px}#hotbar.tutup{justify-content:flex-start}
 #hotbar.tutup button.hbTog{background:var(--emas);color:var(--ink);min-width:70px}
+
+#gFrasa{width:100%;border:3px solid var(--ink);border-radius:14px;padding:12px;font:700 16px Inter;margin-bottom:8px;text-align:center}
+.kodeDM.pulih{font-size:22px;letter-spacing:1px}
+#bugT{width:100%;border:3px solid var(--ink);border-radius:12px;padding:8px;font:600 14px Inter;margin:6px 0;box-sizing:border-box}
+.cek{display:flex;gap:6px;align-items:center;font:700 13px Inter;margin:4px 0}.bugImg{width:100%;max-height:160px;object-fit:cover;border:2px solid var(--ink);border-radius:10px;margin:4px 0 8px}

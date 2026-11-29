@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 const HALF=d=>d*.4663;
 let LITE=false;try{LITE=localStorage.getItem('ks_lite')==='1'}catch(e){}
-let W=0,H=0;function size(){const dpr=LITE?1:Math.min(devicePixelRatio||1,TOUCH?1.5:2);let w=innerWidth*dpr,h=innerHeight*dpr;const mx=TOUCH?1.6e6:2.6e6;if(w*h>mx){const k=Math.sqrt(mx/(w*h));w*=k;h*=k}W=glc.width=Math.round(w);H=glc.height=Math.round(h)}
+let W=0,H=0;function size(){const dpr=LITE?1:Math.min(devicePixelRatio||1,LITE?1:TOUCH?1.5:2);let w=innerWidth*dpr,h=innerHeight*dpr;const mx=TOUCH?1.6e6:2.6e6;if(w*h>mx){const k=Math.sqrt(mx/(w*h));w*=k;h*=k}W=glc.width=Math.round(w);H=glc.height=Math.round(h)}
 size();addEventListener('resize',size);
 
 // ---------- data ----------
@@ -924,10 +924,10 @@ $('bBenih').onclick=()=>{if(!bisaAlat())return;const bb=$('bBenih').getBoundingC
 // ---------- menu (semua tombol lain ngumpul di sini) ----------
 function menu(){panel('MENU',`<div class="mgrid warna">
  <button data-m="misi"><b>📋</b>Misi & Cerita</button><button data-m="teman"><b>👥</b>Teman</button><button data-m="peta"><b>🗺️</b>Peta</button><button data-m="tas"><b>🎒</b>Tas</button><button data-m="chat"><b>💬</b>Chat kota</button><button data-m="papan"><b>📰</b>Berita & Usulan</button><button data-m="lapak"><b>🛍️</b>Lapak lo</button>
- <button data-m="suara"><b>${MUTE?'🔇':'🔊'}</b>Suara ${MUTE?'mati':'nyala'}</button><button data-m="lite"><b>⚡</b>Mode ringan ${LITE?'nyala':'mati'}</button><button data-m="cara"><b>❓</b>Cara main</button></div>`);
+ <button data-m="suara"><b>${MUTE?'🔇':'🔊'}</b>Suara ${MUTE?'mati':'nyala'}</button><button data-m="lite"><b>⚡</b>Mode ringan ${LITE?'nyala':'mati'}</button><button data-m="cara"><b>❓</b>Cara main</button><button data-m="akun"><b>🔑</b>Akun</button><button data-m="bug"><b>🐞</b>Lapor bug</button></div>`);
  $('pBody').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;closePanel();
   if(m==='misi')panelMisi();else if(m==='chat')bukaChat();else if(m==='papan')papanKota();else if(m==='donasi')papanKota('donasi');else if(m==='lapak')lapakLahan();else if(m==='teman')panelTeman();else if(m==='peta')peta();else if(m==='tas')openTas();
-  else if(m==='cam'){const L=['dekat','lebar','belakang'];setCam(L[(L.indexOf(CAMM)+1)%3]);menu()}else if(m==='suara'){audioOn();setMute(!MUTE);menu()}else if(m==='lite'){setLite(!LITE);menu()}else if(m==='cara')caraMain()})}
+  else if(m==='cam'){const L=['dekat','lebar','belakang'];setCam(L[(L.indexOf(CAMM)+1)%3]);menu()}else if(m==='suara'){audioOn();setMute(!MUTE);menu()}else if(m==='lite'){setLite(!LITE);menu()}else if(m==='cara')caraMain();else if(m==='akun')panelAkun();else if(m==='bug')laporBug()})}
 function caraMain(){panel('CARA MAIN',`<div class="row"><div class="ic">🕹️</div><div class="tx">Jalan<small>geser lingkaran kiri bawah. Kamera Dekat & Lebar: bisa juga ketuk tanah, avatar jalan sendiri (komputer: WASD)</small></div></div>
  <div class="row"><div class="ic">🟢</div><div class="tx">Tombol bulet gede<small>gambarnya berubah sesuai yang ada di depan lo: Babat, Pecahin, Tebang, Gemburin, Tanam, Siram, Panen, Masuk, Ngobrol, Sapa. Tahan buat ngulang terus (komputer: E / Spasi)</small></div></div>
  <div class="row"><div class="ic">👆</div><div class="tx">Ketuk barang<small>ketuk batu, rumput, tanaman, pintu, atau orang. Avatar jalan ke sana terus langsung ngerjain</small></div></div>
@@ -1098,6 +1098,26 @@ const LOG=[];function logChat(c){LOG.push({c,at:Date.now()});if(LOG.length>4)LOG
 function gambarLog(){const el=$('chatLog');const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));el.innerHTML=LOG.map(({c})=>c.sys?`<div class="cl sys">${esc(c.m)}</div>`:`<div class="cl${ME.u&&c.m.toLowerCase().includes('@'+ME.u)?' men':''}"><b style="color:${warnaU(c.u)}">${DON.donatur.has(c.u)?'💛':''}@${esc(c.u)}</b> ${esc(c.m)}</div>`).join('')}
 let logT=0;function logStep(dt){logT+=dt;if(logT<1)return;logT=0;const n=LOG.length;while(LOG.length&&Date.now()-LOG[0].at>12000)LOG.shift();if(LOG.length!==n)gambarLog();$('chatLog').classList.toggle('hide',!S||INSIDE||UI.busy||OVR||!LOG.length)}
 function sysChat(m){logChat({sys:1,m,u:'',ts:Date.now()})}
+
+// ---------- lapor bug ----------
+let FPSV=60;{let n=0,t0=performance.now();const f=()=>{n++;const t=performance.now();if(t-t0>2000){FPSV=Math.round(n*1000/(t-t0));n=0;t0=t}requestAnimationFrame(f)};requestAnimationFrame(f)}
+function infoHP(){return [navigator.userAgent,'layar '+innerWidth+'x'+innerHeight+' dpr '+(devicePixelRatio||1),'fps '+FPSV,'lite '+LITE,'kamera '+CAMM,'zona '+(S?zonaNow():'-')+(TOKO?' toko '+TOKO:'')+(INSIDE?' dalem rumah':''),S?'hari '+S.day+' tut '+S.tut+' pos '+P.x.toFixed(1)+','+P.z.toFixed(1):'',/ Instagram/.test(navigator.userAgent)?'browser Instagram':''].filter(Boolean).join(' | ')}
+function fotoLayar(){try{const g=$('gl');const k=Math.min(1,480/Math.max(g.width,g.height));const c=document.createElement('canvas');c.width=Math.round(g.width*k);c.height=Math.round(g.height*k);c.getContext('2d').drawImage(g,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.6)}catch(e){return ''}}
+function laporBug(){const g=fotoLayar();panel('🐞 LAPOR BUG',`<div class="say">Ceritain apa yang aneh: lagi ngapain, terus apa yang terjadi. Info HP lo ikut kekirim otomatis biar gampang dibenerin.</div><textarea id="bugT" maxlength="600" rows="4" placeholder="Contoh: pas keluar toko roti, avatar gue nggak bisa jalan"></textarea>
+ <label class="cek"><input type="checkbox" id="bugG" checked> Sertakan gambar layar</label>${g?`<img class="bugImg" src="${g}" alt="gambar layar">`:''}<button class="pri" id="bugKirim">Kirim laporan</button>`);
+ $('bugT').addEventListener('keydown',e=>e.stopPropagation());
+ $('bugKirim').onclick=async()=>{const t=$('bugT').value.trim();if(t.length<5)return toast('Ceritain dikit lagi ya');$('bugKirim').disabled=true;const r=await api('mainBug',{u:ME.u||'tamu',t,info:infoHP()+' | v'+(window.__V||''),gambar:$('bugG').checked?g:''});closePanel();toast(r.ok?'🐞 Makasih! Laporan lo udah masuk ke tim':(r.msg||'Gagal kirim'))}}
+// ---------- akun & kode pemulihan ----------
+function tampilPulih(f,baru){panel('🔑 KODE PEMULIHAN',`<div class="say">${baru?'Ini kode pemulihan akun lo. ':''}Kalau lupa kode 4 angka, pakai kode ini buat bikin kode baru sendiri, tanpa DM.</div><div class="kodeDM pulih">${f}</div><div class="small"><b>Screenshot atau catat sekarang.</b> Kode ini cuma ditampilin sekali.</div><button class="pri" id="bPulihOk">Udah gue simpen</button>`);
+ $('bPulihOk').onclick=closePanel;try{navigator.clipboard.writeText(f).catch(()=>{})}catch(e){}}
+function panelAkun(){if(ME.guest)return panel('🔑 AKUN','<div class="say">Lo lagi main sebagai tamu. Masuk pakai username IG biar progres kesimpen.</div>');
+ panel('🔑 AKUN',`<div class="row"><div class="ic">👤</div><div class="tx">@${ME.u}<small>Hari ${S.day} · ${S.seni&&SENI[S.seni]?SENI[S.seni].nm:'belum pilih seni'}</small></div></div><div class="small">Kode pemulihan dipakai kalau lo lupa kode 4 angka. Bikin baru kalau yang lama hilang (yang lama langsung nggak berlaku).</div><button class="pri" id="bPulihBaru">Bikin kode pemulihan baru</button>`);
+ $('bPulihBaru').onclick=async()=>{const r=await api('mainPulihBaru',{u:ME.u,tok:ME.tok});if(r.ok)tampilPulih(r.f,false);else toast(r.msg||'Gagal')}}
+// ---------- catat langkah pemain (buat tahu kabur di mana) ----------
+const EVID=(()=>{try{let i=localStorage.getItem('ks_evid');if(!i){i='a'+Math.random().toString(36).slice(2,10);localStorage.setItem('ks_evid',i)}return i}catch(e){return 'x'}})();const EVDONE=new Set();
+function ev(e){const k=e+new Date().toISOString().slice(0,10);if(EVDONE.has(k))return;EVDONE.add(k);try{fetch('/api/akun?a=mainEv',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({e,id:ME&&ME.u&&!ME.guest?ME.u:EVID})})}catch(er){}}
+let evT=0;function evStep(dt){evT+=dt;if(evT<2)return;evT=0;ev('masuk');for(let i=1;i<=6;i++)if(S.tut>=i)ev('tut'+i);if(S.tut>=99)ev('tutok');if(zonaNow()==='kota')ev('kota');if(S.seni)ev('seni');for(const d of [2,3,7])if(S.day>=d)ev('hari'+d)}
+ev('buka');
 // ---------- peta kota ----------
 function peta(){const k=7,x0=16,z0=-7,X=x=>((x-x0)*k).toFixed(1),Z=z=>((z-z0)*k).toFixed(1),Wd=(53-x0)*k,Hd=(KZEND+3-z0)*k;
  const jalan=WALK.filter(w=>w[0]>16).map(w=>`<rect x="${X(w[0])}" y="${Z(w[2])}" width="${((w[1]-w[0])*k).toFixed(1)}" height="${((w[3]-w[2])*k).toFixed(1)}" rx="4" fill="#F1DFB4"/>`).join('');
@@ -1127,8 +1147,8 @@ async function netTick(){if(netBusy)return;netBusy=true;try{let j;
   if(!r){r={u:o.u,x:o.x,z:o.z,yaw:o.y,ph:Math.random()*6};OTH.set(o.u,r);if(netAwal)sysChat('🟢 @'+o.u+' masuk kota')}Object.assign(r,{tx:o.x,tz:o.z,ty:o.y,lk:o.lk,col:o.col,tas:o.tas,aks:o.aks|0,g:o.g,gt:o.gt,seni:o.seni,e:o.e,et:o.et})}
  for(const k of [...OTH.keys()])if(!seen.has(k))dropOth(k);netAwal=true}catch(e){}netBusy=false}
 function dropOth(k){OTH.delete(k);tag('o:'+k,'',null);tag('oe:'+k,'',null)}
-function netStep(dt){if(inKota()&&!document.hidden){netT+=dt;if(netT>3.5){netT=0;netTick()}}else{netT=3.4;if(OTH.size)for(const k of [...OTH.keys()])dropOth(k)}
- for(const r of OTH.values()){const dx=r.tx-r.x,dz=r.tz-r.z,d=Math.hypot(dx,dz);if(d>6){r.x=r.tx;r.z=r.tz}else if(d>.05){const st=Math.min(d,3.4*dt);r.x+=dx/d*st;r.z+=dz/d*st;r.yaw=Math.atan2(dx,dz);r.mv=true}else{r.mv=false;r.yaw=r.ty}}
+function netStep(dt){if(inKota()&&!document.hidden){netT+=dt;if(netT>1.6){netT=0;netTick()}}else{netT=3.4;if(OTH.size)for(const k of [...OTH.keys()])dropOth(k)}
+ for(const r of OTH.values()){const dx=r.tx-r.x,dz=r.tz-r.z,d=Math.hypot(dx,dz);if(d>6){r.x=r.tx;r.z=r.tz}else if(d>.05){const st=Math.min(d,Math.max(3.4,d/1.4)*dt);r.x+=dx/d*st;r.z+=dz/d*st;r.yaw=Math.atan2(dx,dz);r.mv=true}else{r.mv=false;r.yaw=r.ty}}
  const el=$('hZona');const fs=festNow()?'🎉 Festival lagi jalan di alun-alun!':festToday()?'🎉 Festival malam ini 19.00 WIB':'';
  const tx=[zonaNow()==='kota'?'🌐 Kota · '+OTH.size+' online':VISIT&&!INSIDE?'🏡 Lahan @'+VISIT.u:'🏡 Lahan lo',fs?'🎉 Festival':''].filter(Boolean).join(' · ');if(el.textContent!==tx)el.textContent=tx;$('ctl').classList.toggle('kota',zonaNow()==='kota')}
 function kirimEmo(e){MY.e=e;MY.eAt=Date.now();if(inKota())misiEv('emote');sfx('pop');netT=99;$('emoBar').classList.add('hide')}
@@ -1162,7 +1182,7 @@ function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1
  if(S&&!perfDone&&!UI.busy){perfN++;perfT+=dt;if(perfT>5){perfDone=true;if(!LITE&&perfT/perfN>1/30){setLite(true);toast('HP lo agak berat, mode ringan dinyalain biar lancar')}}}
  if(S&&SPIN)P.yaw+=dt*1.1;
  fxStep(dt);if(SHAKE>.01){cam.tx+=(Math.random()-.5)*SHAKE;cam.tz+=(Math.random()-.5)*SHAKE;SHAKE*=.82}
- if(S){portalStep();zonaStep();miniStep(dt);bubbleStep();hotbarStep();logStep(dt);hintStep(dt);if(AJAK.length&&!UI.busy)tampilAjak();netStep(dt);cekFestival();cekVisit();babStep(dt);jalanStep(dt);misiT+=dt;if(misiT>30){misiT=0;cekMisi()}kolT+=dt;if(kolT>120){kolT=0;koleksi()}}
+ if(S){portalStep();zonaStep();miniStep(dt);bubbleStep();hotbarStep();logStep(dt);evStep(dt);hintStep(dt);if(AJAK.length&&!UI.busy)tampilAjak();netStep(dt);cekFestival();cekVisit();babStep(dt);jalanStep(dt);misiT+=dt;if(misiT>30){misiT=0;cekMisi()}kolT+=dt;if(kolT>120){kolT=0;koleksi()}}
  if(camBelakang()&&Math.hypot(P.vx,P.vz)>.1){let d=(P.yaw+Math.PI)-cam.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));cam.yaw+=d*(1-Math.exp(-dt*2.6))}
  if(S){const k=1-Math.exp(-dt*(INTRO?(INTRO.k||1.2):6));const fx=INTRO?INTRO.x:P.x,fz=INTRO?INTRO.z:P.z+.4;cam.tx+=(fx-cam.tx)*k;cam.tz+=(fz-cam.tz)*k;render(t)}
  music(t);
@@ -1243,12 +1263,15 @@ $('gMasuk').onclick=async()=>{const p=$('gPin').value.trim();if(!/^\d{4}$/.test(
  gateMsg('Bentar…');const r=await api('mainMasuk',{u:GU,pin:p,baru:GNEW});
  if(!r.ok)return gateMsg(r.msg||'Kode salah. Lupa? DM @viralindongid.');
  if(r.pending)return tungguVerif(r.kode,p);
- ME={u:GU,guest:false,pin:p,tok:r.tok,verif:r.verif!==false};let st=r.s;let loc=null;try{loc=JSON.parse(localStorage.getItem('ks_main_'+GU)||'null')}catch(e){}
+ ME={u:GU,guest:false,pin:p,tok:r.tok,verif:r.verif!==false};if(r.pulih)setTimeout(()=>{const f=()=>{if(UI.busy||UI.dlg)return setTimeout(f,1500);tampilPulih(r.pulih,true)};f()},4000);let st=r.s;let loc=null;try{loc=JSON.parse(localStorage.getItem('ks_main_'+GU)||'null')}catch(e){}
  let push=false;if(loc&&(!st||((loc.ts||0)>(st.ts||0)&&(loc.day||0)>=(st.day||0)))){push=true;st=loc}
  if(!st)st=newState(GU,GU_LAMA);start(st);if(push)saveServer()};
 function tungguVerif(kode,p){$('gStep2').classList.add('hide');$('gStep3').classList.remove('hide');$('gKode').textContent=kode;gateMsg('Tinggal satu langkah! Buktiin <b>@'+GU+'</b> beneran akun IG lo: kirim DM berisi kode di bawah ke <b>@viralindongid</b>. Begitu dicek tim, akun lo aktif.');
- $('gKode').onclick=()=>{try{navigator.clipboard.writeText(kode);toast('Kode disalin')}catch(e){}};$('gDM').href='https://ig.me/m/viralindongid';
+ $('gKode').onclick=()=>{try{navigator.clipboard.writeText(kode).then(()=>toast('Kode disalin')).catch(()=>{})}catch(e){}};$('gDM').href='https://ig.me/m/viralindongid';
  $('gCekLagi').onclick=async()=>{gateMsg('Bentar, gue cek…');const r=await api('mainMasuk',{u:GU,pin:p,baru:false});if(r.ok&&!r.pending){$('gStep3').classList.add('hide');$('gStep2').classList.remove('hide');$('gPin').value=p;GNEW=false;$('gMasuk').click()}else gateMsg(r.ok?'Belum dicek tim. DM-nya udah kekirim? Coba cek lagi sebentar lagi ya.':(r.msg||'Gagal, coba lagi.'))}}
+$('gLupa').onclick=()=>{$('gStep2').classList.add('hide');$('gStep4').classList.remove('hide');gateMsg('Masukin kode pemulihan lo (contoh: gitar-senja-kopi-42), terus bikin kode 4 angka baru.')};
+$('gLupaBalik').onclick=()=>{$('gStep4').classList.add('hide');$('gStep2').classList.remove('hide')};
+$('gPulihGo').onclick=async()=>{const f=$('gFrasa').value.trim(),pin=$('gPinBaru').value.trim();if(!/^\d{4}$/.test(pin))return gateMsg('Kode baru harus 4 angka.');const r=await api('mainPulih',{u:GU,f,pin});if(!r.ok)return gateMsg(r.msg||'Gagal');$('gStep4').classList.add('hide');$('gStep2').classList.remove('hide');$('gPin').value=pin;GNEW=false;gateMsg('Kode baru udah aktif! Masuk…');$('gMasuk').click()};
 $('gTamu').onclick=()=>{ME={u:'tamu',guest:true,pin:null};let loc=null;try{loc=JSON.parse(localStorage.getItem('ks_main_tamu')||'null')}catch(e){}start(loc||newState('tamu',false));toast('Mode lihat-lihat: progres cuma kesimpen di HP ini')};
 $('gUser').addEventListener('keydown',e=>{if(e.key=='Enter')$('gCek').click()});$('gPin').addEventListener('keydown',e=>{if(e.key=='Enter'&&(!GNEW))$('gMasuk').click()});
 addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});addEventListener('pagehide',()=>{if(S)save()});
