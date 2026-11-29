@@ -255,3 +255,19 @@ body.hb #chatLog{bottom:calc(266px + env(safe-area-inset-bottom))}
 .kal div b{font-size:20px}.kal div.udah{background:#D8F0E0;opacity:.7}.kal div.kini{background:var(--emas);transform:scale(1.06);box-shadow:0 3px 0 var(--ink)}.kal div:last-child{grid-column:span 2}
 
 .tag.fest{background:#2B1D0E;color:#FFD23F;border-color:#FFD23F;font-size:12px;padding:4px 10px}
+
+#lukisCard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(194px + env(safe-area-inset-bottom));z-index:8;display:flex;gap:10px;align-items:center;background:#FFF6E0;border:3px solid var(--ink);border-radius:14px;padding:8px 10px;box-shadow:0 4px 0 var(--ink)}
+#lukisPrev canvas{width:96px;height:72px;border:3px solid #6B4423;border-radius:4px;display:block}
+#lukisCard .lk{display:flex;flex-direction:column;gap:6px;font-size:14px}
+#lukisCard button{border:2px solid var(--ink);border-radius:10px;background:#fff;font:700 12px Inter,sans-serif;padding:5px 8px}
+#muralUI{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(20,14,8,.35)}
+#muralUI .mwrap{background:#FFF6E0;border:3px solid var(--ink);border-radius:16px;padding:10px;box-shadow:0 5px 0 var(--ink);width:min(94vw,560px);display:flex;flex-direction:column;gap:8px}
+#muralUI .mtop{display:flex;flex-direction:column}#muralUI .mtop small,#muralUI .mhint{font-size:11px;opacity:.75}
+#mCv{width:100%;aspect-ratio:320/228;touch-action:none;border:4px solid #A0886A;border-radius:6px;background:#E8D9C0;cursor:crosshair}
+.mwarna{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.mwarna button{width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);padding:0}.mwarna button.on{transform:scale(1.18);box-shadow:0 0 0 3px #FFD23F}
+.mbar{display:flex;gap:6px}.mbar button{flex:1;border:2px solid var(--ink);border-radius:10px;background:#fff;font:800 13px Inter,sans-serif;padding:8px 4px}.mbar button.pri{background:#7CC36A}
+.lyGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+.lyIt{position:relative;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff}.lyIt img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}.lyIt span{display:block;font-size:11px;padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lyGrid.pilih .lyIt{cursor:pointer}.lyIt.on{outline:4px solid #FFD23F}.lyIt b{position:absolute;top:4px;left:4px;background:#FFD23F;border:2px solid var(--ink);border-radius:50%;min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:13px}.lyIt b:empty{display:none}
+
+#lkCap,#lyJudul{width:100%;box-sizing:border-box;border:2px solid var(--ink);border-radius:10px;padding:9px 10px;font:600 14px Inter,sans-serif;margin:6px 0;background:#fff}
