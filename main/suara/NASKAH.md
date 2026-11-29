@@ -45,8 +45,8 @@ Kalau kalimat di game diubah, kodenya ikut berubah: jalankan ulang daftar ini.
 | pgoacff | 🌧️ Hujan! Semua tanaman lo kesiram alam hari ini |
 | p1g90ppx | Ayam lo kelaperan semalem. Beli pakan di Pak Benih atau olah gandum di kandang. |
 | p1dkvg8m | 🥚 Ayam lo bertelur! Ambil di kandang |
-| p17n78ju | Kabar gembira! STUDIO udah buka, di utara jalan sebelah toko benih. |
-| p1ox1bqf | Di sana lo pilih seni lo sendiri: Musik, Lukis, Kriya, Videografer & Fotografer, Editor, atau Ilustrator. |
+| p1d6elf3 | Kabar gembira! STUDIO udah buka hari ini. |
+| pdof4ns | Yuk, gue anterin lo ke sana sekarang. Lo pilih seni lo sendiri: Musik, Lukis, Kriya, Videografer & Fotografer, Editor, atau Ilustrator. |
 | puqyn7m | Pagi! Wortel lo udah siap panen. Hadap tanamannya, pencet tombol bulet. |
 | p1lf80fg | Besok STUDIO buka. Di sana lo pilih seni lo sendiri! |
 | p1ei1wcb | Rumput, batu, sama tunggul juga bisa dibersihin buat lahan baru. |
