@@ -307,7 +307,7 @@ function gerakBadan(g,a){const o={y:0,ry:0,rx:0,rz:0,f:0};if(!g||g==='diam')retu
  else if(g==='kasih'){o.rx=.18;o.f=.1}
  return o}
 function person(r,x,z,yaw,t,mv,o){o=o||{};r.__hold=o.hold||null;const GB=gerakBadan(mv?null:o.ges,o.ga||0);r.__ges=ARMG[o.ges]||o.ges||'diam';r.__ex=o.ex||null;r.__nohm=1;r.__ha=1;r.__hs=6;r.__gc=null;
- const bend=o.bend||0;const bob=mv?Math.abs(Math.sin(t*10+(r.ph||0)))*.06:0;const B=M.chain(M.T(x+Math.sin(yaw)*GB.f,bob+GB.y,z+Math.cos(yaw)*GB.f),M.RY(yaw+GB.ry),M.RX(bend+GB.rx),M.RZ(GB.rz),M.S(.6,.6,.6));const Wm=m=>M.mul(B,m);
+ const bend=o.bend||0;const bob=mv?Math.abs(Math.sin(t*10+(r.ph||0)))*.06:0;const B=o.lie?M.chain(M.T(x,.64,z),M.RX(-Math.PI/2+Math.sin(t*1.6)*.015),M.S(.6,.6,.6)):M.chain(M.T(x+Math.sin(yaw)*GB.f,bob+GB.y,z+Math.cos(yaw)*GB.f),M.RY(yaw+GB.ry),M.RX(bend+GB.rx),M.RZ(GB.rz),M.S(.6,.6,.6));const Wm=m=>M.mul(B,m);
  const L=AVA.body3D(r,Wm,t,true,mv);if(r.aks===undefined)AVA.acc3D(r,Wm,t,true,L);else aksesori(r,Wm);
  if(r.tas){const c=r.tas,dk=shade(c,.72);D(G.box,Wm(M.chain(M.T(0,.7,-.34),M.S(.44,.5,.2))),c);D(G.box,Wm(M.chain(M.T(0,.94,-.34),M.S(.47,.09,.23))),dk,{cast:false});
   D(G.box,Wm(M.chain(M.T(0,.56,-.46),M.S(.3,.2,.05))),dk,{cast:false});D(G.box,Wm(M.chain(M.T(0,.64,-.49),M.S(.05,.05,.02))),'#E0B341',{em:.3,cast:false});
@@ -345,7 +345,7 @@ function render(t){
  if(!UI.busy&&!INSIDE&&!(VISIT&&P.x<16.4)){const tg=target();if(tg&&ti(tg[0],tg[1]))D(G.box,M.chain(M.T(tg[0]+.5,.07,tg[1]+.5),M.S(1.0,.02,1.0)),'#FFFFFF',{em:1,alpha:.35,cast:false})}
  // pemain
  const tl=TOOLS[S.tool];const hold=SPIN?null:S.sel?'benih':tl.hold;const swing=t<P.actT;
- person(PR,P.x,P.z,P.yaw,t,Math.hypot(P.vx,P.vz)>.05,{hold:P.gesT>t?null:hold,ges:P.gesT>t?P.ges:swing?'palu':'diam',ga:t-(P.gesS||0),ex:P.exT>t?P.ex:S.E<30?'lemas':S.E<60?'netral':'senyum',bend:S.E<30?.25:0,sweat:S.E<60&&S.E>=30});
+ if(TIDUR&&INSIDE){person(PR,BED[0],BED[1]+.55,0,t,false,{ex:'merem',ges:'tidur',lie:true});bx(BED[0],.6,BED[1]+.42,1.5,.2,.95,'#3E6FB0');bx(BED[0],.8,BED[1]-.03,1.5,.03,.12,'#FFFFFF')}else person(PR,P.x,P.z,P.yaw,t,Math.hypot(P.vx,P.vz)>.05,{hold:P.gesT>t?null:hold,ges:P.gesT>t?P.ges:swing?'palu':'diam',ga:t-(P.gesS||0),ex:P.exT>t?P.ex:S.E<30?'lemas':S.E<60?'netral':'senyum',bend:S.E<30?.25:0,sweat:S.E<60&&S.E>=30});
  if(!INSIDE){if(PNPC.show&&(PNPC.x<16.4)===(VZ==='rumah'))person(PRES,PNPC.x,PNPC.z,PNPC.yaw,t,Math.hypot(PNPC.tx-PNPC.x,PNPC.tz-PNPC.z)>.05,{ges:UI.talking=='pres'?'tunjuk':'diam',ex:'senyum'});
  if(VZ==='kota'){for(const n of NPCS)person(n,n.x,n.z,n.yaw,t,false,{ex:'senyum',ges:n.ges});
  for(const r of OTH.values())person(r,r.x,r.z,r.yaw,t,r.mv,{ex:r.g==='kena'?'kaget':'senyum',ges:r.g&&(Date.now()-SKEW-(r.gt||0))<(r.g==='tari'?6000:2500)?r.g:'diam',ga:(Date.now()-SKEW-(r.gt||0))/1000});
@@ -372,7 +372,7 @@ function render(t){
 // label HTML
 const TG=new Map();function tag(k,txt,p,cls){let el=TG.get(k);if(!el){el=document.createElement('div');el.className='tag '+(cls||'');$('tags').appendChild(el);TG.set(k,el)}if(!p){el.style.display='none';return}const s=project(p);el.style.display='';el.style.left=s[0]+'px';el.style.top=s[1]+'px';if(el.textContent!==txt)el.textContent=txt}
 function tags(t){tag('pres','PRESIDENT',PNPC.show&&!INSIDE&&(PNPC.x<16.4)===(zonaNow()==='rumah')?[PNPC.x,1.55,PNPC.z]:null,'pres');for(const n of NPCS)tag(n.u,n.nm,Math.hypot(n.x-P.x,n.z-P.z)<9?[n.x,1.5,n.z]:null);
- tag('me',(DON.donatur.has(ME.u)?'💛 ':'')+'@'+(ME.u==='tamu'?'tamu':ME.u)+(S.seni?' '+SENI[S.seni].ic:''),[P.x,1.55,P.z],DON.donatur.has(ME.u)?'don':'');
+ tag('me',TIDUR&&INSIDE?'':(DON.donatur.has(ME.u)?'💛 ':'')+'@'+(ME.u==='tamu'?'tamu':ME.u)+(S.seni?' '+SENI[S.seni].ic:''),TIDUR&&INSIDE?null:[P.x,1.55,P.z],DON.donatur.has(ME.u)?'don':'');
  tag('emo-me',MY.e||'',MY.e&&Date.now()-MY.eAt<5000&&!INSIDE?[P.x,2.35,P.z]:null,'emo');
  JALAN.forEach((w,i)=>tag('j'+i,'@'+w.u,!INSIDE&&Math.hypot(w.x-P.x,w.z-P.z)<7?[w.x,1.55,w.z]:null,'jalan'));
  for(const r of OTH.values()){tag('o:'+r.u,(DON.donatur.has(r.u)?'💛 ':'')+'@'+r.u+(r.seni&&SENI[r.seni]?' '+SENI[r.seni].ic:''),[r.x,1.55,r.z],DON.donatur.has(r.u)?'oth don':'oth');tag('oe:'+r.u,r.e||'',r.e&&Date.now()-SKEW-(r.et||0)<5000?[r.x,2.35,r.z]:null,'emo')}
@@ -542,7 +542,7 @@ function openTas(){const tools=TOOLS.map((tl,i)=>`<div class="row ${!S.sel&&S.to
  if(dk)$('pBody').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>kasihHadiah(dk[0],b.dataset.g,dk[1],dk[2]));
  const P2=$('pBody');P2.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tool=+b.dataset.t;S.sel=null;hud();closePanel()});P2.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.sel=b.dataset.s;hud();closePanel()});
  P2.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{S.inv.roti--;if(!S.inv.roti)delete S.inv.roti;S.E=Math.min(EMAX(),S.E+25);toast('Nyam! Tenaga balik');closePanel()})}
-function rumah(){panel('RUMAH',`<div class="small">Tidur = ganti hari & simpan otomatis.</div><button class="pri" id="bTidur">😴 Tidur</button><button class="ghost" id="bBatal">Belum, keluar lagi</button>`);$('bTidur').onclick=()=>{closePanel();sleep(false)};$('bBatal').onclick=closePanel}
+function rumah(){panel('RUMAH',`<div class="small">Tidur = ganti hari & simpan otomatis.</div><button class="pri" id="bTidur">😴 Tidur</button><button class="ghost" id="bBatal">Belum, keluar lagi</button>`);$('bTidur').onclick=()=>{closePanel();tidurAnim(false)};$('bBatal').onclick=closePanel}
 
 // ---------- hari ----------
 function spawnForage(){const R=seedRand(ME.u+'fg'+S.day);const spots=[[19.7,3.6],[23.5,7.4],[27.4,1.5],[30.5,7.0],[44,6.5],[44,1.2],[23.6,9.5],[24.6,12.5],[40,10.3],[0.8,7],[0.8,10],[9.6,-1.2],[31,6],[46.2,7.4]];S.fg=[];
@@ -563,8 +563,14 @@ function sleep(fainted,why){UI.busy=true;sfx('tidur');const line=TUT.sleepLine()
  const rows=Object.entries(cnt).map(([k,n])=>`<div class="sumL">${ITEM[k].ic} ${ITEM[k].nm} ×${n} = ${ITEM[k].sell*n}</div>`).join('')||'<div class="sumL">Belum ada barang yang dijual.</div>';
  const q=tgl(S.day);
  panel('HASIL HARI '+prevDay,(fainted?'<div class="say">Lo pingsan kecapekan! Warga bawa lo pulang. Jangan dipaksa ya.</div>':why=='late'?'<div class="say">Lo ketiduran jam 2 pagi. President nganter lo pulang. Besok jangan begadang ya.</div>':'')+rows+(jadi.length?`<div class="say">🎨 Karya jadi: ${jadi.map(k=>ITEM[k].ic+' '+ITEM[k].nm).join(', ')}</div>`:'')+`<div class="sumT">+💰${earned}</div>${pulihBar()}<div class="say"><b>President:</b> ${line}</div><button class="pri" id="bPagi">☀️ Pagi! ${MUSIM[q.m]} · Hari ${q.d}</button>`);
- playVO(line);$('bPagi').onclick=()=>{if(voA){voA.pause();voA=null}closePanel();hud();TUT.morning()}}
-function faint(){if(UI.busy)return;S.E=0;sleep(true)}
+ playVO(line);$('bPagi').onclick=()=>{if(voA){voA.pause();voA=null}closePanel();TIDUR=false;P.x=BED[0]+1.25;P.z=BED[1]+.6;P.yaw=0;gesMe('hore',1.8,'nguap');sfx('pop');hud();TUT.morning()}}
+function faint(){if(UI.busy)return;S.E=0;tidurAnim(true)}
+let TIDUR=false;
+function tidurAnim(fainted,why){if(TIDUR)return;UI.busy=true;const di=INSIDE&&!fainted&&why!=='late';
+ if(di){TIDUR=true;P.x=BED[0];P.z=BED[1]+.6;P.yaw=0;P.vx=P.vz=0;GOAL=null;cam.tx=BED[0]+.6;cam.tz=BED[1]+1.2;sfx('tidur');for(let i=0;i<3;i++)setTimeout(()=>floatTxt('💤',BED[0]+.25,1.4,BED[1]-.5),350+i*500)}
+ else{gesMe('kena',1.2,'lemas')}
+ setTimeout(()=>{const el=$('zoneFade');$('zT').textContent=fainted?'😵 Pingsan…':'😴 Zzz…';$('zS').textContent='Hari '+tgl(S.day).d+' selesai';el.classList.add('lama','on');
+  setTimeout(()=>{TIDUR=true;sleep(fainted,why);const b=$('zBar');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');setTimeout(()=>el.classList.remove('on'),1400)},800)},di?1900:600)}
 
 // ---------- tur kota hari 1 (bisa dilewati) ----------
 function kasihAlat(){say(['Bantu gue balikin lahan ini, ya. Nih gue kasih CANGKUL, PENYIRAM, SABIT, KAPAK, sama PALU. Plus sekantong benih WORTEL.','Pertama, cabut rumput liar di petak yang gue tandain. Jalan ke rumputnya terus pencet tombol bulet gede di kanan bawah. Alatnya kepilih sendiri.'],null,()=>{S.tut=1;S.tool=2;S.sel=null;hud();PNPC.tx=8;PNPC.tz=2.2})}
@@ -1146,7 +1152,7 @@ function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1
   // waktu
   if(!INSIDE)S.min+=dt/.75;if(!pay5&&hourNow()>=17){pay5=true;const v=payBin();if(v){toast('Kotak jual dibayar: +💰'+v);sfx('koin');coinFly(v)}hud()}
   if(hourNow()<17)pay5=false;
-  if(S.min>=20*60){if(S.day===1){toast('Udah jam 2 pagi. President nganter lo pulang.');sleep(false,'late')}else{toast('Jam 2 pagi! Lo ketiduran di luar…');faint()}}
+  if(S.min>=20*60){if(S.day===1){toast('Udah jam 2 pagi. President nganter lo pulang.');tidurAnim(false,'late')}else{toast('Jam 2 pagi! Lo ketiduran di luar…');faint()}}
   saveT+=dt;if(saveT>20){saveT=0;saveLocal()}
   srvT+=dt;if(srvT>60)saveServer();
   // President jalan pelan ke tujuan
