@@ -271,3 +271,50 @@ body.hb #chatLog{bottom:calc(266px + env(safe-area-inset-bottom))}
 .lyGrid.pilih .lyIt{cursor:pointer}.lyIt.on{outline:4px solid #FFD23F}.lyIt b{position:absolute;top:4px;left:4px;background:#FFD23F;border:2px solid var(--ink);border-radius:50%;min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:13px}.lyIt b:empty{display:none}
 
 #lkCap,#lyJudul{width:100%;box-sizing:border-box;border:2px solid var(--ink);border-radius:10px;padding:9px 10px;font:600 14px Inter,sans-serif;margin:6px 0;background:#fff}
+
+/* ===== tata letak HUD rapi (v22) ===== */
+#kanan{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top));width:152px;display:flex;flex-direction:column;gap:6px;pointer-events:auto;z-index:3}
+#kanan #clock{position:static!important;width:auto;padding:6px 10px 7px;text-align:center;line-height:1.25}
+#hDay{font:800 11px Inter;color:#5A4630}
+#hTime{font:400 26px/1 Bangers!important;margin:1px 0 2px}
+#hMoney{display:block!important;background:#FFF;border:2px solid var(--ink);border-radius:10px;font:900 13px Inter;padding:1px 0;margin:2px 0}
+#hLv{cursor:pointer;text-align:left}
+#hZona{font:800 10px Inter!important;text-align:center}
+#kanan #babCard{position:static!important;max-width:none;width:auto;text-align:left;font:700 10.5px/1.3 Inter;padding:5px 8px;border-width:2px}
+#babCard small{display:block;font-size:10px}
+body.ovr #kanan{display:none!important}
+#camBar{left:68px!important;border-radius:14px}
+#camBar button{width:42px;height:44px!important;padding:0!important;font-size:19px!important}
+#miniBox{width:122px;align-items:stretch!important;gap:5px!important}
+#mini{width:118px!important;height:118px!important;align-self:center}
+#miniNm{align-self:center;margin-top:-14px;position:relative;z-index:1}
+#miniBox .pil{display:flex;align-items:center;gap:6px;border:3px solid var(--ink)!important;background:var(--krem)!important;border-radius:12px!important;font:800 12px Inter!important;padding:4px 8px!important;box-shadow:0 2px 0 var(--ink)!important;position:relative;height:34px}
+#miniBox .pil b{font-size:15px;width:20px;text-align:center}
+#bProfil{background:#E8F4FF!important}
+#bChat #chatN{position:absolute;right:-6px;top:-7px}
+#bDon{background:linear-gradient(135deg,#FF7EB3,#FF4F8B)!important;color:#fff!important;border:3px solid var(--ink)!important;padding:4px 6px!important;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+#bDon .donMini{width:100%!important;background:#fff}
+#bDon .donMini i{background:#FFD23F!important}
+#bDon small{color:#fff}
+/* tombol tahan */
+#bAksi.cas{background:conic-gradient(#FFD23F var(--cas,0deg),#FFF6E0 0)!important}
+#bAksi.penuh{animation:casPenuh .35s infinite alternate}
+@keyframes casPenuh{to{transform:scale(1.07)}}
+/* toko benih */
+.bnBeli{display:flex;flex-direction:column;gap:4px}.bnBeli button{white-space:nowrap}
+.hgBiji{font:800 11px Inter;background:#FFF3C4;border:1.5px solid var(--ink);border-radius:8px;padding:0 5px;margin-left:4px}
+/* avatar preset */
+.avPreset{display:flex;gap:8px;margin-bottom:8px}.avPreset button{flex:1;border:3px solid var(--ink);border-radius:12px;background:#fff;font:800 13px Inter;padding:8px;box-shadow:0 2px 0 var(--ink)}
+.avPreset button[data-pre="1"]{background:#FFE3EE}
+/* profil */
+.pfHead{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.pfAva{width:92px;height:118px;flex:none;background:linear-gradient(#DFF1FF,#FFF6E0);border:3px solid var(--ink);border-radius:14px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.pfAva svg{width:100%;height:100%}
+.pfId{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.pfId>b{font:900 17px Inter;overflow:hidden;text-overflow:ellipsis}
+.pfJab{font:800 12px Inter;background:#FFD23F;border:2px solid var(--ink);border-radius:10px;padding:2px 8px;align-self:flex-start}
+.pfLv{font:800 12px Inter}.pfId small{font:600 11px Inter;opacity:.75}
+.pfBar{display:block;height:9px;border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden;margin:3px 0}.pfBar b{display:block;height:100%}
+.pfSec{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:7px 10px;margin:7px 0}
+.pfSec h4{margin:0 0 4px;font:900 13px Inter}
+.pfRow{display:flex;justify-content:space-between;gap:8px;font:600 12px/1.6 Inter}.pfRow b{font-weight:800;text-align:right}
+.pfGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;margin-bottom:4px}.pfGrid b{display:block;font:900 17px Inter}.pfGrid small{font:600 9.5px Inter;opacity:.75}
