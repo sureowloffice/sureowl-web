@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#F4E9D2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Bangers&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/main/game.css?v=15">
+<link rel="stylesheet" href="/main/game.css?v=16">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -63,6 +63,14 @@
       <input id="gPin2" class="pin hide" inputmode="numeric" maxlength="4" placeholder="ulang ••••">
       <button id="gMasuk" class="pri">Masuk</button>
       <button id="gBalik" class="ghost">Ganti username</button>
+      <button id="gLupa" class="ghost">Lupa kode 4 angka?</button>
+    </div>
+    <div id="gStep4" class="hide">
+      <input id="gFrasa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="kode pemulihan">
+      <input id="gPinBaru" class="pin" inputmode="numeric" maxlength="4" placeholder="kode baru ••••">
+      <button id="gPulihGo" class="pri">Bikin kode baru</button>
+      <button id="gLupaBalik" class="ghost">Balik</button>
+      <div class="small">Nggak punya kode pemulihan? DM <b>@viralindongid</b>.</div>
     </div>
     <div id="gStep3" class="hide">
       <div class="small">Kode verifikasi lo (ketuk buat salin):</div>
@@ -81,7 +89,7 @@
 <script>
 // Muat mesin yang sama dengan video reel, lalu tambal (bola halus, wajah & tangan versi film).
 (async()=>{
-  const V='?v=15';
+  const V='?v=16';window.__V=16;
   const get=u=>fetch(u+V).then(r=>{if(!r.ok)throw new Error(u);return r.text()});
   const run=src=>{const s=document.createElement('script');s.textContent=src;document.body.appendChild(s)};
   let eng=await get('/engine.js');
