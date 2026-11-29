@@ -208,9 +208,9 @@ module.exports = async (req, res) => {
         const num = (v, a, b) => Math.max(a, Math.min(b, +v || 0));
         const EMO = ['👋', '❤️', '👏', '😂', '🔥', '🎵'], SENI = ['musik', 'lukis', 'kriya', 'foto', 'editor', 'ilustrator'], hexok = c => /^#[0-9a-f]{6}$/i.test(c || '');
         const q = { x: +num(p.x, 16.5, 150).toFixed(2), z: +num(p.z, -8, 64).toFixed(2), y: +num(p.y, -7, 7).toFixed(2),
-          lk: /^\d:\d:\d$/.test(p.lk || '') ? p.lk : '1:0:0', col: hexok(p.col) ? p.col : '#3F7CC4', tas: hexok(p.tas) ? p.tas : '#C0392B', aks: Math.max(0, Math.min(4, p.aks | 0)), seni: SENI.includes(p.seni) ? p.seni : '' };
+          lk: /^\d:\d:\d$/.test(p.lk || '') ? p.lk : '1:0:0', col: hexok(p.col) ? p.col : '#3F7CC4', tas: hexok(p.tas) ? p.tas : '#C0392B', aks: Math.max(0, Math.min(4, p.aks | 0)), seni: SENI.includes(p.seni) ? p.seni : '', lv: Math.max(1, Math.min(20, p.lv | 0)) };
         if (EMO.includes(p.e) && +p.ea >= 0 && +p.ea < 6) { q.e = p.e; q.et = Date.now() - Math.round(+p.ea * 1000) }
-        const GES = ['lambai', 'angkat', 'kasih', 'tari', 'dorong', 'tepuk', 'semangat', 'bingung', 'dada', 'tos', 'peluk', 'tonjok', 'kena', 'hore', 'ketawa'];
+        const GES = ['lambai', 'angkat', 'kasih', 'tari', 'dorong', 'tepuk', 'semangat', 'bingung', 'dada', 'tos', 'peluk', 'tonjok', 'kena', 'hore', 'ketawa', 'gitar', 'kamera'];
         if (GES.includes(p.g) && +p.ga >= 0 && +p.ga < 7) { q.g = p.g; q.gt = Date.now() - Math.round(+p.ga * 1000) }
         const cmd = [['SET', 'mainpos:' + pu, JSON.stringify(q), 'EX', '20'], ['ZADD', 'mainon', String(Date.now()), pu]];
         if (Math.random() < .05) cmd.push(['ZREMRANGEBYSCORE', 'mainon', '-inf', String(Date.now() - 60000)]);
@@ -223,10 +223,10 @@ module.exports = async (req, res) => {
       if (ga === 'mainAksi') { let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b) } catch (e) { b = {} } } b = b || {};
         const u = String(b.u || '').toLowerCase().slice(0, 40), t = String(b.t || '').toLowerCase().slice(0, 40), a = String(b.a || '');
         if (!u || b.tok !== mainTok(u) || !t || t === u) return send(res, 200, { ok: false });
-        const OK = ['sapa', 'tos', 'tepuk', 'pukul', 'hadiah', 'peluk_req', 'peluk_ok', 'joget_req', 'joget_ok', 'teman_req', 'teman_ok', 'tolak'];
+        const OK = ['sapa', 'tos', 'tepuk', 'pukul', 'hadiah', 'tip', 'peluk_req', 'peluk_ok', 'joget_req', 'joget_ok', 'teman_req', 'teman_ok', 'tolak'];
         if (!OK.includes(a)) return send(res, 200, { ok: false });
-        const ev = { from: u, a, ts: Date.now() }; if (a === 'tolak') ev.apa = String(b.apa || '').slice(0, 10);
-        if (a === 'hadiah') { const IT = ['wortel', 'tomat', 'gandum', 'bambu', 'kapas', 'pewarna', 'stroberi', 'jagung', 'labu', 'jamur', 'bunga', 'buah', 'kayu', 'batu', 'tanahliat', 'momen', 'roti', 'telur', 'suling', 'gitar', 'drum', 'lukisan', 'lukisanbesar', 'gerabah', 'patung', 'fotokota', 'videopendek', 'videojadi', 'trailer', 'ilustrasi', 'poster', 'komik'];
+        const ev = { from: u, a, ts: Date.now() }; if (a === 'tolak') ev.apa = String(b.apa || '').slice(0, 10); if (a === 'tip') ev.n = Math.max(1, Math.min(50, b.n | 0));
+        if (a === 'hadiah') { const IT = ['wortel', 'tomat', 'gandum', 'bambu', 'kapas', 'pewarna', 'stroberi', 'jagung', 'labu', 'jamur', 'bunga', 'buah', 'kayu', 'batu', 'tanahliat', 'momen', 'roti', 'telur', 'suling', 'gitar', 'drum', 'lukisan', 'lukisanbesar', 'gerabah', 'patung', 'fotokota', 'videopendek', 'videojadi', 'trailer', 'ilustrasi', 'poster', 'komik', 'lampuk', 'bangkuk', 'potk'];
           if (!IT.includes(b.item)) return send(res, 200, { ok: false }); ev.item = b.item; ev.n = Math.max(1, Math.min(20, b.n | 0)) }
         const pair = [u, t].sort().join('|'); const cmd = [['RPUSH', 'aksi:' + t, JSON.stringify(ev)], ['LTRIM', 'aksi:' + t, '-30', '-1'], ['EXPIRE', 'aksi:' + t, '120']];
         if (a === 'teman_ok') cmd.push(['SADD', 'teman:' + u, t], ['SADD', 'teman:' + t, u], ['HSETNX', 'hatip', pair, '1']);
@@ -314,9 +314,59 @@ module.exports = async (req, res) => {
         if (d === 'donasi') { const a = Math.max(0, Math.round(+b.a || 0)); const du = String(b.u || '').replace(/^@/, '').toLowerCase().slice(0, 40); await redis([['LPUSH', 'donasi', JSON.stringify({ n: saring(b.n || 'Warga', 30), a, m: saring(b.m || '', 120), ts: Date.now(), u: du })], ['LTRIM', 'donasi', '0', '99'], ['INCRBY', 'donasitotal', String(a)], ...(du ? [['SADD', 'donatur', du], ['HINCRBY', 'donaturjml', du, String(a)]] : [])]); return send(res, 200, { ok: true }) }
         if (d === 'target') { const a = Math.max(0, Math.round(+b.a || 0)); const [tot] = await redis([['GET', 'donasitotal']]); await redis([['SET', 'donasitarget', JSON.stringify({ t: String(b.t || '').slice(0, 120), a, mulai: +tot || 0 })]]); return send(res, 200, { ok: true }) }
         if (d === 'donatur') { await redis([['SADD', 'donatur', tu]]); return send(res, 200, { ok: true }) }
+        if (d === 'hapusseni') { const id = String(b.id || '').slice(0, 30); if (b.j === 'mural') await redis([['HDEL', 'mural', id]]); else if (b.j === 'kriya') await redis([['HDEL', 'kriya', id]]); else if (b.j === 'layar') await redis([['DEL', 'layar']]); else if (b.j === 'lukis') { const [L] = await redis([['LRANGE', 'lukis', '0', '29']]); const raw = (L || []).find(x => { try { return JSON.parse(x).id === id } catch (e) { return false } }); if (raw) await redis([['LREM', 'lukis', '1', raw]]) } return send(res, 200, { ok: true }) }
         if (d === 'hapusbug') { await redis([['DEL', 'bug']]); return send(res, 200, { ok: true }) }
         if (d === 'hapuslapor') { await redis([['DEL', 'lapor']]); return send(res, 200, { ok: true }) }
         return send(res, 400, { ok: false }) }
+      if (ga === 'mainFest') { // Festival Sabtu 19.00–23.59 WIB: antre tampil di panggung, penonton tepuk tangan, juara mingguan
+        const j = new Date(Date.now() + 7 * 3600e3), sabtu = j.getUTCDay() === 6, aktif = (sabtu && j.getUTCHours() >= 19) || (ADMIN && q0.get('uji') === ADMIN);
+        const lalu = new Date(j.getTime() - (((j.getUTCDay() + 1) % 7) || 7) * 864e5).toISOString().slice(0, 10); const kini = j.toISOString().slice(0, 10); const SLOT = 45000;
+        const ambil = async () => { const [v] = await redis([['GET', 'fest:' + kini]]); let st = null; try { st = JSON.parse(v) } catch (e) {} return st || { now: null, antri: [] } };
+        const simpan = st => redis([['SET', 'fest:' + kini, JSON.stringify(st), 'EX', '172800']]);
+        const maju = async st => { let ubah = false; if (st.now && Date.now() - st.now.mulai > SLOT) { await redis([['ZADD', 'festskor:' + kini, 'GT', String(st.now.tepuk + (st.now.bonus || 0)), st.now.u], ['EXPIRE', 'festskor:' + kini, String(86400 * 30)]]); st.now = null; ubah = true }
+          if (!st.now && st.antri.length) { const nx = st.antri.shift(); st.now = { u: nx.u, seni: nx.seni, mulai: Date.now(), tepuk: 0, bonus: 0 }; ubah = true } if (ubah) await simpan(st); return st };
+        const skor = async d => { const [r] = await redis([['ZREVRANGE', 'festskor:' + d, '0', '9', 'WITHSCORES']]); const o = []; for (let i = 0; i < (r || []).length; i += 2)o.push({ u: r[i], n: +r[i + 1] }); return o };
+        if (req.method === 'GET') { if (!aktif) return send(res, 200, { ok: true, aktif: false, juara: (await skor(sabtu ? kini : lalu)).slice(0, 3), tgl: sabtu ? kini : lalu });
+          const st = await maju(await ambil()); return send(res, 200, { ok: true, aktif: true, now: st.now, sisa: st.now ? Math.max(0, SLOT - (Date.now() - st.now.mulai)) : 0, antri: st.antri.slice(0, 10).map(a => a.u), skor: await skor(kini), tgl: kini }) }
+        const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); if (!aktif) return send(res, 200, { ok: false, msg: 'Festival cuma Sabtu jam 19.00 WIB.' });
+        const st = await maju(await ambil());
+        if (b.do === 'daftar') { if ((st.now && st.now.u === u) || st.antri.some(a => a.u === u)) return send(res, 200, { ok: true, antri: st.antri.findIndex(a => a.u === u) + 1 }); if (st.antri.length >= 30) return send(res, 200, { ok: false, msg: 'Antrean penuh, coba bentar lagi.' });
+          st.antri.push({ u, seni: String(b.seni || '').slice(0, 12) }); await simpan(st); await maju(st); return send(res, 200, { ok: true, antri: st.antri.findIndex(a => a.u === u) + 1 }) }
+        if (b.do === 'tepuk') { if (!st.now || st.now.u === u || st.now.u !== b.t) return send(res, 200, { ok: false }); const [rl] = await redis([['SET', 'festtp:' + u, '1', 'NX', 'PX', '700']]); if (rl !== 'OK') return send(res, 200, { ok: false });
+          const [c] = await redis([['INCR', 'festtpn:' + kini + ':' + st.now.mulai + ':' + u], ['EXPIRE', 'festtpn:' + kini + ':' + st.now.mulai + ':' + u, '120']]); if (+c > 25) return send(res, 200, { ok: false }); st.now.tepuk++; await simpan(st); return send(res, 200, { ok: true, n: st.now.tepuk }) }
+        if (b.do === 'bonus') { if (!st.now || st.now.u !== u) return send(res, 200, { ok: false }); st.now.bonus = Math.max(st.now.bonus || 0, Math.min(40, b.n | 0)); await simpan(st); return send(res, 200, { ok: true }) }
+        return send(res, 400, { ok: false }) }
+      // ---------- seni di kota: mural, kriya, layar, lukisan ----------
+      const hjs = a => { const o = {}; for (let i = 0; i < (a || []).length; i += 2) { try { o[a[i]] = JSON.parse(a[i + 1]) } catch (e) { } } return o };
+      const gbrOk = (img, max) => typeof img === 'string' && /^data:image\/(jpeg|png);base64,/.test(img) && img.length <= max;
+      const MURAL_ID = ['m1', 'm2'];
+      if (ga === 'mainSeniKota') { const [M, K, Ly] = await redis([['HGETALL', 'mural'], ['HGETALL', 'kriya'], ['GET', 'layar']]); let layar = null; try { layar = Ly ? JSON.parse(Ly) : null } catch (e) { }
+        return send(res, 200, { ok: true, mural: hjs(M), kriya: Object.entries(hjs(K)).map(([id, o]) => ({ id, ...o })), layar }) }
+      if (ga === 'mainMural') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); const id = String(b.id || ''); if (!MURAL_ID.includes(id)) return send(res, 200, { ok: false, msg: 'Tembok gak dikenal.' });
+        if (!gbrOk(b.img, 90000)) return send(res, 200, { ok: false, msg: 'Gambarnya kegedean.' });
+        const [rl] = await redis([['SET', 'muralrl:' + u, '1', 'NX', 'EX', '120']]); if (rl !== 'OK') return send(res, 200, { ok: false, msg: 'Tunggu 2 menit sebelum ngemural lagi.' });
+        await redis([['HSET', 'mural', id, JSON.stringify({ u, img: b.img, ts: Date.now() })]]); return send(res, 200, { ok: true }) }
+      if (ga === 'mainLukis' && req.method === 'GET') { const [L] = await redis([['LRANGE', 'lukis', '0', '23']]); return send(res, 200, { ok: true, lukis: parseL(L) }) }
+      if (ga === 'mainLukis') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); if (!gbrOk(b.img, 60000)) return send(res, 200, { ok: false, msg: 'Lukisannya kegedean.' });
+        const [rl] = await redis([['SET', 'lukisrl:' + u, '1', 'NX', 'EX', '60']]); if (rl !== 'OK') return send(res, 200, { ok: false, msg: 'Tunggu sebentar sebelum majang lagi.' });
+        await redis([['LPUSH', 'lukis', JSON.stringify({ id: Date.now().toString(36), u, img: b.img, cap: saring(b.cap, 60), ts: Date.now() })], ['LTRIM', 'lukis', '0', '29']]); return send(res, 200, { ok: true }) }
+      if (ga === 'mainKriya') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' });
+        if (b.do === 'ambil') { const id = String(b.id || '').slice(0, 30); const [v] = await redis([['HGET', 'kriya', id]]); let o = null; try { o = JSON.parse(v) } catch (e) { } if (!o || o.u !== u) return send(res, 200, { ok: false, msg: 'Itu bukan punya lo.' }); await redis([['HDEL', 'kriya', id]]); return send(res, 200, { ok: true, k: o.k }) }
+        const k = String(b.k || ''); if (!['lampuk', 'bangkuk', 'potk'].includes(k)) return send(res, 200, { ok: false, msg: 'Barang ini gak bisa dipasang.' });
+        const x = +b.x, z = +b.z; if (!(x >= 17 && x <= 47 && z >= -1 && z <= 12)) return send(res, 200, { ok: false, msg: 'Pasangnya di jalan atau alun-alun kota ya.' });
+        const [K] = await redis([['HGETALL', 'kriya']]); const all = Object.entries(hjs(K)); const mine = all.filter(([, o]) => o.u === u).sort((a, b2) => a[1].ts - b2[1].ts);
+        if (all.some(([, o]) => Math.hypot(o.x - x, o.z - z) < 1.1)) return send(res, 200, { ok: false, msg: 'Terlalu deket sama karya lain. Geser dikit.' });
+        if (all.length >= 80 && !mine.length) return send(res, 200, { ok: false, msg: 'Kota lagi penuh karya. Coba lagi nanti.' });
+        const cmd = []; let balik = null; if (mine.length >= 3) { cmd.push(['HDEL', 'kriya', mine[0][0]]); balik = mine[0][1].k }
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5); cmd.push(['HSET', 'kriya', id, JSON.stringify({ u, k, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, ts: Date.now() })]); await redis(cmd); return send(res, 200, { ok: true, id, balik }) }
+      if (ga === 'mainLayar') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).slice(0, 6); if (ids.length < 2) return send(res, 200, { ok: false, msg: 'Pilih minimal 2 gambar.' });
+        const [rl, F, L] = await redis([['SET', 'layarrl:' + u, '1', 'NX', 'EX', '300'], ['LRANGE', 'foto', '0', '29'], ['LRANGE', 'lukis', '0', '29']]); if (rl !== 'OK') return send(res, 200, { ok: false, msg: 'Tunggu 5 menit sebelum nyusun tayangan lagi.' });
+        const pool = parseL(F).concat(parseL(L)); const slide = ids.map(id => pool.find(o => o.id === id)).filter(Boolean).map(o => ({ img: o.img, u: o.u, cap: o.cap || '' })); if (slide.length < 2) return send(res, 200, { ok: false, msg: 'Gambarnya udah gak ada.' });
+        await redis([['SET', 'layar', JSON.stringify({ u, judul: saring(b.judul || 'Tayangan Kota', 40), slide, ts: Date.now() })]]); return send(res, 200, { ok: true }) }
+      if (ga === 'mainFoto' && req.method === 'GET') { const [L] = await redis([['LRANGE', 'foto', '0', '29']]); return send(res, 200, { ok: true, foto: parseL(L) }) }
+      if (ga === 'mainFoto') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); const img = String(b.img || ''); if (!img.startsWith('data:image/jpeg') || img.length > 70000) return send(res, 200, { ok: false, msg: 'Fotonya kegedean.' });
+        const [rl] = await redis([['SET', 'fotorl:' + u, '1', 'NX', 'EX', '90']]); if (rl !== 'OK') return send(res, 200, { ok: false, msg: 'Tunggu sebentar sebelum majang foto lagi.' });
+        await redis([['LPUSH', 'foto', JSON.stringify({ id: Date.now().toString(36), u, img, cap: saring(b.cap, 80), b: Math.max(1, Math.min(5, b.b | 0)), ts: Date.now() })], ['LTRIM', 'foto', '0', '29']]); return send(res, 200, { ok: true }) }
       if (ga === 'mainPulih') { const b = body0(); const gu = String(b.u || '').trim().replace(/^@/, '').toLowerCase().slice(0, 40), f = String(b.f || '').trim().toLowerCase().replace(/\s+/g, '-'), pin = String(b.pin || '');
         if (!gu || !f || !/^\d{4}$/.test(pin)) return send(res, 200, { ok: false, msg: 'Isi username, kode pemulihan, dan kode 4 angka baru.' });
         const [h, gagal] = await redis([['HGET', 'mainpulih', gu], ['GET', 'pulihfail:' + gu]]); if (+gagal >= 6) return send(res, 200, { ok: false, msg: 'Kebanyakan salah. Coba lagi 1 jam lagi.' });
