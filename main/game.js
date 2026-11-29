@@ -372,10 +372,10 @@ function render(t){
 // label HTML
 const TG=new Map();function tag(k,txt,p,cls){let el=TG.get(k);if(!el){el=document.createElement('div');el.className='tag '+(cls||'');$('tags').appendChild(el);TG.set(k,el)}if(!p){el.style.display='none';return}const s=project(p);el.style.display='';el.style.left=s[0]+'px';el.style.top=s[1]+'px';if(el.textContent!==txt)el.textContent=txt}
 function tags(t){tag('pres','PRESIDENT',PNPC.show&&!INSIDE&&(PNPC.x<16.4)===(zonaNow()==='rumah')?[PNPC.x,1.55,PNPC.z]:null,'pres');for(const n of NPCS)tag(n.u,n.nm,Math.hypot(n.x-P.x,n.z-P.z)<9?[n.x,1.5,n.z]:null);
- tag('me',TIDUR&&INSIDE?'':(DON.donatur.has(ME.u)?'💛 ':'')+'@'+(ME.u==='tamu'?'tamu':ME.u)+(S.seni?' '+SENI[S.seni].ic:''),TIDUR&&INSIDE?null:[P.x,1.55,P.z],DON.donatur.has(ME.u)?'don':'');
+ tag('me',TIDUR&&INSIDE?'':'Lv'+lvOf(S.xp||0)+' '+(DON.donatur.has(ME.u)?'💛 ':'')+'@'+(ME.u==='tamu'?'tamu':ME.u)+(S.seni?' '+SENI[S.seni].ic:''),TIDUR&&INSIDE?null:[P.x,1.55,P.z],DON.donatur.has(ME.u)?'don':'');
  tag('emo-me',MY.e||'',MY.e&&Date.now()-MY.eAt<5000&&!INSIDE?[P.x,2.35,P.z]:null,'emo');
  JALAN.forEach((w,i)=>tag('j'+i,'@'+w.u,!INSIDE&&Math.hypot(w.x-P.x,w.z-P.z)<7?[w.x,1.55,w.z]:null,'jalan'));
- for(const r of OTH.values()){tag('o:'+r.u,(DON.donatur.has(r.u)?'💛 ':'')+'@'+r.u+(r.seni&&SENI[r.seni]?' '+SENI[r.seni].ic:''),[r.x,1.55,r.z],DON.donatur.has(r.u)?'oth don':'oth');tag('oe:'+r.u,r.e||'',r.e&&Date.now()-SKEW-(r.et||0)<5000?[r.x,2.35,r.z]:null,'emo')}
+ for(const r of OTH.values()){tag('o:'+r.u,(r.lv>1?'Lv'+r.lv+' ':'')+(DON.donatur.has(r.u)?'💛 ':'')+'@'+r.u+(r.seni&&SENI[r.seni]?' '+SENI[r.seni].ic:''),[r.x,1.55,r.z],DON.donatur.has(r.u)?'oth don':'oth');tag('oe:'+r.u,r.e||'',r.e&&Date.now()-SKEW-(r.et||0)<5000?[r.x,2.35,r.z]:null,'emo')}
  KSLOT.forEach((h,i)=>{const u=houseOf(h);tag('h'+i,u?'🏠 @'+u:'🏠 rumah kosong',Math.hypot(h.x-P.x,h.z-P.z)<7&&!INSIDE&&!TOKO?[h.x,2.9,h.z]:null,'home')});
  const ar=$('arrow');let tp=TUT.target();if(tp&&!INSIDE){const ik=zonaNow()==='kota';if((tp[0]>16.4)!==ik){if(ik){const h=myHouse();tp=[h.x,2.2,h.z+1.4]}else tp=[15.8,1.8,5.25]}}else if(tp&&INSIDE&&tp[0]>16.4){tp=[RDOOR[0],1.4,RDOOR[1]]}if(tp&&!UI.busy){const s=project([tp[0],tp[1]||1.4,tp[2]]);ar.classList.remove('hide');ar.style.left=Math.max(20,Math.min(innerWidth-20,s[0]))+'px';ar.style.top=Math.max(110,Math.min(innerHeight-230,s[1]))+'px'}else ar.classList.add('hide')}
 
@@ -626,12 +626,12 @@ const minggu=()=>{const d=jktNow();const i=(d.getUTCDay()+6)%7;return new Date(d
 const festToday=()=>jktNow().getUTCDay()===6;const festNow=()=>festToday()&&jktNow().getUTCHours()>=19;
 const EMAX=()=>100+((S&&S.rumah)>=2?20:0)+((S&&S.rumah)>=3?30:0);
 const MISI={panen:{nm:'Panen 6 tanaman',need:6},forage:{nm:'Ambil 3 barang liar',need:3},siram:{nm:'Siram 15 petak',need:15},jual:{nm:'Dapet 💰150 dari kotak jual',need:150},
- karya:{nm:'Bikin 1 karya di Studio',need:1,ok:()=>!!S.seni},setor:{nm:'Setor 10 kayu/batu ke Proyek Kota',need:10,ok:()=>!!ME.tok},emote:{nm:'Kirim emote ke warga di kota',need:1},pasar:{nm:'Jual atau beli 1 barang di Pasar Warga',need:1,ok:()=>!!ME.tok}};
+ karya:{nm:'Berkarya 1 kali',need:1,ok:()=>!!S.seni},petik:{nm:'Ngamen: 20 petikan pas',need:20,ok:()=>S.seni==='musik'},foto:{nm:'Jepret 3 foto di kota',need:3,ok:()=>S.seni==='foto'||S.seni==='editor'},chat:{nm:'Ngobrol di chat kota',need:1,ok:()=>!!ME.tok},visit:{nm:'Main ke lahan warga lain',need:1,ok:()=>!!ME.tok},setor:{nm:'Setor 10 kayu/batu ke Proyek Kota',need:10,ok:()=>!!ME.tok},emote:{nm:'Kirim emote ke warga di kota',need:1},pasar:{nm:'Jual atau beli 1 barang di Pasar Warga',need:1,ok:()=>!!ME.tok}};
 function cekMisi(){const tg=tglNyata();if(S.misi&&S.misi.tgl===tg)return;const pernah=!!S.misi;
  if(!(S.misi&&S.misi.all&&S.misi.tgl===tglNyata(1)))S.streak=0;
  const R=seedRand(ME.u+'misi'+tg);const pool=Object.keys(MISI).filter(k=>!MISI[k].ok||MISI[k].ok());for(let i=pool.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
  S.misi={tgl:tg,list:pool.slice(0,3).map(k=>({k,got:0,done:0})),all:0};if(pernah)toast('📋 Misi hari ini udah ganti!')}
-function misiEv(k,n){if(!S)return;n=n||1;S.cnt=S.cnt||{};S.cnt[k]=(S.cnt[k]||0)+n;if(!S.misi)return;for(const m of S.misi.list)if(m.k===k&&!m.done){m.got+=n;if(m.got>=MISI[k].need){m.done=1;S.money+=80;hud();sfx('koin');coinFly(80);buzz(40);toast('📋 Misi beres: '+MISI[k].nm+' (+💰80)')}}
+function misiEv(k,n){if(!S)return;n=n||1;S.cnt=S.cnt||{};S.cnt[k]=(S.cnt[k]||0)+n;if(XPV[k])tambahXP(XPV[k]*n);if(!S.misi)return;for(const m of S.misi.list)if(m.k===k&&!m.done){m.got+=n;if(m.got>=MISI[k].need){m.done=1;S.money+=80;hud();sfx('koin');coinFly(80);buzz(40);toast('📋 Misi beres: '+MISI[k].nm+' (+💰80)')}}
  if(!S.misi.all&&S.misi.list.every(m=>m.done)){S.misi.all=1;S.streak=(S.streak||0)+1;const big=S.streak%7===0;S.money+=150+(big?500:0);addInv('roti',1);hud();
   setTimeout(()=>{if(!UI.dlg)say(['Semua misi hari ini beres! Bonus 💰150 + 1 roti.'+(big?' Plus 💰500 karena '+S.streak+' hari beruntun!':''),'Beruntun: '+S.streak+' hari. Besok ada misi baru ya.'])},400)}}
 function panelMisi(){cekMisi();const B=babNow();const bab=B?`<div class="say"><b>📖 Bab ${(S.bab||0)+1} · ${B.nm}</b>${B.tugas.map(t=>`<br>${t[1]()>=t[2]?'✅':'▫️'} ${t[0]} (${Math.min(Math.floor(t[1]()),t[2])}/${t[2]})`).join('')}<br><small>Hadiah 💰${B.hadiah}</small></div>`:'';const L=S.misi.list.map(m=>{const M0=MISI[m.k];return `<div class="row"><div class="ic">${m.done?'✅':'📋'}</div><div class="tx">${M0.nm}<small>${Math.min(m.got,M0.need)}/${M0.need} · hadiah 💰80</small></div></div>`}).join('');
@@ -928,10 +928,10 @@ $('bBenih').onclick=()=>{if(!bisaAlat())return;const bb=$('bBenih').getBoundingC
 // ---------- menu (semua tombol lain ngumpul di sini) ----------
 function menu(){panel('MENU',`<div class="mgrid warna">
  <button data-m="misi"><b>📋</b>Misi & Cerita</button><button data-m="teman"><b>👥</b>Teman</button><button data-m="peta"><b>🗺️</b>Peta</button><button data-m="tas"><b>🎒</b>Tas</button><button data-m="chat"><b>💬</b>Chat kota</button><button data-m="papan"><b>📰</b>Berita & Usulan</button><button data-m="lapak"><b>🛍️</b>Lapak lo</button>
- <button data-m="suara"><b>${MUTE?'🔇':'🔊'}</b>Suara ${MUTE?'mati':'nyala'}</button><button data-m="lite"><b>⚡</b>Mode ringan ${LITE?'nyala':'mati'}</button><button data-m="cara"><b>❓</b>Cara main</button><button data-m="akun"><b>🔑</b>Akun</button><button data-m="bug"><b>🐞</b>Lapor bug</button></div>`);
+ <button data-m="suara"><b>${MUTE?'🔇':'🔊'}</b>Suara ${MUTE?'mati':'nyala'}</button><button data-m="lite"><b>⚡</b>Mode ringan ${LITE?'nyala':'mati'}</button><button data-m="cara"><b>❓</b>Cara main</button><button data-m="akun"><b>🔑</b>Akun</button><button data-m="harian"><b>🎁</b>Hadiah harian</button><button data-m="pasang"><b>📲</b>Pasang di HP</button><button data-m="bug"><b>🐞</b>Lapor bug</button></div>`);
  $('pBody').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;closePanel();
   if(m==='misi')panelMisi();else if(m==='chat')bukaChat();else if(m==='papan')papanKota();else if(m==='donasi')papanKota('donasi');else if(m==='lapak')lapakLahan();else if(m==='teman')panelTeman();else if(m==='peta')peta();else if(m==='tas')openTas();
-  else if(m==='cam'){const L=['dekat','lebar','belakang'];setCam(L[(L.indexOf(CAMM)+1)%3]);menu()}else if(m==='suara'){audioOn();setMute(!MUTE);menu()}else if(m==='lite'){setLite(!LITE);menu()}else if(m==='cara')caraMain();else if(m==='akun')panelAkun();else if(m==='bug')laporBug()})}
+  else if(m==='cam'){const L=['dekat','lebar','belakang'];setCam(L[(L.indexOf(CAMM)+1)%3]);menu()}else if(m==='suara'){audioOn();setMute(!MUTE);menu()}else if(m==='lite'){setLite(!LITE);menu()}else if(m==='cara')caraMain();else if(m==='akun')panelAkun();else if(m==='pasang')pasangHP();else if(m==='harian'){if((S.login||{}).ambil===tglNyata())toast('🎁 Hadiah hari ini udah diambil. Balik besok!');else cekHarian()}else if(m==='bug')laporBug()})}
 function caraMain(){panel('CARA MAIN',`<div class="row"><div class="ic">🕹️</div><div class="tx">Jalan<small>geser lingkaran kiri bawah. Kamera Dekat & Lebar: bisa juga ketuk tanah, avatar jalan sendiri (komputer: WASD)</small></div></div>
  <div class="row"><div class="ic">🟢</div><div class="tx">Tombol bulet gede<small>gambarnya berubah sesuai yang ada di depan lo: Babat, Pecahin, Tebang, Gemburin, Tanam, Siram, Panen, Masuk, Ngobrol, Sapa. Tahan buat ngulang terus (komputer: E / Spasi)</small></div></div>
  <div class="row"><div class="ic">👆</div><div class="tx">Ketuk barang<small>ketuk batu, rumput, tanaman, pintu, atau orang. Avatar jalan ke sana terus langsung ngerjain</small></div></div>
@@ -1133,7 +1133,7 @@ function stopNgamen(alasan){if(!NG)return;for(const w of NG.crowd){w.nonton=fals
 function nadaPetik(pas){if(!AC||MUTE)return;const t=AC.currentTime;let n=64;if(LOFI&&LOFI.song>=0){const SG=LSONG[LOFI.song],ch=SG.ch[Math.floor((LOFI.step%64)/16)];n=ch[1+Math.floor(Math.random()*(ch.length-1))]+12}const f=440*Math.pow(2,(n-69)/12)*(pas?1:1.06);
  tone('triangle',f,t,.6,pas?.22:.12);tone('sine',f*2,t,.25,pas?.08:.04);if(!pas)noise(t,.05,.08,'highpass',2500)}
 function petik(){if(!NG)return;const b=fasaBeat();const err=Math.min(b.ph,1-b.ph)*b.dur;const pas=err<.1,oke=err<.18;nadaPetik(pas||oke);P.ges='gitar';P.gesS=performance.now()/1000;P.gesT=P.gesS+1.2;MY.g='gitar';MY.gAt=Date.now();
- if(pas||oke){NG.combo++;NG.pas++;floatTxt(pas?'🎵':'♪',P.x+(Math.random()-.5)*.6,2.1,P.z);if(NG.combo%5===0){sfx('pop');floatTxt('🔥 '+NG.combo,P.x,2.6,P.z)}}else{NG.combo=0;floatTxt('·',P.x,2,P.z)}
+ if(pas||oke){NG.combo++;NG.pas++;misiEv('petik');floatTxt(pas?'🎵':'♪',P.x+(Math.random()-.5)*.6,2.1,P.z);if(NG.combo%5===0){sfx('pop');floatTxt('🔥 '+NG.combo,P.x,2.6,P.z)}}else{NG.combo=0;floatTxt('·',P.x,2,P.z)}
  if(NG.pas===12&&S.alat&&S.alat.last!==S.day){S.alat.last=S.day;S.alat.n++;misiEv('karya');toast('🎵 Lo berkarya hari ini! Alat musik lo aman');save()}
  if((pas||oke)&&NG.combo>=4&&NG.crowd.length&&Math.random()<.3){const hari=S.day;S.ngamenHari=S.ngamenHari&&S.ngamenHari.d===hari?S.ngamenHari:{d:hari,n:0};if(S.ngamenHari.n<250){const w=NG.crowd[Math.floor(Math.random()*NG.crowd.length)];const n=2+Math.floor(Math.random()*5);S.money+=n;S.ngamenHari.n+=n;NG.koin+=n;floatTxt('🪙+'+n,w.x,1.9,w.z);sfx('koin');hud()}}}
 function ngamenStep(dt,t){if(!NG)return;if(Math.hypot(P.x-NG.x,P.z-NG.z)>.6||zonaNow()!=='kota'||INSIDE||TOKO)return stopNgamen();
@@ -1165,6 +1165,26 @@ function jepret(){if(!BIDIK)return;const f=isiFrame();sfx('pop');const fl=$('fla
  if($('bPajangFoto'))$('bPajangFoto').onclick=async()=>{$('bPajangFoto').disabled=true;const r=await api('mainFoto',{u:ME.u,tok:ME.tok,img,cap:f.cap,b:f.b});toast(r.ok?'📌 Fotonya dipajang di Papan Kota!':(r.msg||'Gagal'));if(r.ok)closePanel()};$('bFotoLagi').onclick=closePanel}
 async function papanFoto(){panel('📷 PAPAN FOTO','<div class="small">Memuat…</div>');const j=await api('mainFoto');const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  panel('📷 PAPAN FOTO',`<div class="small">Foto karya warga jalur Foto & Video. Mau fotomu di sini? Pilih seni Foto & Video di Studio.</div><div class="gFoto">${(j.foto||[]).map(f=>`<figure><img src="${f.img}" alt=""><figcaption><b>@${esc(f.u)}</b> ${'★'.repeat(f.b)}<br>${esc(f.cap)}</figcaption></figure>`).join('')||'<div class="small">Belum ada foto.</div>'}</div>`)}
+
+// ---------- level seniman ----------
+const XPV={karya:25,petik:1,foto:6,panen:1,setor:2,pameran:12,teman:8,forage:1,pasar:4,visit:5,bantu:3};
+const LVXP=[0,100,300,650,1200,2000,3200,5000,7500,11000];
+const GELAR=['Warga Baru','Seniman Pemula','Seniman Muda','Seniman Kota','Seniman Andalan','Seniman Senior','Maestro','Maestro Kota','Legenda Kota Seni','Ikon Kota Seni'];
+function lvOf(xp){let l=1;for(let i=1;i<LVXP.length;i++)if(xp>=LVXP[i])l=i+1;return Math.min(l,LVXP.length)}
+function tambahXP(n){if(!S||!n)return;const l0=lvOf(S.xp||0);S.xp=(S.xp||0)+n;const l1=lvOf(S.xp);xpBar();if(l1>l0){const hadiah=l1*100;S.money+=hadiah;hud();sfx('juara');buzz(60);burst(P.x,1.6,P.z,['#FFD23F','#FFFFFF','#B388FF'],40,2.4,3.6,.08);
+ setTimeout(()=>{if(!UI.busy)panel('⭐ NAIK LEVEL!',`<div class="lvBig">Lv${l1}</div><div class="say">Sekarang lo <b>${GELAR[l1-1]}</b>! Hadiah 💰${hadiah}.<br><small>Gelar ini kelihatan di atas nama lo buat semua warga.</small></div><button class="pri" id="bLvOk">Mantap!</button>`),$('bLvOk')&&($('bLvOk').onclick=closePanel)},300)}}
+function xpBar(){if(!S)return;const xp=S.xp||0,l=lvOf(xp),a=LVXP[l-1]||0,b=LVXP[l]||a+1,p=l>=LVXP.length?100:Math.round((xp-a)/(b-a)*100);$('hLv').innerHTML=`⭐ Lv${l} <small>${GELAR[l-1]}</small><i><b style="width:${p}%"></b></i>`}
+// ---------- hadiah harian beruntun ----------
+const HADIAH=[{ic:'💰',nm:'60 koin',f:()=>{S.money+=60}},{ic:'🌱',nm:'3 benih',f:()=>{const m=tgl(S.day).m;const L=Object.keys(CROP).filter(k=>MUSIMC[k].includes(m));for(let i=0;i<3;i++)addInv(L[Math.floor(Math.random()*L.length)]+'_b',1)}},{ic:'💰',nm:'120 koin',f:()=>{S.money+=120}},{ic:'🥐',nm:'2 roti',f:()=>{addInv('roti',2)}},{ic:'💰',nm:'200 koin',f:()=>{S.money+=200}},{ic:'⭐',nm:'80 XP',f:()=>{tambahXP(80)}},{ic:'🎁',nm:'400 koin + 5 benih',f:()=>{S.money+=400;const m=tgl(S.day).m;const L=Object.keys(CROP).filter(k=>MUSIMC[k].includes(m));for(let i=0;i<5;i++)addInv(L[Math.floor(Math.random()*L.length)]+'_b',1)}}];
+function cekHarian(){if(!S||ME.guest||S.tut<99)return;const t=tglNyata();S.login=S.login||{d:'',s:0,ambil:''};if(S.login.ambil===t)return;if(S.login.d!==t){S.login.s=S.login.d===tglNyata(1)?S.login.s+1:1;S.login.d=t}
+ const i=(S.login.s-1)%7;panel('🎁 HADIAH HARIAN',`<div class="say">Main tiap hari, hadiahnya makin gede! Kalau bolong sehari, balik ke hari 1.</div><div class="kal">${HADIAH.map((h,k)=>`<div class="${k<i?'udah':k===i?'kini':''}"><small>Hari ${k+1}</small><b>${k<i?'✅':h.ic}</b><span>${h.nm}</span></div>`).join('')}</div><button class="pri" id="bHarian">Ambil hadiah hari ${i+1}</button>`);
+ $('bHarian').onclick=()=>{if(S.login.ambil===t)return;S.login.ambil=t;HADIAH[i].f();hud();sfx('koin');coinFly(60);buzz(40);save();closePanel();toast('🎁 Dapet '+HADIAH[i].nm+'! Besok balik lagi ya');setTimeout(kabarPanen,1200)}}
+function kabarPanen(){if(!S)return;const n=S.tiles.filter(T=>T.c&&T.c.ripe).length,h=S.tiles.filter(T=>T.c&&!T.wet&&!T.c.ripe).length;if(n)toast('🧺 '+n+' tanaman lo siap panen!');else if(h&&!UI.busy)toast('💧 '+h+' tanaman lo haus, siram dulu')}
+// ---------- pasang di layar HP ----------
+let PASANG=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();PASANG=e});
+function pasangHP(){if(PASANG){PASANG.prompt();PASANG.userChoice.then(c=>{if(c.outcome==='accepted')toast('📲 Kota Seni udah di layar HP lo!');PASANG=null});return}
+ const ig=/Instagram|FBAN|FBAV/.test(navigator.userAgent),ios=/iPhone|iPad/.test(navigator.userAgent);
+ panel('📲 PASANG DI HP',ig?`<div class="say">Lo lagi buka dari browser Instagram. Buka dulu di browser HP:</div><div class="row"><div class="ic">1</div><div class="tx">Pencet <b>⋯</b> di kanan atas</div></div><div class="row"><div class="ic">2</div><div class="tx">Pilih <b>Buka di browser</b> (Safari/Chrome)</div></div><div class="row"><div class="ic">3</div><div class="tx">Buka Menu → 📲 Pasang di HP lagi</div></div>`:ios?`<div class="row"><div class="ic">1</div><div class="tx">Pencet tombol <b>Bagikan</b> (kotak panah ke atas) di Safari</div></div><div class="row"><div class="ic">2</div><div class="tx">Pilih <b>Tambah ke Layar Utama</b></div></div><div class="row"><div class="ic">3</div><div class="tx">Pencet <b>Tambah</b>. Ikon Kota Seni muncul di HP lo</div></div>`:`<div class="row"><div class="ic">1</div><div class="tx">Pencet <b>⋮</b> di kanan atas Chrome</div></div><div class="row"><div class="ic">2</div><div class="tx">Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b></div></div>`)}
 // ---------- peta kota ----------
 function peta(){const k=7,x0=16,z0=-7,X=x=>((x-x0)*k).toFixed(1),Z=z=>((z-z0)*k).toFixed(1),Wd=(53-x0)*k,Hd=(KZEND+3-z0)*k;
  const jalan=WALK.filter(w=>w[0]>16).map(w=>`<rect x="${X(w[0])}" y="${Z(w[2])}" width="${((w[1]-w[0])*k).toFixed(1)}" height="${((w[3]-w[2])*k).toFixed(1)}" rx="4" fill="#F1DFB4"/>`).join('');
@@ -1187,11 +1207,11 @@ const OTH=new Map();let netT=3.4,netBusy=false,SKEW=0;const MY={e:null,eAt:0,g:n
 const inKota=()=>S&&!INSIDE&&P.x>16.4;
 async function netTick(){if(netBusy)return;netBusy=true;try{let j;
  if(!ME.guest&&ME.tok){const ea=MY.e?(Date.now()-MY.eAt)/1000:99;
-  j=await (await fetch('/api/akun?a=mainPos',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:ME.u,tok:ME.tok,p:{x:P.x,z:P.z,y:P.yaw,lk:PR.lk,col:PR.col,tas:PR.tas,aks:PR.aks|0,seni:S.seni||'',e:ea<5?MY.e:null,ea,g:MY.g&&Date.now()-MY.gAt<6000?MY.g:null,ga:MY.g?(Date.now()-MY.gAt)/1000:99},cs:CHATS})})).json();
+  j=await (await fetch('/api/akun?a=mainPos',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:ME.u,tok:ME.tok,p:{x:P.x,z:P.z,y:P.yaw,lk:PR.lk,col:PR.col,tas:PR.tas,aks:PR.aks|0,seni:S.seni||'',lv:lvOf(S.xp||0),e:ea<5?MY.e:null,ea,g:MY.g&&Date.now()-MY.gAt<6000?MY.g:null,ga:MY.g?(Date.now()-MY.gAt)/1000:99},cs:CHATS})})).json();
   if(j.now)SKEW=Date.now()-j.now;terimaChat(j.chat);cekDonasiBaru(j.dn);for(const ev of (j.aksi||[]))terimaAksi(ev)}
  else j=await (await fetch('/api/akun?a=mainOn')).json();
  const seen=new Set();for(const o of (j.on||[])){if(o.u===ME.u)continue;seen.add(o.u);let r=OTH.get(o.u);
-  if(!r){r={u:o.u,x:o.x,z:o.z,yaw:o.y,ph:Math.random()*6};OTH.set(o.u,r);if(netAwal)sysChat('🟢 @'+o.u+' masuk kota')}Object.assign(r,{tx:o.x,tz:o.z,ty:o.y,lk:o.lk,col:o.col,tas:o.tas,aks:o.aks|0,g:o.g,gt:o.gt,seni:o.seni,e:o.e,et:o.et})}
+  if(!r){r={u:o.u,x:o.x,z:o.z,yaw:o.y,ph:Math.random()*6};OTH.set(o.u,r);if(netAwal)sysChat('🟢 @'+o.u+' masuk kota')}Object.assign(r,{tx:o.x,tz:o.z,ty:o.y,lk:o.lk,col:o.col,tas:o.tas,aks:o.aks|0,g:o.g,gt:o.gt,lv:o.lv|0,seni:o.seni,e:o.e,et:o.et})}
  for(const k of [...OTH.keys()])if(!seen.has(k))dropOth(k);netAwal=true}catch(e){}netBusy=false}
 function dropOth(k){OTH.delete(k);tag('o:'+k,'',null);tag('oe:'+k,'',null)}
 function netStep(dt){if(inKota()&&!document.hidden){netT+=dt;if(netT>1.6){netT=0;netTick()}}else{netT=3.4;if(OTH.size)for(const k of [...OTH.keys()])dropOth(k)}
@@ -1245,7 +1265,7 @@ function free(x,z){if(TOKO){const R=TROOM[TOKO];if(x<R.x-R.w/2+.35||x>R.x+R.w/2-
 
 // ---------- masuk ----------
 async function api(a,body){const r=await fetch('/api/akun?a='+a,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});return r.json().catch(()=>({}))}
-function start(st){S=st;setTimeout(muatDonasi,2000);setInterval(muatDonasi,300000);setTimeout(loadTeman,2500);setTimeout(chatAwal,1500);cam.dist=CAMM==='lebar'?(TOUCH?30:26):(TOUCH?19:17);S.perabot=S.perabot||[];if(!S.cuaca)S.cuaca=cuacaOf(S.day);setTimeout(cekJuara,5000);loadKompleks();cekMisi();setTimeout(koleksi,3000);S.proses=S.proses||[];S.tlv=S.tlv||{};S.foto=S.foto||{};S.pajang=S.pajang||[];audioOn();pakaiLook();if(!S.fg||!S.fg.length)spawnForage();
+function start(st){S=st;setTimeout(()=>{xpBar();const f=()=>{if(UI.busy||UI.dlg||PINDAH||(S.tut<99&&!ME.guest))return setTimeout(f,3000);if(!ME.guest&&(S.login||{}).ambil!==tglNyata())cekHarian();else kabarPanen()};setTimeout(f,6000)},500);setTimeout(muatDonasi,2000);setInterval(muatDonasi,300000);setTimeout(loadTeman,2500);setTimeout(chatAwal,1500);cam.dist=CAMM==='lebar'?(TOUCH?30:26):(TOUCH?19:17);S.perabot=S.perabot||[];if(!S.cuaca)S.cuaca=cuacaOf(S.day);setTimeout(cekJuara,5000);loadKompleks();cekMisi();setTimeout(koleksi,3000);S.proses=S.proses||[];S.tlv=S.tlv||{};S.foto=S.foto||{};S.pajang=S.pajang||[];audioOn();pakaiLook();if(!S.fg||!S.fg.length)spawnForage();
  if(!S.j0)S.j0=junk(newState(ME.u,false).tiles);
  if(S.tut>=99)PNPC.x=PNPC.tx=PLAZA[0]-1.2,PNPC.z=PNPC.tz=PLAZA[1]+1.6;
  $('gate').classList.add('hide');hud();
@@ -1328,3 +1348,5 @@ if(new URLSearchParams(location.search).get('tamu'))$('gTamu').click();
 window.__G={get S(){return S},get ME(){return ME},free,P,TUT,useAksi,usePakai,dlgNext,sleep,UI,isiFrame,project};
 requestAnimationFrame(step);
 })();
+
+if('serviceWorker' in navigator)try{navigator.serviceWorker.register('/main/sw.js').catch(()=>{})}catch(e){}
