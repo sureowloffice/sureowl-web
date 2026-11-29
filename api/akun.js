@@ -214,10 +214,11 @@ module.exports = async (req, res) => {
         if (GES.includes(p.g) && +p.ga >= 0 && +p.ga < 7) { q.g = p.g; q.gt = Date.now() - Math.round(+p.ga * 1000) }
         const cmd = [['SET', 'mainpos:' + pu, JSON.stringify(q), 'EX', '20'], ['ZADD', 'mainon', String(Date.now()), pu]];
         if (Math.random() < .05) cmd.push(['ZREMRANGEBYSCORE', 'mainon', '-inf', String(Date.now() - 60000)]);
-        cmd.push(['LRANGE', 'chat:kota', '0', '19'], ['LRANGE', 'aksi:' + pu, '0', '19'], ['DEL', 'aksi:' + pu]);
+        cmd.push(['LINDEX', 'donasi', '0'], ['LRANGE', 'chat:kota', '0', '19'], ['LRANGE', 'aksi:' + pu, '0', '19'], ['DEL', 'aksi:' + pu]);
         const rr = await redis(cmd); const ak = (rr[rr.length - 2] || []).map(x => { try { return JSON.parse(x) } catch (e) { return null } }).filter(Boolean);
         const cs = +bd.cs || 0; const chat = (rr[rr.length - 3] || []).map(x => { try { return JSON.parse(x) } catch (e) { return null } }).filter(c => c && c.ts > cs).reverse();
-        return send(res, 200, { ok: true, on: await mainOn(), now: Date.now(), aksi: ak, chat }) }
+        let dn = null; try { dn = JSON.parse(rr[rr.length - 4]) } catch (e) {}
+        return send(res, 200, { ok: true, on: await mainOn(), now: Date.now(), aksi: ak, chat, dn }) }
       // ----- interaksi antar warga: aksi, ajakan (terima/tolak), pertemanan + hati -----
       if (ga === 'mainAksi') { let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b) } catch (e) { b = {} } } b = b || {};
         const u = String(b.u || '').toLowerCase().slice(0, 40), t = String(b.t || '').toLowerCase().slice(0, 40), a = String(b.a || '');
@@ -289,10 +290,12 @@ module.exports = async (req, res) => {
         const [v] = await redis([['HINCRBY', 'usulvote', id, '1']]); return send(res, 200, { ok: true, v: +v }) }
       if (ga === 'mainBerita') { const [B, baru, D, tot] = await redis([['LRANGE', 'berita', '0', '14'], ['SCARD', 'main:baru:' + tglJkt()], ['LRANGE', 'donasi', '0', '4'], ['GET', 'donasitotal']]);
         return send(res, 200, { ok: true, berita: parseL(B), baru: +baru || 0, on: (await mainOn()).length, donasi: parseL(D), total: +tot || 0 }) }
-      if (ga === 'mainDonasi') { const [D, tot] = await redis([['LRANGE', 'donasi', '0', '29'], ['GET', 'donasitotal']]); return send(res, 200, { ok: true, donasi: parseL(D), total: +tot || 0, link: process.env.SAWERIA_URL || '' }) }
+      if (ga === 'mainDonasi') { const [D, tot, tg, du] = await redis([['LRANGE', 'donasi', '0', '29'], ['GET', 'donasitotal'], ['GET', 'donasitarget'], ['SMEMBERS', 'donatur']]); let target = null; try { target = JSON.parse(tg) } catch (e) {}
+        return send(res, 200, { ok: true, donasi: parseL(D), total: +tot || 0, link: process.env.SAWERIA_URL || '', target: target || { t: 'Bikin Festival Kota Seni makin meriah', a: 500000, mulai: 0 }, donatur: du || [] }) }
       if (ga === 'mainSaweria') { const HK = process.env.SAWERIA_HOOK || ''; if (!HK || q0.get('k') !== HK) return send(res, 403, { ok: false }); const b = body0();
         const a = Math.max(0, Math.round(+b.amount_raw || +b.amount || 0)), n = saring(b.donator_name || 'Warga', 30) || 'Warga', m = saring(b.message || '', 120);
-        await redis([['LPUSH', 'donasi', JSON.stringify({ n, a, m, ts: Date.now() })], ['LTRIM', 'donasi', '0', '99'], ['INCRBY', 'donasitotal', String(a)]]); return send(res, 200, { ok: true }) }
+        const du = String(b.donator_name || '').trim().replace(/^@/, '').toLowerCase().slice(0, 40); const [ada] = du ? await redis([['HEXISTS', 'mainpin', du]]) : [0];
+        await redis([['LPUSH', 'donasi', JSON.stringify({ n, a, m, ts: Date.now(), u: +ada ? du : '' })], ['LTRIM', 'donasi', '0', '99'], ['INCRBY', 'donasitotal', String(a)], ...(+ada ? [['SADD', 'donatur', du], ['HINCRBY', 'donaturjml', du, String(a)]] : [])]); return send(res, 200, { ok: true }) }
       if (ga === 'mainAdmin') { const b = body0(); if (!ADMIN || b.key !== ADMIN) return send(res, 403, { ok: false, msg: 'Kunci admin salah.' }); const d = b.do, tu = String(b.u || '').toLowerCase().slice(0, 40);
         if (d === 'list') { const [bl, kd, lp, us, uv, br, dn, cb, ch] = await redis([['SMEMBERS', 'mainbelum'], ['HGETALL', 'mainkode'], ['LRANGE', 'lapor', '0', '49'], ['HGETALL', 'usul'], ['HGETALL', 'usulvote'], ['LRANGE', 'berita', '0', '29'], ['LRANGE', 'donasi', '0', '29'], ['SMEMBERS', 'chatban'], ['LRANGE', 'chat:kota', '0', '79']]);
           const K = {}; for (let i = 0; i < (kd || []).length; i += 2)K[kd[i]] = kd[i + 1]; const V = {}; for (let i = 0; i < (uv || []).length; i += 2)V[uv[i]] = +uv[i + 1];
@@ -308,7 +311,9 @@ module.exports = async (req, res) => {
         if (d === 'hapusberita') { const [L] = await redis([['LRANGE', 'berita', '0', '29']]); const raw = (L || []).find(x => { try { return JSON.parse(x).ts === +b.ts } catch (e) { return false } }); if (raw) await redis([['LREM', 'berita', '1', raw]]); return send(res, 200, { ok: true }) }
         if (d === 'usulst') { const id = String(b.id || '').slice(0, 20); const [v] = await redis([['HGET', 'usul', id]]); if (!v) return send(res, 200, { ok: false }); const o = JSON.parse(v);
           if (b.st === 'hapus') { await redis([['HDEL', 'usul', id], ['HDEL', 'usulvote', id], ['DEL', 'usulv:' + id]]); return send(res, 200, { ok: true }) } o.st = ['baru', 'dibahas', 'diterima', 'dikerjakan', 'selesai', 'ditolak'].includes(b.st) ? b.st : o.st; await redis([['HSET', 'usul', id, JSON.stringify(o)]]); return send(res, 200, { ok: true }) }
-        if (d === 'donasi') { const a = Math.max(0, Math.round(+b.a || 0)); await redis([['LPUSH', 'donasi', JSON.stringify({ n: saring(b.n || 'Warga', 30), a, m: saring(b.m || '', 120), ts: Date.now() })], ['LTRIM', 'donasi', '0', '99'], ['INCRBY', 'donasitotal', String(a)]]); return send(res, 200, { ok: true }) }
+        if (d === 'donasi') { const a = Math.max(0, Math.round(+b.a || 0)); const du = String(b.u || '').replace(/^@/, '').toLowerCase().slice(0, 40); await redis([['LPUSH', 'donasi', JSON.stringify({ n: saring(b.n || 'Warga', 30), a, m: saring(b.m || '', 120), ts: Date.now(), u: du })], ['LTRIM', 'donasi', '0', '99'], ['INCRBY', 'donasitotal', String(a)], ...(du ? [['SADD', 'donatur', du], ['HINCRBY', 'donaturjml', du, String(a)]] : [])]); return send(res, 200, { ok: true }) }
+        if (d === 'target') { const a = Math.max(0, Math.round(+b.a || 0)); const [tot] = await redis([['GET', 'donasitotal']]); await redis([['SET', 'donasitarget', JSON.stringify({ t: String(b.t || '').slice(0, 120), a, mulai: +tot || 0 })]]); return send(res, 200, { ok: true }) }
+        if (d === 'donatur') { await redis([['SADD', 'donatur', tu]]); return send(res, 200, { ok: true }) }
         if (d === 'hapuslapor') { await redis([['DEL', 'lapor']]); return send(res, 200, { ok: true }) }
         return send(res, 400, { ok: false }) }
       if (ga === 'mainPasar' && req.method === 'GET') { const [h] = await redis([['HGETALL', 'pasar']]); const L = [];
