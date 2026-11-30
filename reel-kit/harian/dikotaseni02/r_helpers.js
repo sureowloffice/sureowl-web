@@ -1,5 +1,6 @@
 // ===== DI KOTA SENI #2 helpers =====
 const NW=()=>window.P.NW;const fmt=n=>n.toLocaleString('id-ID');
+function hookS0(t,t1,tt){if(t>t1)return;const o=Math.min(1,(t1-t)/.25);x.save();x.globalAlpha=o;x.translate(W/2,300);x.rotate(-.02);out('KOTA SENI INI BUTUH',0,-95,84,'#fff');out('BANYAK ANAK SENI',0,10,112,Y);x.restore();if(t>tt){const k=back((t-tt)/.3);x.save();x.globalAlpha=o;x.translate(W/2,440);x.rotate(.02);x.scale(k,k);rr(-470,-52,940,104,26,R);out('TAPI SEKARANG… MASIH SEDIKIT BANGET',0,6,56,'#fff');x.restore()}}
 function hookKS2(t,t1){if(t>t1)return;const o=Math.min(1,(t1-t)/.25);x.save();x.globalAlpha=o;x.translate(W/2,300);x.rotate(-.02);
  out('DI KOTA SENI,',0,-120,82,'#fff');out('PANGGUNG FESTIVAL CUMA NYALA',0,-25,68,'#fff');out('KALAU WARGANYA 10.000',0,85,104,Y);x.restore()}
 function papanWarga(t,t0,t1,y,sc){if(t<t0||t>t1)return;const k=back((t-t0)/.3)*Math.min(1,(t1-t)/.2);const N=NW();x.save();x.translate(W/2,y);x.scale(k*(sc||1),k*(sc||1));

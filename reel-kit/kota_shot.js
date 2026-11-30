@@ -723,23 +723,27 @@ SHOTS['distrik-musik']={f:u=>({yaw:.45+L(-.1,.1,u),pitch:.5,dist:L(32,24,E(u)),t
  // 2 satu warga baru = satu lampu nyala (close-up)
  const tg=kk('ting',1.5);
  T0('s2-lampu',u=>({yaw:L(.35,.45,u),pitch:.05,dist:L(2.6,2.2,u),tx:SX-3.0,ty:6.0,tz:SZ+2}),{props:GR.concat([STG({lit:.07,ting:tg,glow:1})])},OFF,NIGHT);
- // 3 wide panggung gelap + papan warga (overlay)
- T0('s3-papan',u=>({yaw:L(-.25,-.1,u),pitch:.18,dist:L(16,14,sm(u)),tx:SX,ty:2.6,tz:SZ+3}),{props:GR.concat([STG({lit:.075})]),ppl:[BIMA()].concat(FEW)},OFF,NIGHT);
+ // 0 President ngomong ke kamera: kota ini butuh banyak anak seni
+ const PX=SX-1.2,PZ=SZ+4.6;const tp=kk('s0tapi',2.8);
+ T0('s0-pres',u=>({yaw:L(.18,.05,u),pitch:.06,dist:L(2.6,2.1,sm(u)),tx:PX,ty:1.25,tz:PZ}),{props:GR.concat([STG({lit:.075})]),ppl:[BIMA({x:SX+1.6,z:SZ+3.0})].concat(FEW)},PR('s0-pres',[[0,PX,PZ,0,0]],{ex:[[0,'semangat'],[tp,'sedih']],ges:[[0,'angkat'],[tp,'dada']]}),NIGHT);
+ // 3 President di samping panggung gelap + papan warga (overlay)
+ const tb=kk('s3baru',1.0);
+ T0('s3-papan',u=>({yaw:L(-.35,-.15,u),pitch:.1,dist:L(4.2,3.4,sm(u)),tx:PX+.6,ty:1.6,tz:PZ}),{props:GR.concat([STG({lit:.075})]),ppl:[BIMA({x:SX+1.6,z:SZ+3.0})]},PR('s3-papan',[[0,PX,PZ,.25,0]],{ex:[[0,'lemas'],[tb,'sedih']],ges:[[0,'tunjuk'],[tb,'dada']]}),NIGHT);
  // 4 Bima duduk di tepi panggung (berdiri di depan tepi), nungguin
  T0('s4-bima',u=>({yaw:L(.5,.2,u),pitch:.1,dist:L(4.2,3.0,sm(u)),tx:SX+.5,ty:1.4,tz:SZ+2.9}),{props:GR.concat([STG({lit:.075})]),ppl:[BIMA({x:SX+.5,z:SZ+2.75,y:1.0,yaw:.2,ges:'gitar',ex:'sedih'})]},OFF,NIGHT);
  // 5 mural sendirian
  T0('s5-mural',u=>({yaw:L(.6,.4,u),pitch:.08,dist:L(4.0,3.4,u),tx:SX+12,ty:1.2,tz:SZ+1.5}),{props:GR.concat([{type:'muraltembok',x:SX+12.5,z:SZ+.6,ry:0,prog:[0,2]}]),ppl:[W(302,SX+12,SZ+1.4,Math.PI,'kuas',{ges:'palu',ex:'netral',bb:'@nadia · ILUSTRATOR',bbs:.38,bby:1.45})]},OFF,{jam:17.5,ruin:RU2});
  // 6 pameran sepi
  T0('s6-pameran',u=>({yaw:L(-.4,-.15,u),pitch:.08,dist:L(4.6,3.8,u),tx:SX-12,ty:1.1,tz:SZ+1.5}),{props:GR.concat([{type:'pamerankarya',x:SX-12,z:SZ+.6,ry:0,n:4}]),ppl:[W(303,SX-11.2,SZ+2.4,Math.PI-.3,'kamera',{ges:'diam',ex:'netral',bb:'@dimas · FOTOGRAFER',bbs:.38,bby:1.45})]},OFF,{jam:17.5,ruin:RU2});
- // 7 semua sendirian, jauh-jauhan; Bima di tepi panggung gelap
- T0('s7-sendiri',u=>({yaw:L(-.6,-.3,u),pitch:L(.35,.5,u),dist:L(15,18,u),tx:SX,ty:1.0,tz:SZ+5}),{props:GR.concat([STG({lit:.075})]),ppl:[BIMA({x:SX+.5,z:SZ+2.75,y:1.0,ges:'diam'}),W(304,SX-6,SZ+9,.8,'kuas',{ges:'diam',ex:'netral'}),W(305,SX+7,SZ+11,-1,'kamera',{ges:'diam',ex:'netral'}),W(306,SX-2,SZ+12,0,'mic',{ges:'diam',ex:'netral'}),W(307,SX+3,SZ+8.5,-.4,'biola',{ges:'diam',ex:'netral'})]},OFF,NIGHT);
+ // 7 President sedih: warganya masih sedikit
+ T0('s7-sendiri',u=>({yaw:L(-.2,.05,u),pitch:.06,dist:L(2.4,2.0,sm(u)),tx:PX,ty:1.25,tz:PZ}),{props:GR.concat([STG({lit:.075})]),ppl:[BIMA({x:SX+1.6,z:SZ+3.0,ges:'diam'})]},PR('s7-sendiri',[[0,PX,PZ,0,0]],{ex:[[0,'sedih']],ges:[[0,'dagu']]}),NIGHT);
  // 8 BAYANGIN: lampu nyala bergelombang, penuh warga, kembang api
  const w0=kk('wave0',.5),w1=kk('wave1',3.3);const FW=kk('fw',[3.4,4.2,5.9,7.6,8.6]);
  const CROWD=[];for(let k=0;k<34;k++){const row=Math.floor(k/9),col=k%9;const H=['mic','kamera','biola','kuas','selendang','stik','gitar',null][k%8];CROWD.push(W(320+k,SX-5.6+col*1.4+(row%2)*.7,SZ+5.2+row*1.5,Math.PI+((col-4)*.04),H,{ges:k%3?'tepuk':(H?GES[H]:'tepuk'),ex:'semangat',hop:k%2}))}
  T0('s8-nyala',u=>{const e=sm(u/.55);return {yaw:L(.3,-.2,u),pitch:L(.08,.2,e),dist:L(9,15,e),tx:SX,ty:L(5.5,3.0,e),tz:SZ+3}},{props:GR.concat([STG({lit:[[0,.07],[w0,.07],[w1,1]],fw:FW})]),ppl:CROWD.concat([BIMA({x:SX-.8,z:SZ+.6,y:1.0,ges:'gitar',ex:'semangat',bb:null}),W(211,SX+.9,SZ+.6,0,'mic',{y:1.0,col:'#E91E63',ges:'mic',ex:'semangat'})])},OFF,NIGHT);
- // 9 padam lagi, Bima noleh ke kamera
+ // 9 padam lagi, President ke kamera: kota ini butuh lo
  const nl=kk('noleh',1.5);
- T0('s9-padam',u=>({yaw:L(.1,0,u),pitch:.1,dist:L(4.5,3.2,sm(u)),tx:SX+.2,ty:1.3,tz:SZ+3.3}),{props:GR.concat([STG({lit:[[0,1],[.15,.07]]})]),ppl:[BIMA({yaw:Math.PI,ges:'diam',ex:'sedih',gk:undefined}),].map(p=>Object.assign(p,{yaw:0}))},OFF,NIGHT);
+ T0('s9-padam',u=>({yaw:L(.1,0,u),pitch:.06,dist:L(3.0,1.9,sm(u)),tx:PX,ty:1.25,tz:PZ}),{props:GR.concat([STG({lit:[[0,1],[.15,.075]]})]),ppl:[BIMA({x:SX+1.6,z:SZ+3.0,ges:'diam'})]},PR('s9-padam',[[0,PX,PZ,0,0]],{ex:[[0,'sedih'],[nl,'semangat']],ges:[[0,'diam'],[nl,'tunjuk']]}),NIGHT);
  // 10 President di depan panggung gelap (papan warga overlay), satu lampu nyala pas "follow"
  const t2=kk('ting2',1.1);
  T0('s10-cta',u=>({yaw:L(.05,-.05,u),pitch:L(.1,.16,u),dist:L(5.0,7.5,sm(u)),tx:SX,ty:L(1.6,2.4,u),tz:SZ+4.2}),{props:GR.concat([STG({lit:.075,ting:t2,glow:1})]),ppl:[BIMA({x:SX+1.6,z:SZ+3.2,ges:'diam',ex:'senyum',bb:null})]},PR('s10-cta',[[0,SX-.6,SZ+4.6,0,0]]),NIGHT);
