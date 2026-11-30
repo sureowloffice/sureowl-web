@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#F4E9D2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Bangers&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/main/game.css?v=24">
+<link rel="stylesheet" href="/main/game.css?v=25">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -59,7 +59,7 @@
     <div id="gStep1">
       <div class="inp"><span>@</span><input id="gUser" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username Instagram"></div>
       <button id="gCek" class="pri">Cek namaku</button>
-      <button id="gTamu" class="ghost">Lihat-lihat dulu (main tanpa simpan)</button>
+      <button id="gTamu" class="ghost">🎮 Coba demo dulu (3 hari, tanpa akun)</button>
     </div>
     <div id="gStep2" class="hide">
       <div id="gPinMsg" class="small"></div>
@@ -77,13 +77,13 @@
       <div class="small">Nggak punya kode pemulihan? DM <b>@viralindongid</b>.</div>
     </div>
     <div id="gStep3" class="hide">
-      <div class="small">Kode verifikasi lo (ketuk buat salin):</div>
+      <div class="wajibFollow">⚠️ <b>Wajib follow @viralindongid</b> dulu. Akun yang belum follow bakal ditolak.<br><a href="https://instagram.com/viralindongid" target="_blank" rel="noopener">👉 Follow @viralindongid</a></div><div class="small">Kode verifikasi lo (ketuk buat salin):</div>
       <div id="gKode" class="kodeDM">------</div>
       <a id="gDM" class="btnLink" href="https://ig.me/m/viralindongid" target="_blank" rel="noopener">📩 Buka DM @viralindongid</a>
       <button id="gCekLagi" class="pri">Udah DM, cek lagi</button>
-      <button id="gTamu2" class="ghost" onclick="document.getElementById('gTamu').click()">Main sebagai tamu dulu</button>
+      <button id="gTamu2" class="ghost" onclick="document.getElementById('gTamu').click()">🎮 Coba demo dulu sambil nunggu</button>
     </div>
-    <div class="foot">1 akun Instagram = 1 warga. Username baru dicek lewat DM ke <b>@viralindongid</b>.</div>
+    <div class="foot">1 akun Instagram = 1 warga. <b>Wajib follow @viralindongid</b>, terus DM kodenya. Belum follow? Coba demo dulu.</div>
   </div>
 </div>
 <!-- pembuka kilas balik -->
@@ -93,7 +93,7 @@
 <script>
 // Muat mesin yang sama dengan video reel, lalu tambal (bola halus, wajah & tangan versi film).
 (async()=>{
-  const V='?v=24';window.__V=24;
+  const V='?v=25';window.__V=25;
   const get=u=>fetch(u+V).then(r=>{if(!r.ok)throw new Error(u);return r.text()});
   const run=src=>{const s=document.createElement('script');s.textContent=src;document.body.appendChild(s)};
   let eng=await get('/engine.js');

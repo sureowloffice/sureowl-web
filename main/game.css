@@ -378,3 +378,5 @@ body.ovr #kanan{display:none!important}
 .tDetTx b{display:block;font:900 14px Inter}.tDetTx small{font:600 11px Inter;opacity:.8}
 .tDetAk{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.tDetAk button{flex:1 1 45%;border:2px solid var(--ink);border-radius:10px;background:#fff;font:800 12px Inter;padding:7px}.tDetAk button.pri{background:#7CC36A}
 .tInfo{margin-top:8px;font:700 11.5px Inter;background:#fff;border:2px dashed var(--ink);border-radius:10px;padding:6px 9px}
+
+.wajibFollow{background:#FFF3C4;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font:700 12px/1.4 Inter;margin-bottom:8px}.wajibFollow a{font-weight:900;color:#C2185B}

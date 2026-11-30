@@ -564,7 +564,7 @@ function openTas(tab,pil){if(tab)TASTAB=tab;TASPIL=pil===undefined?null:pil;cons
   det=`<div class="tDet"><div class="tDetIc">${I.ic}</div><div class="tDetTx"><b>${I.nm} ×${S.inv[k]}</b><small>${I.d||'&nbsp;'}</small></div><div class="tDetAk">${A.join('')||'<small>Simpen dulu, atau jual di kotak jual 📦</small>'}</div></div>`}
  let sn='';if(S.seni&&S.alat){const J=SENI[S.seni],A=S.alat,idle=S.day-A.last;sn=`<div class="tInfo">${J.ic} ${J.alat} Lv${A.lv} · ${idle>=3?'⚠️ berdebu, '+Math.max(0,7-idle)+' hari lagi hilang':'terawat'}</div>`}
  else if(S.lost)sn='<div class="tInfo">⚠️ Alat seni lo hilang. Ke Studio buat ambil lagi.</div>';
- if(!ME.guest&&ME.verif===false)sn='<div class="say">⏳ <b>Belum terverifikasi.</b> Follow @viralindongid + komen PINDAH di postingan mana aja.</div>'+sn;
+ if(ME.guest)sn='<div class="say">🎮 <b>Mode demo</b> (sampai hari 3). Mau main bareng warga di kota? Follow @viralindongid, terus bikin akun.</div>'+sn;else if(ME.verif===false)sn='<div class="say">⏳ <b>Belum disetujui.</b> Pastiin lo udah follow @viralindongid dan DM kodenya.</div>'+sn;
  const tot=all.reduce((n,k)=>n+S.inv[k],0);
  panel('🎒 TAS',`${pulihBar()}<div class="tHead"><span>💰 ${S.money}</span><span>🎒 ${tot} barang</span><span>⚡ ${Math.round(S.E)}/${EMAX()}</span></div>${dk?`<div class="tGift">🎁 Lagi deket ${TOKOH[dk[0]].nm} ❤️${hatiOf(dk[0])} · ketuk barang terus "Kasih"</div>`:''}
   <div class="tTabs">${TAB.map(([k,n])=>`<button data-tab="${k}" class="${TASTAB===k?'on':''}">${n}</button>`).join('')}</div>${det}<div class="tGrid">${grid}</div>${TASTAB==='alat'?sn:''}`);
@@ -597,7 +597,9 @@ function sleep(fainted,why){UI.busy=true;sfx('tidur');const line=TUT.sleepLine()
  const q=tgl(S.day);
  panel('HASIL HARI '+prevDay,(fainted?'<div class="say">Lo pingsan kecapekan! Warga bawa lo pulang. Jangan dipaksa ya.</div>':why=='late'?'<div class="say">Lo ketiduran jam 2 pagi. President nganter lo pulang. Besok jangan begadang ya.</div>':'')+rows+(jadi.length?`<div class="say">🎨 Karya jadi: ${jadi.map(k=>ITEM[k].ic+' '+ITEM[k].nm).join(', ')}</div>`:'')+`<div class="sumT">+💰${earned}</div>${pulihBar()}<div class="say"><b>President:</b> ${line}</div><button class="pri" id="bPagi">☀️ Pagi! ${MUSIM[q.m]} · Hari ${q.d}</button>`);
  playVO(line);$('pX').onclick=()=>bangun();$('bPagi').onclick=()=>bangun()}
-let bangunT=0;function bangun(){if(voA){voA.pause();voA=null}closePanel();const tadi=TIDUR;TIDUR=false;bangunT=0;P.x=BED[0]+1.25;P.z=BED[1]+.6;P.yaw=0;P.gesT=0;if(tadi){gesMe('hore',1.8,'nguap');sfx('pop');hud();TUT.morning()}}
+let bangunT=0;function bangun(){if(voA){voA.pause();voA=null}closePanel();const tadi=TIDUR;TIDUR=false;bangunT=0;P.x=BED[0]+1.25;P.z=BED[1]+.6;P.yaw=0;P.gesT=0;if(tadi){gesMe('hore',1.8,'nguap');sfx('pop');hud();if(demoHabis())return;TUT.morning()}}
+const DEMO_HARI=3;
+function demoHabis(){if(!ME.guest||S.day<=DEMO_HARI)return false;setTimeout(()=>{panel('🎮 DEMO SELESAI',`<div class="say">Makasih udah nyobain Kota Seni! Demo cuma ${DEMO_HARI} hari.<br><br>Biar bisa lanjut, main bareng warga lain di kota, ikut Festival, dan progres lo kesimpen:<br><b>1.</b> Follow <b>@viralindongid</b><br><b>2.</b> Bikin akun pakai username IG lo, terus DM kodenya</div><a class="btnLink" href="https://instagram.com/viralindongid" target="_blank" rel="noopener">👉 Follow @viralindongid</a><button class="pri" id="bDemoAkun">✅ Udah follow, bikin akun</button>`);$('pX').classList.add('hide');UI.busy=true;$('bDemoAkun').onclick=()=>{try{localStorage.removeItem('ks_main_tamu')}catch(e){}location.reload()}},400);return true}
 function tidurJaga(dt){if(!TIDUR||UI.busy||$('zoneFade').classList.contains('on')){bangunT=0;return}bangunT+=dt;if(bangunT>.8)bangun()}
 function faint(){if(UI.busy)return;S.E=0;tidurAnim(true)}
 let TIDUR=false;
@@ -1614,7 +1616,7 @@ function tungguVerif(kode,p){$('gStep2').classList.add('hide');$('gStep3').class
 $('gLupa').onclick=()=>{$('gStep2').classList.add('hide');$('gStep4').classList.remove('hide');gateMsg('Masukin kode pemulihan lo (contoh: gitar-senja-kopi-42), terus bikin kode 4 angka baru.')};
 $('gLupaBalik').onclick=()=>{$('gStep4').classList.add('hide');$('gStep2').classList.remove('hide')};
 $('gPulihGo').onclick=async()=>{const f=$('gFrasa').value.trim(),pin=$('gPinBaru').value.trim();if(!/^\d{4}$/.test(pin))return gateMsg('Kode baru harus 4 angka.');const r=await api('mainPulih',{u:GU,f,pin});if(!r.ok)return gateMsg(r.msg||'Gagal');$('gStep4').classList.add('hide');$('gStep2').classList.remove('hide');$('gPin').value=pin;GNEW=false;gateMsg('Kode baru udah aktif! Masuk…');$('gMasuk').click()};
-$('gTamu').onclick=()=>{ME={u:'tamu',guest:true,pin:null};let loc=null;try{loc=JSON.parse(localStorage.getItem('ks_main_tamu')||'null')}catch(e){}start(loc||newState('tamu',false));toast('Mode lihat-lihat: progres cuma kesimpen di HP ini')};
+$('gTamu').onclick=()=>{ME={u:'tamu',guest:true,pin:null};let loc=null;try{loc=JSON.parse(localStorage.getItem('ks_main_tamu')||'null')}catch(e){}start(loc||newState('tamu',false));toast('🎮 Mode DEMO: 3 hari gratis. Akun asli = follow @viralindongid')};
 $('gUser').addEventListener('keydown',e=>{if(e.key=='Enter')$('gCek').click()});$('gPin').addEventListener('keydown',e=>{if(e.key=='Enter'&&(!GNEW))$('gMasuk').click()});
 addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});addEventListener('pagehide',()=>{if(S)save()});
 $('load').classList.add('hide');
