@@ -725,12 +725,14 @@ SHOTS['distrik-musik']={f:u=>({yaw:.45+L(-.1,.1,u),pitch:.5,dist:L(32,24,E(u)),t
  T0('s2-lampu',u=>({yaw:L(.35,.45,u),pitch:.05,dist:L(2.6,2.2,u),tx:SX-3.0,ty:6.0,tz:SZ+2}),{props:GR.concat([STG({lit:.07,ting:tg,glow:1})])},OFF,NIGHT);
  // 0 President ngomong ke kamera: kota ini butuh banyak anak seni
  const PX=SX-1.2,PZ=SZ+4.6;const tp=kk('s0tapi',2.8);
+ // 0b SEPI: lanskap kota malam, cuma segelintir warga
+ T0('s0b-sepi',u=>({yaw:L(-.35,-.12,sm(u)),pitch:L(.55,.42,sm(u)),dist:L(19,15.5,sm(u)),tx:SX,ty:1.0,tz:SZ+5}),{props:GR.concat([STG({lit:.06})]),ppl:[BIMA({x:SX+3.2,z:SZ+7.6,yaw:.3,ges:'diam',ex:'sedih',bb:null})].concat(FEW)},OFF,NIGHT);
  T0('s0-pres',u=>({yaw:L(.18,.05,u),pitch:.06,dist:L(2.6,2.1,sm(u)),tx:PX,ty:1.25,tz:PZ}),{props:GR.concat([STG({lit:.075})]),ppl:[BIMA({x:SX+1.6,z:SZ+3.0})].concat(FEW)},PR('s0-pres',[[0,PX,PZ,0,0]],{ex:[[0,'semangat'],[tp,'sedih']],ges:[[0,'angkat'],[tp,'dada']]}),NIGHT);
  // 3 President di samping panggung gelap + papan warga (overlay)
  const tb=kk('s3baru',1.0);
  T0('s3-papan',u=>({yaw:L(-.35,-.15,u),pitch:.1,dist:L(4.2,3.4,sm(u)),tx:PX+.6,ty:1.6,tz:PZ}),{props:GR.concat([STG({lit:.075})]),ppl:[BIMA({x:SX+1.6,z:SZ+3.0})]},PR('s3-papan',[[0,PX,PZ,.25,0]],{ex:[[0,'lemas'],[tb,'sedih']],ges:[[0,'tunjuk'],[tb,'dada']]}),NIGHT);
  // 4 Bima duduk di tepi panggung (berdiri di depan tepi), nungguin
- T0('s4-bima',u=>({yaw:L(.5,.2,u),pitch:.1,dist:L(4.2,3.0,sm(u)),tx:SX+.5,ty:1.4,tz:SZ+2.9}),{props:GR.concat([STG({lit:.075})]),ppl:[BIMA({x:SX+.5,z:SZ+2.75,y:1.0,yaw:.2,ges:'gitar',ex:'sedih'})]},OFF,NIGHT);
+ T0('s4-bima',u=>({yaw:L(.5,.2,u),pitch:.1,dist:L(4.2,3.0,sm(u)),tx:SX+.5,ty:1.9,tz:SZ+1.5}),{props:GR.concat([STG({lit:.075})]),ppl:[BIMA({x:SX+.5,z:SZ+1.4,y:.54,yaw:.2,ges:'gitar',ex:'sedih'})]},OFF,NIGHT);
  // 5 mural sendirian
  T0('s5-mural',u=>({yaw:L(.6,.4,u),pitch:.08,dist:L(4.0,3.4,u),tx:SX+12,ty:1.2,tz:SZ+1.5}),{props:GR.concat([{type:'muraltembok',x:SX+12.5,z:SZ+.6,ry:0,prog:[0,2]}]),ppl:[W(302,SX+12,SZ+1.4,Math.PI,'kuas',{ges:'palu',ex:'netral',bb:'@nadia · ILUSTRATOR',bbs:.38,bby:1.45})]},OFF,{jam:17.5,ruin:RU2});
  // 6 pameran sepi

@@ -1,5 +1,5 @@
   const K2=window.P.KF;
-  hookS0(t,B('s0-pres')-.05,EV.tapisekarang-.1);
+  hookS0(t,B('s0b-sepi')-.05,EV.tapisekarang-.1);
   if(IN('s1-hook'))hookKS2(t,B('s1-hook')-.05);
   if(IN('s2-lampu')){sticker(t,A('s2-lampu')+.1,B('s2-lampu'),'1 WARGA BARU = 1 LAMPU NYALA 💡',330,-.03,'#111',Y);plus1(t,A('s2-lampu')+K2.ting)}
   if(IN('s3-papan')){papanWarga(t,A('s3-papan')+.1,B('s3-papan'),420);barTarget(t,EV.baru,B('s3-papan'),640);if(t>EV.gelap)sticker(t,EV.gelap,B('s3-papan'),'PANGGUNGNYA MASIH GELAP…',1560,.03,'#111','#fff')}

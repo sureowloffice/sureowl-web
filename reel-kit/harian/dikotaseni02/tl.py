@@ -16,7 +16,7 @@ for i,k in enumerate(['bima','tiapmalam','lagunya','vokalis','mural','majang','f
 for i,k in enumerate(['bayangin','fbesar','semua','akhirnya','tapibuat','butuh']):EV[k]=ph('B3',i)
 for i,k in enumerate(['follow','biar','warga678','kirim','cepet','komen','partner','pertemuin']):EV[k]=ph('B4',i)
 EV={k:round(v,3) for k,v in EV.items()}
-S=[['s0-pres',0],['s1-hook',T['B1']-.15],['s2-lampu',EV['tiap']-.25],['s3-papan',EV['sekarang']-.25],['s4-bima',T['B2']-.15],['s5-mural',EV['mural']-.2],['s6-pameran',EV['majang']-.15],['s7-sendiri',EV['tapi']-.2],
+S=[['s0-pres',0],['s0b-sepi',EV['tapisekarang']-.2],['s1-hook',T['B1']-.15],['s2-lampu',EV['tiap']-.25],['s3-papan',EV['sekarang']-.25],['s4-bima',T['B2']-.15],['s5-mural',EV['mural']-.2],['s6-pameran',EV['majang']-.15],['s7-sendiri',EV['tapi']-.2],
    ['s8-nyala',T['B3']-.2],['s9-padam',EV['tapibuat']-.25],['s10-cta',T['B4']-.25]]
 S=[[n,round(a,3)] for n,a in S]
 for k in range(len(S)):S[k].append(S[k+1][1] if k+1<len(S) else TOT)
