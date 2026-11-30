@@ -318,3 +318,43 @@ body.ovr #kanan{display:none!important}
 .pfSec h4{margin:0 0 4px;font:900 13px Inter}
 .pfRow{display:flex;justify-content:space-between;gap:8px;font:600 12px/1.6 Inter}.pfRow b{font-weight:800;text-align:right}
 .pfGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;margin-bottom:4px}.pfGrid b{display:block;font:900 17px Inter}.pfGrid small{font:600 9.5px Inter;opacity:.75}
+
+/* ===== v23: pintasan, emas, panduan, transparan ===== */
+#bPintas{background:var(--krem)!important}
+#bPintas em{margin-left:auto;font-style:normal;font-size:11px;transition:transform .2s}
+#bPintas.buka em{transform:rotate(180deg)}
+#bPintas #pinN{position:absolute;right:-6px;top:-7px;background:#E53935;color:#fff;border:2px solid var(--ink);border-radius:10px;font:900 10px Inter;padding:0 5px;font-style:normal}
+#pintas{display:flex;flex-direction:column;gap:5px;animation:pinMasuk .18s ease-out}
+#pintas.hide{display:none!important}
+@keyframes pinMasuk{from{opacity:0;transform:translateY(-6px)}}
+#bDon{background:linear-gradient(135deg,#FFE58A 0%,#F5C542 45%,#D99A1E 100%)!important;color:#3A2600!important;text-shadow:0 1px 0 rgba(255,255,255,.5)!important;position:relative;overflow:hidden}
+#bDon::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);animation:kilau 3.2s infinite}
+@keyframes kilau{0%,60%{left:-60%}100%{left:130%}}
+#bDon small{color:#3A2600!important}
+#bDon .donMini i{background:#2E9E4F!important}
+/* tombol agak transparan biar layar game kelihatan */
+#bMenu,#camBar,#miniBox .pil,#bDon,#kanan .card,#babCard,#hotbar,#bTas,#bEmo,#chatLog{opacity:.84}
+#mini{opacity:.9}
+#bMenu:active,#camBar:active,#miniBox .pil:active,#bDon:active,#hotbar:active{opacity:1}
+#joy,#stick,.joy{opacity:.75}
+#bAksi{opacity:.93}
+/* bab bisa diketuk */
+#babCard{cursor:pointer}
+.babMisi{display:block;margin-top:3px;color:#7A4B22!important;font-weight:800!important}
+#miniNm{cursor:pointer;max-width:150px!important}
+/* kartu panduan */
+#tutCard{background:#FFF3C4;border:3px solid var(--ink);border-radius:12px;padding:6px 9px;box-shadow:0 3px 0 var(--ink);font:700 11px/1.3 Inter;animation:tutNyala 1.6s infinite}
+@keyframes tutNyala{50%{box-shadow:0 3px 0 var(--ink),0 0 0 4px rgba(255,210,63,.6)}}
+.tcTop{display:flex;justify-content:space-between;font:900 10px Inter;color:#7A4B22;letter-spacing:.4px}
+.tcNm{font:900 14px/1.2 Inter;margin:2px 0}
+.tcBar{display:block;height:8px;border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden;margin:3px 0}.tcBar b{display:block;height:100%;background:#5BE37D;transition:width .3s}
+.tcD{font:700 11px/1.3 Inter;color:#3A2A18}
+#bAksi.ajak{animation:ajak 1s infinite}
+#bAksi.ajak::after{content:'👆';position:absolute;left:-30px;bottom:-14px;font-size:34px;animation:jari .8s infinite alternate;pointer-events:none}
+@keyframes ajak{0%,100%{box-shadow:0 4px 0 var(--ink),0 0 0 0 rgba(255,210,63,.9)}50%{box-shadow:0 4px 0 var(--ink),0 0 0 14px rgba(255,210,63,0)}}
+@keyframes jari{to{transform:translate(8px,-8px)}}
+/* tujuan peta */
+.wayGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.wayGrid b{grid-column:1/-1;font:800 12px Inter}
+.wayGrid button{border:2px solid var(--ink);border-radius:10px;background:#fff;font:800 12px Inter;padding:7px 6px;text-align:left}
+.wayGrid button.on{background:#FFD23F}.wayGrid button.x{grid-column:1/-1;background:#FFE3E3;text-align:center}
+.ngobrolBtn{width:100%;margin:0 0 8px!important}
