@@ -703,6 +703,47 @@ SHOTS['distrik-musik']={f:u=>({yaw:.45+L(-.1,.1,u),pitch:.5,dist:L(32,24,E(u)),t
  const MANY=[];for(let k=0;k<12;k++){const an=-1.1+k*.2,rr=2.8+(k%3)*.7;const H=['mic','kamera','biola','kuas','selendang','stik',null,'gitar'][k%8];MANY.push(W(250+k,PX0+Math.sin(an)*rr,PZ0+.4+Math.cos(an)*rr,an+Math.PI,H,null,{ges:H?'tepuk':'tepuk',ex:'senyum',hop:k%2}))}
  T0('s11-cta',u=>({yaw:L(.05,.25,u),pitch:L(.12,.3,sm(u)),dist:L(3.6,8.5,sm(u)),tx:PX0,ty:L(1.0,1.6,u),tz:PZ0}),Object.assign({},RT,{props:CITY,ppl:MANY.concat([BIMA({x:PX0-.45}),W(211,PX0+.55,PZ0-.65,-.15,'gitar','ADE · GITARIS',{ms:.72,col:'#F2B705',gc:'#C9A27A',hs:5,ges:'gitar',bby:1.15,bbs:.4})])}),OFF,{jam:17.6});
  }
+ {// ===== DI KOTA SENI #2: PANGGUNG FESTIVAL CUMA NYALA KALAU WARGANYA 10.000 =====
+ const KP=path.join(__dirname,'data/ks2_kf.json');const KK=fs.existsSync(KP)?JSON.parse(fs.readFileSync(KP,'utf8')):{};const kk=(n,d)=>KK[n]!=null?KK[n]:d;
+ const sm=q=>{q=Math.max(0,Math.min(1,q));return q*q*(3-2*q)};
+ const RT={build:{x:-79,z:-47,b0:6,b1:6,dur:1},roti:1,plak:'Usulan ★vanzz★'};
+ const SX=-96,SZ=-27;// panggung, depan menghadap +z
+ const GR=[{type:'blok',x:SX,z:SZ+5,w:22,h:.03,d:16,c:'#5E8F4E'},{type:'blok',x:SX,z:SZ+6,w:3,h:.035,d:14,c:'#CDBB98'},
+  {type:'pohon',x:SX-9,z:SZ+1,c:'#43A047'},{type:'pohon',x:SX+9,z:SZ+1,c:'#66BB6A'},{type:'pohon',x:SX-8,z:SZ+9,c:'#FF8FB1'},{type:'pohon',x:SX+8.5,z:SZ+9.5,c:'#FFB74D'},
+  {type:'bangku',x:SX-3.2,z:SZ+7.5,ry:0},{type:'bangku',x:SX+3.4,z:SZ+7.8,ry:0}];
+ const STG=o=>Object.assign({type:'panggungfest',x:SX,z:SZ,ry:0,lit:.07},o||{});
+ const OFF=PR('x',[[0,-95,-60,0,0]]);
+ const RU2=Object.assign({},CBT,{cl:(CBT.cl||[]).concat([[SX,SZ+3,13],[SX+12,SZ+1,5],[SX-12,SZ+1,5]])});const NIGHT={jam:21.2,ruin:RU2};
+ const GES={mic:'mic',gitar:'gitar',biola:'biola',stik:'drum',kamera:'kamera',kuas:'kasih',selendang:'tari'};
+ const W=(i,x,z,yaw,hold,o)=>Object.assign({i,x,z,yaw,hold,ges:hold?(GES[hold]||'diam'):'diam',ex:'senyum'},o||{});
+ const BIMA=o=>Object.assign({i:210,x:SX+.2,z:SZ+3.3,yaw:0,col:'#3F7CC4',hold:'gitar',ges:'diam',ex:'sedih',bb:'@bima · GITARIS',bbs:.42,bby:1.5},o||{});
+ const FEW=[W(300,SX-5.5,SZ+8,1.2,'kamera',{ges:'diam',ex:'netral'}),W(301,SX+6,SZ+10,-2.2,'kuas',{ges:'diam',ex:'netral',to:[SX+4,SZ+6],dw:9})];
+ // 1 HOOK: panggung gelap raksasa, Bima kecil di depan
+ T0('s1-hook',u=>({yaw:L(.12,.04,u),pitch:L(.04,.1,sm(u)),dist:L(12.5,10.5,sm(u)),tx:SX,ty:L(3.2,3.6,u),tz:SZ+1.5}),{props:GR.concat([STG({lit:.07})]),ppl:[BIMA({ex:'sedih',ges:'diam'})].concat(FEW)},OFF,NIGHT);
+ // 2 satu warga baru = satu lampu nyala (close-up)
+ const tg=kk('ting',1.5);
+ T0('s2-lampu',u=>({yaw:L(.35,.45,u),pitch:.05,dist:L(2.6,2.2,u),tx:SX-3.0,ty:6.0,tz:SZ+2}),{props:GR.concat([STG({lit:.07,ting:tg,glow:1})])},OFF,NIGHT);
+ // 3 wide panggung gelap + papan warga (overlay)
+ T0('s3-papan',u=>({yaw:L(-.25,-.1,u),pitch:.18,dist:L(16,14,sm(u)),tx:SX,ty:2.6,tz:SZ+3}),{props:GR.concat([STG({lit:.075})]),ppl:[BIMA()].concat(FEW)},OFF,NIGHT);
+ // 4 Bima duduk di tepi panggung (berdiri di depan tepi), nungguin
+ T0('s4-bima',u=>({yaw:L(.5,.2,u),pitch:.1,dist:L(4.2,3.0,sm(u)),tx:SX+.5,ty:1.4,tz:SZ+2.9}),{props:GR.concat([STG({lit:.075})]),ppl:[BIMA({x:SX+.5,z:SZ+2.75,y:1.0,yaw:.2,ges:'gitar',ex:'sedih'})]},OFF,NIGHT);
+ // 5 mural sendirian
+ T0('s5-mural',u=>({yaw:L(.6,.4,u),pitch:.08,dist:L(4.0,3.4,u),tx:SX+12,ty:1.2,tz:SZ+1.5}),{props:GR.concat([{type:'muraltembok',x:SX+12.5,z:SZ+.6,ry:0,prog:[0,2]}]),ppl:[W(302,SX+12,SZ+1.4,Math.PI,'kuas',{ges:'palu',ex:'netral',bb:'@nadia · ILUSTRATOR',bbs:.38,bby:1.45})]},OFF,{jam:17.5,ruin:RU2});
+ // 6 pameran sepi
+ T0('s6-pameran',u=>({yaw:L(-.4,-.15,u),pitch:.08,dist:L(4.6,3.8,u),tx:SX-12,ty:1.1,tz:SZ+1.5}),{props:GR.concat([{type:'pamerankarya',x:SX-12,z:SZ+.6,ry:0,n:4}]),ppl:[W(303,SX-11.2,SZ+2.4,Math.PI-.3,'kamera',{ges:'diam',ex:'netral',bb:'@dimas · FOTOGRAFER',bbs:.38,bby:1.45})]},OFF,{jam:17.5,ruin:RU2});
+ // 7 semua sendirian, jauh-jauhan; Bima di tepi panggung gelap
+ T0('s7-sendiri',u=>({yaw:L(-.6,-.3,u),pitch:L(.35,.5,u),dist:L(15,18,u),tx:SX,ty:1.0,tz:SZ+5}),{props:GR.concat([STG({lit:.075})]),ppl:[BIMA({x:SX+.5,z:SZ+2.75,y:1.0,ges:'diam'}),W(304,SX-6,SZ+9,.8,'kuas',{ges:'diam',ex:'netral'}),W(305,SX+7,SZ+11,-1,'kamera',{ges:'diam',ex:'netral'}),W(306,SX-2,SZ+12,0,'mic',{ges:'diam',ex:'netral'}),W(307,SX+3,SZ+8.5,-.4,'biola',{ges:'diam',ex:'netral'})]},OFF,NIGHT);
+ // 8 BAYANGIN: lampu nyala bergelombang, penuh warga, kembang api
+ const w0=kk('wave0',.5),w1=kk('wave1',3.3);const FW=kk('fw',[3.4,4.2,5.9,7.6,8.6]);
+ const CROWD=[];for(let k=0;k<34;k++){const row=Math.floor(k/9),col=k%9;const H=['mic','kamera','biola','kuas','selendang','stik','gitar',null][k%8];CROWD.push(W(320+k,SX-5.6+col*1.4+(row%2)*.7,SZ+5.2+row*1.5,Math.PI+((col-4)*.04),H,{ges:k%3?'tepuk':(H?GES[H]:'tepuk'),ex:'semangat',hop:k%2}))}
+ T0('s8-nyala',u=>{const e=sm(u/.55);return {yaw:L(.3,-.2,u),pitch:L(.08,.2,e),dist:L(9,15,e),tx:SX,ty:L(5.5,3.0,e),tz:SZ+3}},{props:GR.concat([STG({lit:[[0,.07],[w0,.07],[w1,1]],fw:FW})]),ppl:CROWD.concat([BIMA({x:SX-.8,z:SZ+.6,y:1.0,ges:'gitar',ex:'semangat',bb:null}),W(211,SX+.9,SZ+.6,0,'mic',{y:1.0,col:'#E91E63',ges:'mic',ex:'semangat'})])},OFF,NIGHT);
+ // 9 padam lagi, Bima noleh ke kamera
+ const nl=kk('noleh',1.5);
+ T0('s9-padam',u=>({yaw:L(.1,0,u),pitch:.1,dist:L(4.5,3.2,sm(u)),tx:SX+.2,ty:1.3,tz:SZ+3.3}),{props:GR.concat([STG({lit:[[0,1],[.15,.07]]})]),ppl:[BIMA({yaw:Math.PI,ges:'diam',ex:'sedih',gk:undefined}),].map(p=>Object.assign(p,{yaw:0}))},OFF,NIGHT);
+ // 10 President di depan panggung gelap (papan warga overlay), satu lampu nyala pas "follow"
+ const t2=kk('ting2',1.1);
+ T0('s10-cta',u=>({yaw:L(.05,-.05,u),pitch:L(.1,.16,u),dist:L(5.0,7.5,sm(u)),tx:SX,ty:L(1.6,2.4,u),tz:SZ+4.2}),{props:GR.concat([STG({lit:.075,ting:t2,glow:1})]),ppl:[BIMA({x:SX+1.6,z:SZ+3.2,ges:'diam',ex:'senyum',bb:null})]},PR('s10-cta',[[0,SX-.6,SZ+4.6,0,0]]),NIGHT);
+ }
   T0('s2-jejak',u=>({yaw:.2,pitch:L(.55,.42,u),dist:L(3.4,4.6,E(u)),tx:-75,ty:0,tz:L(-70.5,-71.5,u)}),{night:1,props:[{type:'tepung',x:-75,z:-70,ry:.3,n:12}],ppl:[{owl:1,x:-76.5,z:-75.6,to:[-77.4,-77.8],tw:1.0,dw:1.6,yaw:-2.8,sc:.38}]},null,{jam:22});
   T0('t-bungkuk',u=>({yaw:1.9,pitch:.08,dist:4.2,tx:-83.8,ty:.5,tz:-41.4}),K3(60,{ppl:[0,1,2,3].map(k=>({i:120+k,x:-85.2+k*.8,z:-41.4,yaw:.3,bend:.3,ges:'pinggang',ex:'sakit'}))}));
   T0('t-saklar',u=>({yaw:1.25,pitch:.04,dist:L(2.2,1.8,u),tx:-69.95,ty:.72,tz:-62.25}),{props:[{type:'saklar',x:-70,z:-62.6}]},PR('x',[[0,-69.95,-61.95,HS,0]],{ges:[[0,'pencet']],ex:[[0,'bingung']]}));
