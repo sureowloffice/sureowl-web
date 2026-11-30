@@ -365,7 +365,7 @@ function render(t){
  // petak sasaran
  if(!UI.busy&&!INSIDE&&!(VISIT&&P.x<16.4)){const tg=target();if(tg&&ti(tg[0],tg[1]))D(G.box,M.chain(M.T(tg[0]+.5,.07,tg[1]+.5),M.S(1.0,.02,1.0)),'#FFFFFF',{em:1,alpha:.35,cast:false});if(CHG&&CHG.on){const pc=casP();for(const [ax,az] of petakArea(CHG.c.al))if(ti(ax,az))D(G.box,M.chain(M.T(ax+.5,.08,az+.5),M.S(.96,.025,.96)),pc>=1?'#FFD23F':'#FFFFFF',{em:1,alpha:.25+pc*.35,cast:false})}}
  // pemain
- const tl=TOOLS[S.tool];const hold=SPIN?null:S.sel?'benih':tl.hold;const swing=t<P.actT;
+ const tl=TOOLS[S.tool];const hold=SPIN||(zonaNow()==='kota'&&!INSIDE)?null:S.sel?'benih':tl.hold;const swing=t<P.actT;
  if(TIDUR&&INSIDE){person(PR,BED[0],BED[1]+.55,0,t,false,{ex:'merem',ges:'tidur',lie:true});bx(BED[0],.6,BED[1]+.42,1.5,.2,.95,'#3E6FB0');bx(BED[0],.8,BED[1]-.03,1.5,.03,.12,'#FFFFFF')}else person(PR,P.x+(P.getar?Math.sin(t*70)*.02*P.getar:0),P.z+(P.getar?Math.cos(t*63)*.015*P.getar:0),P.yaw,t,Math.hypot(P.vx,P.vz)>.05,{hold:HELD?null:P.gesT>t?(P.ges==='gitar'||P.ges==='kamera'?P.ges:CHG&&CHG.on?hold:null):hold,ges:HELD?'angkat':P.gesT>t?P.ges:swing?'palu':'diam',ga:t-(P.gesS||0),ex:P.exT>t?P.ex:S.E<30?'lemas':S.E<60?'netral':'senyum',bend:S.E<30?.25:0,sweat:(S.E<60&&S.E>=30)||(CHG&&CHG.on)});
  if(!INSIDE){if(PNPC.show&&(PNPC.x<16.4)===(VZ==='rumah'))person(PRES,PNPC.x,PNPC.z,PNPC.yaw,t,Math.hypot(PNPC.tx-PNPC.x,PNPC.tz-PNPC.z)>.05,{ges:UI.talking=='pres'?'tunjuk':'diam',ex:'senyum'});
  if(VZ==='kota'){for(const n of NPCS)if(!n.toko)person(n,n.x,n.z,n.yaw,t,false,{ex:'senyum',ges:n.ges});
@@ -422,7 +422,7 @@ $('emoBar').innerHTML=['👋','❤️','👏','😂','🔥','🎵'].map(e=>`<but
 
 // ---------- UI ----------
 const UI={busy:false,dlg:null,talking:null};
-let toastT=0;function toast(s){if(MASAL)return;const el=$('toast');el.textContent=s;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2200)}
+let toastT=0;function toast(s){if(MASAL)return;const el=$('toast');el.textContent=s;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),Math.min(6000,2200+String(s).length*45))}
 // suara President: file /main/suara/<kode>.mp3 diputar kalau ada (kode = sidik kalimat, lihat main/suara/NASKAH.md)
 let VO=new Set(),voA=null;fetch('/main/suara/daftar.json').then(r=>r.ok?r.json():{ada:[]}).then(d=>{VO=new Set(d.ada||[])}).catch(()=>{});
 function voKey(t){let h=5381;for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return 'p'+h.toString(36)}
@@ -542,13 +542,20 @@ function pajang(){S.pajang=S.pajang||[];const ks=Object.keys(S.inv).filter(k=>IT
  panel('RAK PAJANG',`<div class="small">Pajang sampai ${3*(S.rumah||1)} karya. Renovasi rumah (AKSI di meja) buat nambah rak.</div>`+slot+(inv?'<b>Karya di tas</b>'+inv:'<div class="small">Belum ada karya di tas. Bikin di Studio!</div>'));
  $('pBody').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=S.pajang.splice(+b.dataset.a,1)[0];addInv(k,1);pajang()});
  $('pBody').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;if(S.pajang.length>=3*(S.rumah||1))return;S.inv[k]--;if(!S.inv[k])delete S.inv[k];S.pajang.push(k);sfx('pop');pajang()})}
-function kotakJual(){const ks=Object.keys(S.inv).filter(k=>!k.endsWith('_b')&&S.inv[k]>0&&ITEM[k]);
- if(!ks.length)return toast('Tas lo belum ada barang buat dijual');
- const rows=ks.map(k=>`<div class="row"><div class="ic">${ITEM[k].ic}</div><div class="tx">${ITEM[k].nm} ×${S.inv[k]}<small>${ITEM[k].sell} / buah</small></div><button data-k="${k}">Masukin</button></div>`).join('');
- panel('KOTAK JUAL',`<div class="small">Masuk sebelum 17.00 dibayar sore ini. Lewat jam 5, dibayar besok pagi.</div><button class="btn" id="bAll" style="width:100%;margin-bottom:6px">Masukin semua</button>`+rows);
- const put=k=>{const n=S.inv[k];S.bin[k]=(S.bin[k]||0)+n;delete S.inv[k];TUT.ev('jual',n)};
- $('bAll').onclick=()=>{ks.forEach(put);closePanel();masukinAnim(ks);toast('Barang masuk kotak jual')};
- $('pBody').querySelectorAll('button[data-k]').forEach(bt=>bt.onclick=()=>{const k=bt.dataset.k,n=S.inv[k];put(k);closePanel();masukinAnim([k]);toast(ITEM[k].ic+' '+ITEM[k].nm+' ×'+n+' masuk kotak')})}
+let KJQ={};
+function kotakJual(){const ks=Object.keys(S.inv).filter(k=>!k.endsWith('_b')&&S.inv[k]>0&&ITEM[k]);const bin=Object.keys(S.bin||{}).filter(k=>S.bin[k]>0&&ITEM[k]);
+ if(!ks.length&&!bin.length)return toast('Tas lo belum ada barang buat dijual');
+ for(const k of ks)KJQ[k]=Math.max(1,Math.min(S.inv[k],KJQ[k]||S.inv[k]));
+ const rows=ks.map(k=>`<div class="kjRow"><div class="ic">${ITEM[k].ic}</div><div class="tx">${ITEM[k].nm}<small>punya ${S.inv[k]} · 💰${ITEM[k].sell}/buah</small></div><div class="kjQ"><button data-m="${k}">−</button><b>${KJQ[k]}</b><button data-p="${k}">+</button><button data-x="${k}" class="kjMax">Semua</button></div><button class="kjGo" data-k="${k}">Masukin<br><small>💰${ITEM[k].sell*KJQ[k]}</small></button></div>`).join('');
+ const isi=bin.length?`<b>📦 Udah di kotak (💰${binValue()})</b>`+bin.map(k=>`<div class="row"><div class="ic">${ITEM[k].ic}</div><div class="tx">${ITEM[k].nm} ×${S.bin[k]}</div><button data-b="${k}">Ambil balik</button></div>`).join(''):'';
+ panel('KOTAK JUAL',`<div class="small">Masuk sebelum 17.00 dibayar sore ini. Lewat jam 5, dibayar besok pagi. Atur jumlahnya pakai − / +.</div>${ks.length?'<button class="btn" id="bAll" style="width:100%;margin-bottom:6px">Masukin semua barang</button>':''}`+rows+isi);
+ const put=(k,n)=>{n=Math.min(n,S.inv[k]||0);if(!n)return 0;S.bin[k]=(S.bin[k]||0)+n;S.inv[k]-=n;if(!S.inv[k])delete S.inv[k];TUT.ev('jual',n);return n};
+ if($('bAll'))$('bAll').onclick=()=>{ks.forEach(k=>put(k,S.inv[k]));closePanel();masukinAnim(ks);toast('Semua barang masuk kotak jual')};
+ const B=$('pBody');B.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;KJQ[k]=Math.max(1,KJQ[k]-1);kotakJual()});
+ B.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;KJQ[k]=Math.min(S.inv[k],KJQ[k]+1);kotakJual()});
+ B.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const k=b.dataset.x;KJQ[k]=S.inv[k];kotakJual()});
+ B.querySelectorAll('.kjGo').forEach(b=>b.onclick=()=>{const k=b.dataset.k,n=put(k,KJQ[k]);delete KJQ[k];masukinAnim([k]);toast(ITEM[k].ic+' '+ITEM[k].nm+' ×'+n+' masuk kotak (💰'+ITEM[k].sell*n+')');if(Object.keys(S.inv).some(q=>!q.endsWith('_b')&&S.inv[q]>0&&ITEM[q]))kotakJual();else closePanel()});
+ B.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const k=b.dataset.b;addInv(k,S.bin[k]);delete S.bin[k];sfx('pop');kotakJual()})}
 function masukinAnim(ks){P.yaw=Math.atan2(BOXP[0]-P.x,BOXP[1]-P.z);gesMe('kasih',1.2+ks.length*.25);const a=project([P.x,1.1,P.z]),b=project([BOXP[0],.7,BOXP[1]]);
  ks.slice(0,6).forEach((k,i)=>setTimeout(()=>{const e=document.createElement('div');e.className='flyItem';e.textContent=ITEM[k].ic;e.style.left=a[0]+'px';e.style.top=a[1]+'px';document.body.appendChild(e);requestAnimationFrame(()=>{e.style.left=b[0]+'px';e.style.top=b[1]+'px';e.style.transform='translate(-50%,-50%) scale(.5)'});setTimeout(()=>{e.remove();sfx('pop');burst(BOXP[0],.8,BOXP[1],['#FFD23F','#C98A3E'],6,1,1.6,.05)},560)},i*220))}
 function binValue(){let s=0;for(const k in S.bin)s+=ITEM[k].sell*S.bin[k];return s}

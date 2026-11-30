@@ -11,8 +11,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#BFE3FF;font-family:In
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
 .card{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top));background:var(--krem);border:3px solid var(--ink);border-radius:14px;padding:6px 12px;font:800 14px Inter;box-shadow:0 3px 0 var(--ink);text-align:right;line-height:1.35}
 #hTime{font:400 24px Bangers;letter-spacing:1px}
-#toast{position:absolute;left:50%;top:calc(90px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(43,29,14,.9);color:#fff;font:800 14px Inter;padding:8px 14px;border-radius:14px;opacity:0;transition:opacity .25s;max-width:86vw;text-align:center}
-#toast.on{opacity:1}
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.96);background:rgba(43,29,14,.95);color:#fff;font:800 14px/1.35 Inter;padding:10px 16px;border-radius:14px;border:2px solid #FFD23F;box-shadow:0 4px 0 rgba(0,0,0,.35);opacity:0;transition:opacity .2s,transform .2s;width:max-content;max-width:min(88vw,420px);text-align:center;z-index:200;pointer-events:none;white-space:normal}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #arrow{position:absolute;font:400 40px Bangers;color:var(--emas);-webkit-text-stroke:2px var(--ink);transform:translate(-50%,-100%);animation:bob .6s ease-in-out infinite alternate}
 @keyframes bob{to{margin-top:-10px}}
 #ctl{position:fixed;left:0;right:0;bottom:0;height:200px;z-index:6;pointer-events:none}
@@ -380,3 +380,8 @@ body.ovr #kanan{display:none!important}
 .tInfo{margin-top:8px;font:700 11.5px Inter;background:#fff;border:2px dashed var(--ink);border-radius:10px;padding:6px 9px}
 
 .wajibFollow{background:#FFF3C4;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font:700 12px/1.4 Inter;margin-bottom:8px}.wajibFollow a{font-weight:900;color:#C2185B}
+
+.kjRow{display:grid;grid-template-columns:34px 1fr auto;grid-template-areas:'ic tx go' 'q q go';gap:4px 8px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:7px 8px;margin:6px 0}
+.kjRow .ic{grid-area:ic;font-size:24px}.kjRow .tx{grid-area:tx;font:800 13px Inter}.kjRow .tx small{display:block;font:600 11px Inter;opacity:.75}
+.kjQ{grid-area:q;display:flex;align-items:center;gap:6px}.kjQ button{width:34px;height:32px;border:2px solid var(--ink);border-radius:9px;background:#FFF6E0;font:900 17px Inter;padding:0}.kjQ b{min-width:26px;text-align:center;font:900 16px Inter}.kjQ .kjMax{width:auto;padding:0 9px;font:800 11px Inter}
+.kjGo{grid-area:go;border:2px solid var(--ink);border-radius:10px;background:#7CC36A;font:900 12px/1.1 Inter;padding:8px 10px}.kjGo small{font:800 11px Inter}
