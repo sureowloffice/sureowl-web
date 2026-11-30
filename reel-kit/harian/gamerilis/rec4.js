@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');const fs=require('fs');
+const OUT='/home/claude/ks3/seg';
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:432,height:768},deviceScaleFactor:2.5,isMobile:true,hasTouch:true});p.setDefaultTimeout(4000);
+await p.addInitScript(()=>{const rn=performance.now.bind(performance);let vt=rn();performance.now=()=>vt;let cbs=[];window.requestAnimationFrame=cb=>{cbs.push(cb);return cbs.length};
+ window.__step=ms=>{vt+=ms;const c=cbs;cbs=[];for(const f of c){try{f(vt)}catch(e){console.error(e)}}};window.__pump=setInterval(()=>window.__step(16.7),17);window.__stop=()=>clearInterval(window.__pump);window.__go=()=>{clearInterval(window.__pump);window.__pump=setInterval(()=>window.__step(16.7),17)}});
+const W=ms=>p.waitForTimeout(ms);const E=s=>p.evaluate(s).catch(e=>console.log('EV',e.message.slice(0,120)));
+const rec=async(name,N,plan)=>{await E('__stop()');for(let f=0;f<N;f++){if(plan&&plan[f])await plan[f]();await E('__step(1000/30)');await p.screenshot({path:`${OUT}/${name}_${String(f).padStart(4,'0')}.jpg`,type:'jpeg',quality:90})}await E('__go()');console.log(name,N)};
+const ev=s=>()=>E(s);
+const clean=async()=>{for(let i=0;i<12;i++){const r=await p.evaluate(`(()=>{const G=__G;let a=0;if(G.UI.dlg){G.dlgNext();a=1}if(!document.getElementById('panel').classList.contains('hide')){const d=[...document.querySelectorAll('#panel button')].find(b=>b.innerText.trim()==='12');if(d){d.click();document.getElementById('bBd')&&document.getElementById('bBd').click()}else document.getElementById('pX').click();a=1}return a})()`).catch(()=>0);if(!r)break;await W(250)}};
+await p.goto('http://localhost:8811/main/',{waitUntil:'load'});await W(2500);
+await p.screenshot({path:'raw/login.png'});const bb=await p.locator('#gTamu').boundingBox();fs.writeFileSync('demoy.json',JSON.stringify({y:(bb.y+bb.height/2)*2.5*1920/1920,h:bb.height*2.5}));console.log('demo',bb);
+await p.click('#gTamu');await W(1500);
+for(let i=0;i<8;i++){if(await p.$('#bAva:visible'))break;await p.mouse.click(216,600);await W(700)}
+const sw=await p.$$('.sw');for(const i of [11,27,24,33])if(sw[i])await sw[i].click().catch(()=>{});await W(300);
+await p.click('#bAva').catch(()=>{});await W(1500);await clean();await W(500);await clean();
+await E(`__G.setCam('dekat');for(const i of ['tutCard','babCard'])document.getElementById(i).style.display='none'`);await W(1500);await clean();
+await E(`__G.pilihSeni()`);await W(1200);await p.screenshot({path:'raw/seni.png'});
+await E(`document.getElementById('pX').click()`);await W(500);await clean();
+await E(`__G.keKota()`);await W(1500);await clean();
+await E(`const P=__G.P,cam=__G.cam;P.x=36.2;P.z=9.6;P.yaw=0;cam.tx=P.x;cam.tz=P.z`);await W(2000);await clean();
+await rec('cta',75,{2:ev('__G.gaya(0)'),40:ev('__G.gaya(2)')});
+await b.close()})();

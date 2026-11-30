@@ -1,0 +1,170 @@
+{
+"PH": [
+[
+0.3,
+0.69,
+"Warga!"
+],
+[
+1.11,
+3.68,
+"Kota Seni sekarang udah bisa lo mainin!"
+],
+[
+4.07,
+5.3,
+"Bikin avatar lo sendiri."
+],
+[
+5.72,
+6.57,
+"Urus lahan lo:"
+],
+[
+6.82,
+9.09,
+"nyangkul, nanem, panen."
+],
+[
+9.29,
+9.9,
+"Pilih seni lo:"
+],
+[
+10.1,
+12.48,
+"musik, lukis, foto, atau editor."
+],
+[
+12.86,
+13.83,
+"Terus jalan ke kota,"
+],
+[
+14.12,
+15.87,
+"ketemu warga lain,"
+],
+[
+16.06,
+16.81,
+"sapa, joget bareng."
+],
+[
+17.19,
+17.61,
+"Belum follow?"
+],
+[
+17.98,
+19.12,
+"Coba demo tiga hari dulu,"
+],
+[
+19.3,
+20.59,
+"gratis, tanpa akun."
+],
+[
+21.08,
+22.88,
+"Mau progres lo kesimpen dan main bareng warga?"
+],
+[
+23.3,
+24.22,
+"Follow Viralindong."
+],
+[
+24.42,
+25.75,
+"Follow, artinya jadi warga."
+],
+[
+26.11,
+26.86,
+"Link-nya ada di bio."
+],
+[
+27.24,
+28.13,
+"Komen nama avatar lo,"
+],
+[
+28.42,
+29.32,
+"kirim ke temen yang suka seni."
+],
+[
+29.68,
+30.35,
+"Gue tunggu di kota!"
+]
+],
+"EV": {
+"warga": 0.3,
+"bisa": 1.11,
+"avatar": 4.07,
+"lahan": 5.72,
+"nyangkul": 6.82,
+"seni": 9.29,
+"musik": 10.1,
+"jalan": 12.86,
+"ketemu": 14.12,
+"sapa": 16.06,
+"belum": 17.19,
+"demo": 17.98,
+"gratis": 19.3,
+"progres": 21.08,
+"followv": 23.3,
+"artinya": 24.42,
+"link": 26.11,
+"komen": 27.24,
+"kirim": 28.42,
+"tunggu": 29.68
+},
+"S": [
+[
+"s1-hook",
+0,
+3.92
+],
+[
+"s2-ava",
+3.92,
+5.57
+],
+[
+"s3-lahan",
+5.57,
+9.14
+],
+[
+"s4-seni",
+9.14,
+12.71
+],
+[
+"s5-plaza",
+12.71,
+17.04
+],
+[
+"s6-demo",
+17.04,
+20.93
+],
+[
+"s7-follow",
+20.93,
+27.04
+],
+[
+"s8-cta",
+27.04,
+31.6
+]
+],
+"TOT": 31.6,
+"O": 0.3
+}
