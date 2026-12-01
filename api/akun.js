@@ -194,6 +194,13 @@ module.exports = async (req, res) => {
       const q0 = new URL(req.url, 'http://x').searchParams;const ga = q0.get('a') || '';
       const tglJkt = (d = 0) => new Date(Date.now() + 7 * 3600e3 - d * 864e5).toISOString().slice(0, 10);
       const EXP = String(86400 * 60);
+      // akun yang ditolak admin = dibekuin (token lama ikut mati)
+      { const bu = (() => { let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b) } catch (e) { b = {} } } return String((b && b.u) || '').toLowerCase().slice(0, 40) })();
+        if (bu && /^main/.test(ga) && !['mainCek', 'mainMasuk', 'mainAdmin', 'mainOn', 'mainBug'].includes(ga)) {
+          if (Date.now() - (globalThis.__bekuAt || 0) > 30000) { const [bk] = await redis([['SMEMBERS', 'mainbeku']]); globalThis.__beku = new Set(bk || []); globalThis.__bekuAt = Date.now() }
+          if (globalThis.__beku && globalThis.__beku.has(bu)) return send(res, 200, { ok: false, beku: true, msg: 'Akun lo dibekuin admin. DM @viralindongid kalau ini salah.' }) } }
+      const belumCek = async u => { const [x] = await redis([['SISMEMBER', 'mainbelum', u]]); return !!+x };
+      const TAHAN = { ok: false, cek: true, msg: '⏳ Akun lo masih dicek admin. Follow @viralindongid + DM kode verifikasi lo biar fitur ini kebuka.' };
       // ----- kota bareng: posisi warga yang lagi di kota Lahanku -----
       const mainTok = u => crypto.createHmac('sha256', String(TOKEN)).update('mainpos:' + u).digest('hex').slice(0, 32);
       const mainOn = async () => { if (Date.now() - mainOnCache.at < 2500) return mainOnCache.list;
@@ -271,7 +278,7 @@ module.exports = async (req, res) => {
         return x.split(' ').map(w => { const n = nm(w); return n && KASAR.some(k => n === k || (k.length > 4 && n.includes(k))) ? '*'.repeat(Math.max(3, Math.min(6, w.length))) : w }).join(' ') };
       const parseL = L => (L || []).map(x => { try { return JSON.parse(x) } catch (e) { return null } }).filter(Boolean);
       if (ga === 'mainChat' && req.method === 'GET') { const sc = +q0.get('s') || 0; const [L] = await redis([['LRANGE', 'chat:kota', '0', '39']]); return send(res, 200, { ok: true, chat: parseL(L).filter(c => c.ts > sc).reverse() }) }
-      if (ga === 'mainChat') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' });
+      if (ga === 'mainChat') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); if (await belumCek(u)) return send(res, 200, TAHAN);
         const m = saring(b.m, 120); if (!m) return send(res, 200, { ok: false });
         const [ban, rl, cnt] = await redis([['SISMEMBER', 'chatban', u], ['SET', 'chatrl:' + u, '1', 'NX', 'EX', '2'], ['INCR', 'chatm:' + u], ['EXPIRE', 'chatm:' + u, '60']]);
         if (+ban) return send(res, 200, { ok: false, msg: 'Chat lo lagi dibatasi admin.' }); if (rl !== 'OK') return send(res, 200, { ok: false, msg: 'Pelan-pelan, tunggu 2 detik.' }); if (+cnt > 12) return send(res, 200, { ok: false, msg: 'Kebanyakan chat, istirahat 1 menit ya.' });
@@ -296,14 +303,21 @@ module.exports = async (req, res) => {
         const a = Math.max(0, Math.round(+b.amount_raw || +b.amount || 0)), n = saring(b.donator_name || 'Warga', 30) || 'Warga', m = saring(b.message || '', 120);
         const du = String(b.donator_name || '').trim().replace(/^@/, '').toLowerCase().slice(0, 40); const [ada] = du ? await redis([['HEXISTS', 'mainpin', du]]) : [0];
         await redis([['LPUSH', 'donasi', JSON.stringify({ n, a, m, ts: Date.now(), u: +ada ? du : '' })], ['LTRIM', 'donasi', '0', '99'], ['INCRBY', 'donasitotal', String(a)], ...(+ada ? [['SADD', 'donatur', du], ['HINCRBY', 'donaturjml', du, String(a)]] : [])]); return send(res, 200, { ok: true }) }
-      if (ga === 'mainAdmin') { const b = body0(); if (!ADMIN || b.key !== ADMIN) return send(res, 403, { ok: false, msg: 'Kunci admin salah.' }); const d = b.do, tu = String(b.u || '').toLowerCase().slice(0, 40);
+      if (ga === 'mainAdmin') { const b = body0(); const kh = crypto.createHash('sha256').update('ks-mod:' + String(b.key || '')).digest('hex'); let peran = ADMIN && b.key === ADMIN ? 'admin' : null; let modNm = '';
+        if (!peran && b.key) { const [m] = await redis([['HGET', 'modkey', kh]]); if (m) { peran = 'mod'; try { modNm = JSON.parse(m).nm } catch (e) { } } }
+        if (!peran) return send(res, 403, { ok: false, msg: 'Kunci admin/moderator salah.' }); const d = b.do, tu = String(b.u || '').toLowerCase().slice(0, 40);
+        if (peran === 'mod' && !['list', 'setuju', 'tolak', 'hapuschat', 'ban', 'unban', 'hapuslapor'].includes(d)) return send(res, 403, { ok: false, msg: 'Moderator nggak bisa ngelakuin ini.' });
+        if (d === 'modlist') { const [h] = await redis([['HGETALL', 'modkey']]); const L = []; for (let i = 0; i < (h || []).length; i += 2) { try { L.push(Object.assign({ id: h[i].slice(0, 10) }, JSON.parse(h[i + 1]))) } catch (e) { } } return send(res, 200, { ok: true, mod: L }) }
+        if (d === 'modbuat') { const nm = String(b.nm || '').trim().slice(0, 30); if (!nm) return send(res, 200, { ok: false, msg: 'Isi nama moderatornya.' }); const kunci = 'mod-' + crypto.randomBytes(6).toString('hex'); await redis([['HSET', 'modkey', crypto.createHash('sha256').update('ks-mod:' + kunci).digest('hex'), JSON.stringify({ nm, ts: Date.now() })]]); return send(res, 200, { ok: true, kunci }) }
+        if (d === 'modhapus') { const id = String(b.id || ''); const [h] = await redis([['HKEYS', 'modkey']]); const k = (h || []).find(x => x.slice(0, 10) === id); if (k) await redis([['HDEL', 'modkey', k]]); return send(res, 200, { ok: true }) }
         if (d === 'list') { const [bl, kd, lp, us, uv, br, dn, cb, ch, bg, cr] = await redis([['SMEMBERS', 'mainbelum'], ['HGETALL', 'mainkode'], ['LRANGE', 'lapor', '0', '49'], ['HGETALL', 'usul'], ['HGETALL', 'usulvote'], ['LRANGE', 'berita', '0', '29'], ['LRANGE', 'donasi', '0', '29'], ['SMEMBERS', 'chatban'], ['LRANGE', 'chat:kota', '0', '79'], ['LRANGE', 'bug', '0', '39'], ['LRANGE', 'curang', '0', '29']]);
           const K = {}; for (let i = 0; i < (kd || []).length; i += 2)K[kd[i]] = kd[i + 1]; const V = {}; for (let i = 0; i < (uv || []).length; i += 2)V[uv[i]] = +uv[i + 1];
           const U = []; for (let i = 0; i < (us || []).length; i += 2) { try { U.push(Object.assign({ id: us[i], v: V[us[i]] || 0 }, JSON.parse(us[i + 1]))) } catch (e) {} }
           const tunggu = (bl || []).map(u => { const [k, ts] = String(K[u] || '').split('|'); return { u, kode: k || '-', ts: +ts || 0 } }).sort((a, b) => b.ts - a.ts);
-          return send(res, 200, { ok: true, tunggu, lapor: parseL(lp), usul: U.sort((a, b) => b.v - a.v), berita: parseL(br), donasi: parseL(dn), ban: cb || [], chat: parseL(ch), bug: parseL(bg), curang: parseL(cr) }) }
-        if (d === 'setuju') { await redis([['SADD', 'mainok', tu], ['SREM', 'mainbelum', tu]]); return send(res, 200, { ok: true }) }
-        if (d === 'tolak') { await redis([['HDEL', 'mainpin', tu], ['DEL', 'main:' + tu], ['SREM', 'mainbelum', tu], ['HDEL', 'mainkode', tu], ['HDEL', 'mainseni', tu], ['SREM', 'mainwarga', tu], ['SREM', 'mainok', tu]]); return send(res, 200, { ok: true }) }
+          if (peran === 'mod') return send(res, 200, { ok: true, peran, modNm, tunggu, lapor: parseL(lp), ban: cb || [], chat: parseL(ch) });
+          return send(res, 200, { ok: true, peran, tunggu, lapor: parseL(lp), usul: U.sort((a, b) => b.v - a.v), berita: parseL(br), donasi: parseL(dn), ban: cb || [], chat: parseL(ch), bug: parseL(bg), curang: parseL(cr) }) }
+        if (d === 'setuju') { await redis([['SADD', 'mainok', tu], ['SREM', 'mainbelum', tu], ['SREM', 'mainbeku', tu]]); globalThis.__bekuAt = 0; return send(res, 200, { ok: true }) }
+        if (d === 'tolak') { await redis([['SADD', 'mainbeku', tu], ['SREM', 'mainbelum', tu], ['HDEL', 'mainkode', tu], ['SREM', 'mainok', tu], ['ZREM', 'mainon', tu]]); globalThis.__bekuAt = 0; return send(res, 200, { ok: true }) }
         if (d === 'hapuschat') { const [L] = await redis([['LRANGE', 'chat:kota', '0', '79']]); const raw = (L || []).find(x => { try { return JSON.parse(x).id === b.id } catch (e) { return false } }); if (raw) await redis([['LREM', 'chat:kota', '1', raw]]); return send(res, 200, { ok: true }) }
         if (d === 'ban') { await redis([['SADD', 'chatban', tu]]); return send(res, 200, { ok: true }) }
         if (d === 'unban') { await redis([['SREM', 'chatban', tu]]); return send(res, 200, { ok: true }) }
@@ -330,7 +344,7 @@ module.exports = async (req, res) => {
           const st = await maju(await ambil()); return send(res, 200, { ok: true, aktif: true, now: st.now, sisa: st.now ? Math.max(0, SLOT - (Date.now() - st.now.mulai)) : 0, antri: st.antri.slice(0, 10).map(a => a.u), skor: await skor(kini), tgl: kini }) }
         const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); if (!aktif) return send(res, 200, { ok: false, msg: 'Festival cuma Sabtu jam 19.00 WIB.' });
         const st = await maju(await ambil());
-        if (b.do === 'daftar') { if ((st.now && st.now.u === u) || st.antri.some(a => a.u === u)) return send(res, 200, { ok: true, antri: st.antri.findIndex(a => a.u === u) + 1 }); if (st.antri.length >= 30) return send(res, 200, { ok: false, msg: 'Antrean penuh, coba bentar lagi.' });
+        if (b.do === 'daftar') { if (await belumCek(u)) return send(res, 200, TAHAN); if ((st.now && st.now.u === u) || st.antri.some(a => a.u === u)) return send(res, 200, { ok: true, antri: st.antri.findIndex(a => a.u === u) + 1 }); if (st.antri.length >= 30) return send(res, 200, { ok: false, msg: 'Antrean penuh, coba bentar lagi.' });
           st.antri.push({ u, seni: String(b.seni || '').slice(0, 12) }); await simpan(st); await maju(st); return send(res, 200, { ok: true, antri: st.antri.findIndex(a => a.u === u) + 1 }) }
         if (b.do === 'tepuk') { if (!st.now || st.now.u === u || st.now.u !== b.t) return send(res, 200, { ok: false }); const [rl] = await redis([['SET', 'festtp:' + u, '1', 'NX', 'PX', '700']]); if (rl !== 'OK') return send(res, 200, { ok: false });
           const [c] = await redis([['INCR', 'festtpn:' + kini + ':' + st.now.mulai + ':' + u], ['EXPIRE', 'festtpn:' + kini + ':' + st.now.mulai + ':' + u, '120']]); if (+c > 25) return send(res, 200, { ok: false }); st.now.tepuk++; await simpan(st); return send(res, 200, { ok: true, n: st.now.tepuk }) }
@@ -342,15 +356,15 @@ module.exports = async (req, res) => {
       const MURAL_ID = ['m1', 'm2'];
       if (ga === 'mainSeniKota') { const [M, K, Ly] = await redis([['HGETALL', 'mural'], ['HGETALL', 'kriya'], ['GET', 'layar']]); let layar = null; try { layar = Ly ? JSON.parse(Ly) : null } catch (e) { }
         return send(res, 200, { ok: true, mural: hjs(M), kriya: Object.entries(hjs(K)).map(([id, o]) => ({ id, ...o })), layar }) }
-      if (ga === 'mainMural') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); const id = String(b.id || ''); if (!MURAL_ID.includes(id)) return send(res, 200, { ok: false, msg: 'Tembok gak dikenal.' });
+      if (ga === 'mainMural') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); if (await belumCek(u)) return send(res, 200, TAHAN); const id = String(b.id || ''); if (!MURAL_ID.includes(id)) return send(res, 200, { ok: false, msg: 'Tembok gak dikenal.' });
         if (!gbrOk(b.img, 90000)) return send(res, 200, { ok: false, msg: 'Gambarnya kegedean.' });
         const [rl] = await redis([['SET', 'muralrl:' + u, '1', 'NX', 'EX', '120']]); if (rl !== 'OK') return send(res, 200, { ok: false, msg: 'Tunggu 2 menit sebelum ngemural lagi.' });
         await redis([['HSET', 'mural', id, JSON.stringify({ u, img: b.img, ts: Date.now() })]]); return send(res, 200, { ok: true }) }
       if (ga === 'mainLukis' && req.method === 'GET') { const [L] = await redis([['LRANGE', 'lukis', '0', '23']]); return send(res, 200, { ok: true, lukis: parseL(L) }) }
-      if (ga === 'mainLukis') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); if (!gbrOk(b.img, 60000)) return send(res, 200, { ok: false, msg: 'Lukisannya kegedean.' });
+      if (ga === 'mainLukis') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); if (await belumCek(u)) return send(res, 200, TAHAN); if (!gbrOk(b.img, 60000)) return send(res, 200, { ok: false, msg: 'Lukisannya kegedean.' });
         const [rl] = await redis([['SET', 'lukisrl:' + u, '1', 'NX', 'EX', '60']]); if (rl !== 'OK') return send(res, 200, { ok: false, msg: 'Tunggu sebentar sebelum majang lagi.' });
         await redis([['LPUSH', 'lukis', JSON.stringify({ id: Date.now().toString(36), u, img: b.img, cap: saring(b.cap, 60), ts: Date.now() })], ['LTRIM', 'lukis', '0', '29']]); return send(res, 200, { ok: true }) }
-      if (ga === 'mainKriya') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' });
+      if (ga === 'mainKriya') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); if (await belumCek(u)) return send(res, 200, TAHAN);
         if (b.do === 'ambil') { const id = String(b.id || '').slice(0, 30); const [v] = await redis([['HGET', 'kriya', id]]); let o = null; try { o = JSON.parse(v) } catch (e) { } if (!o || o.u !== u) return send(res, 200, { ok: false, msg: 'Itu bukan punya lo.' }); await redis([['HDEL', 'kriya', id]]); return send(res, 200, { ok: true, k: o.k }) }
         const k = String(b.k || ''); if (!['lampuk', 'bangkuk', 'potk'].includes(k)) return send(res, 200, { ok: false, msg: 'Barang ini gak bisa dipasang.' });
         const x = +b.x, z = +b.z; if (!(x >= 17 && x <= 47 && z >= -1 && z <= 12)) return send(res, 200, { ok: false, msg: 'Pasangnya di jalan atau alun-alun kota ya.' });
@@ -359,12 +373,12 @@ module.exports = async (req, res) => {
         if (all.length >= 80 && !mine.length) return send(res, 200, { ok: false, msg: 'Kota lagi penuh karya. Coba lagi nanti.' });
         const cmd = []; let balik = null; if (mine.length >= 3) { cmd.push(['HDEL', 'kriya', mine[0][0]]); balik = mine[0][1].k }
         const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5); cmd.push(['HSET', 'kriya', id, JSON.stringify({ u, k, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, ts: Date.now() })]); await redis(cmd); return send(res, 200, { ok: true, id, balik }) }
-      if (ga === 'mainLayar') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).slice(0, 6); if (ids.length < 2) return send(res, 200, { ok: false, msg: 'Pilih minimal 2 gambar.' });
+      if (ga === 'mainLayar') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); if (await belumCek(u)) return send(res, 200, TAHAN); const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).slice(0, 6); if (ids.length < 2) return send(res, 200, { ok: false, msg: 'Pilih minimal 2 gambar.' });
         const [rl, F, L] = await redis([['SET', 'layarrl:' + u, '1', 'NX', 'EX', '300'], ['LRANGE', 'foto', '0', '29'], ['LRANGE', 'lukis', '0', '29']]); if (rl !== 'OK') return send(res, 200, { ok: false, msg: 'Tunggu 5 menit sebelum nyusun tayangan lagi.' });
         const pool = parseL(F).concat(parseL(L)); const slide = ids.map(id => pool.find(o => o.id === id)).filter(Boolean).map(o => ({ img: o.img, u: o.u, cap: o.cap || '' })); if (slide.length < 2) return send(res, 200, { ok: false, msg: 'Gambarnya udah gak ada.' });
         await redis([['SET', 'layar', JSON.stringify({ u, judul: saring(b.judul || 'Tayangan Kota', 40), slide, ts: Date.now() })]]); return send(res, 200, { ok: true }) }
       if (ga === 'mainFoto' && req.method === 'GET') { const [L] = await redis([['LRANGE', 'foto', '0', '29']]); return send(res, 200, { ok: true, foto: parseL(L) }) }
-      if (ga === 'mainFoto') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); const img = String(b.img || ''); if (!img.startsWith('data:image/jpeg') || img.length > 70000) return send(res, 200, { ok: false, msg: 'Fotonya kegedean.' });
+      if (ga === 'mainFoto') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); if (await belumCek(u)) return send(res, 200, TAHAN); const img = String(b.img || ''); if (!img.startsWith('data:image/jpeg') || img.length > 70000) return send(res, 200, { ok: false, msg: 'Fotonya kegedean.' });
         const [rl] = await redis([['SET', 'fotorl:' + u, '1', 'NX', 'EX', '90']]); if (rl !== 'OK') return send(res, 200, { ok: false, msg: 'Tunggu sebentar sebelum majang foto lagi.' });
         await redis([['LPUSH', 'foto', JSON.stringify({ id: Date.now().toString(36), u, img, cap: saring(b.cap, 80), b: Math.max(1, Math.min(5, b.b | 0)), ts: Date.now() })], ['LTRIM', 'foto', '0', '29']]); return send(res, 200, { ok: true }) }
       if (ga === 'mainPulih') { const b = body0(); const gu = String(b.u || '').trim().replace(/^@/, '').toLowerCase().slice(0, 40), f = String(b.f || '').trim().toLowerCase().replace(/\s+/g, '-'), pin = String(b.pin || '');
@@ -450,14 +464,15 @@ module.exports = async (req, res) => {
         if (+fails >= 8) return send(res, 200, { ok: false, msg: 'Kebanyakan salah kode. Coba lagi 1 jam lagi, atau DM @viralindongid.' });
         if (ga === 'mainMasuk') {
           if (!cur) { if (!bd.baru) return send(res, 200, { ok: false, msg: 'Kode belum dibuat.' }); if (!/^[a-z0-9._]{1,30}$/.test(gu)) return send(res, 200, { ok: false, msg: 'Username nggak valid.' }); const b = await inBuku(); const rs = await resmi();
-            if (!rs) { await redis([['HSET', 'mainseni', gu, 'baru'], ['HSET', 'mainpin', gu, hp(pin)], ['SADD', 'mainwarga', gu]]); return send(res, 200, { ok: true, pending: true, kode: await kodeDM() }) }
+            if (!rs) { const kd = await kodeDM(); await redis([['HSET', 'mainseni', gu, 'baru'], ['HSET', 'mainpin', gu, hp(pin)], ['SADD', 'mainwarga', gu], ['SADD', 'main:baru:' + tglJkt(), gu], ['EXPIRE', 'main:baru:' + tglJkt(), EXP], ['SADD', 'main:aktif:' + tglJkt(), gu], ['EXPIRE', 'main:aktif:' + tglJkt(), EXP]]); return send(res, 200, { ok: true, s: null, tok: mainTok(gu), verif: false, cek: true, kode: kd, pulih: await bikinPulih() }) }
             const tokBaru = mainTok(gu); await redis([['HSET', 'mainseni', gu, 'baru'], ['HSET', 'mainpin', gu, hp(pin)], ['SADD', 'mainwarga', gu], ['SADD', 'main:baru:' + tglJkt(), gu], ['EXPIRE', 'main:baru:' + tglJkt(), EXP], ['SADD', 'main:aktif:' + tglJkt(), gu], ['EXPIRE', 'main:aktif:' + tglJkt(), EXP]]); return send(res, 200, { ok: true, s: null, tok: tokBaru, verif: !!b.ok, pulih: await bikinPulih() }) }
           if (cur !== hp(pin)) { await redis([['INCR', 'mainfail:' + gu], ['EXPIRE', 'mainfail:' + gu, '3600']]); return send(res, 200, { ok: false, msg: 'Kode salah. Lupa? DM @viralindongid.' }) }
-          if (!(await resmi())) return send(res, 200, { ok: true, pending: true, kode: await kodeDM() });
+          const [bku] = await redis([['SISMEMBER', 'mainbeku', gu]]); if (+bku) return send(res, 200, { ok: false, beku: true, msg: 'Akun ini dibekuin admin. DM @viralindongid kalau ini salah.' });
+          const cekIni = !(await resmi()); const kdIni = cekIni ? await kodeDM() : null;
           const [st] = await redis([['GET', 'main:' + gu], ['SADD', 'main:aktif:' + tglJkt(), gu], ['EXPIRE', 'main:aktif:' + tglJkt(), EXP]]); let s0 = null; try { s0 = st ? JSON.parse(st) : null } catch (e) { s0 = null }
           const bk = await inBuku(); if (bk.ok) await redis([['SREM', 'mainbelum', gu]]);
           const [ph] = await redis([['HEXISTS', 'mainpulih', gu]]); const pulih = +ph ? null : await bikinPulih();
-          return send(res, 200, { ok: true, s: s0, tok: mainTok(gu), verif: !!bk.ok, pulih }) }
+          return send(res, 200, { ok: true, s: s0, tok: mainTok(gu), verif: !cekIni && !!bk.ok, cek: cekIni, kode: kdIni, pulih }) }
         if (ga === 'main' && req.method === 'POST') {
           if (!cur || cur !== hp(pin)) return send(res, 200, { ok: false, msg: 'Kode salah.' });
           const s = bd.s; const js = JSON.stringify(s || null); if (js.length > 120000) return send(res, 200, { ok: false, msg: 'Simpanan terlalu besar.' });
