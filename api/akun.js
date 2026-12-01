@@ -214,7 +214,7 @@ module.exports = async (req, res) => {
         if (!pu || bd.tok !== mainTok(pu)) return send(res, 200, { ok: false });
         const num = (v, a, b) => Math.max(a, Math.min(b, +v || 0));
         const EMO = ['👋', '❤️', '👏', '😂', '🔥', '🎵'], SENI = ['musik', 'lukis', 'kriya', 'foto', 'editor', 'ilustrator'], hexok = c => /^#[0-9a-f]{6}$/i.test(c || '');
-        const q = { x: +num(p.x, 16.5, 150).toFixed(2), z: +num(p.z, -8, 64).toFixed(2), y: +num(p.y, -7, 7).toFixed(2),
+        const q = { x: +num(p.x, 16.5, 1200).toFixed(2), z: +num(p.z, -8, 200).toFixed(2), y: +num(p.y, -7, 7).toFixed(2),
           lk: /^\d{1,2}(:\d{1,2}){2,4}$/.test(p.lk || '') ? p.lk : '1:0:0', col: hexok(p.col) ? p.col : '#3F7CC4', tas: hexok(p.tas) ? p.tas : '#C0392B', aks: Math.max(0, Math.min(7, p.aks | 0)), seni: SENI.includes(p.seni) ? p.seni : '', lv: Math.max(1, Math.min(20, p.lv | 0)) };
         if (EMO.includes(p.e) && +p.ea >= 0 && +p.ea < 6) { q.e = p.e; q.et = Date.now() - Math.round(+p.ea * 1000) }
         const GES = ['lambai', 'angkat', 'kasih', 'tari', 'dorong', 'tepuk', 'semangat', 'bingung', 'dada', 'tos', 'peluk', 'tonjok', 'kena', 'hore', 'ketawa', 'gitar', 'kamera'];
@@ -317,7 +317,7 @@ module.exports = async (req, res) => {
           if (peran === 'mod') return send(res, 200, { ok: true, peran, modNm, tunggu, lapor: parseL(lp), ban: cb || [], chat: parseL(ch) });
           return send(res, 200, { ok: true, peran, tunggu, lapor: parseL(lp), usul: U.sort((a, b) => b.v - a.v), berita: parseL(br), donasi: parseL(dn), ban: cb || [], chat: parseL(ch), bug: parseL(bg), curang: parseL(cr) }) }
         if (d === 'setuju') { await redis([['SADD', 'mainok', tu], ['SREM', 'mainbelum', tu], ['SREM', 'mainbeku', tu]]); globalThis.__bekuAt = 0; return send(res, 200, { ok: true }) }
-        if (d === 'tolak') { await redis([['SADD', 'mainbeku', tu], ['SREM', 'mainbelum', tu], ['HDEL', 'mainkode', tu], ['SREM', 'mainok', tu], ['ZREM', 'mainon', tu]]); globalThis.__bekuAt = 0; return send(res, 200, { ok: true }) }
+        if (d === 'tolak') { const [rk] = await redis([['HGET', 'rumahku', tu]]); if (rk) { const [oc, on] = String(rk).split(':'); await redis([['HDEL', 'rumah:' + oc, on], ['HDEL', 'rumahku', tu]]) } await redis([['SADD', 'mainbeku', tu], ['SREM', 'mainbelum', tu], ['HDEL', 'mainkode', tu], ['SREM', 'mainok', tu], ['ZREM', 'mainon', tu]]); globalThis.__bekuAt = 0; return send(res, 200, { ok: true }) }
         if (d === 'hapuschat') { const [L] = await redis([['LRANGE', 'chat:kota', '0', '79']]); const raw = (L || []).find(x => { try { return JSON.parse(x).id === b.id } catch (e) { return false } }); if (raw) await redis([['LREM', 'chat:kota', '1', raw]]); return send(res, 200, { ok: true }) }
         if (d === 'ban') { await redis([['SADD', 'chatban', tu]]); return send(res, 200, { ok: true }) }
         if (d === 'unban') { await redis([['SREM', 'chatban', tu]]); return send(res, 200, { ok: true }) }
@@ -421,6 +421,19 @@ module.exports = async (req, res) => {
         const top = ent.filter(e => e.likes > 0).sort((a, b) => b.likes - a.likes || a.ts - b.ts).slice(0, 3).map(e => ({ u: e.u, k: e.k, likes: e.likes }));
         await redis([['SET', 'pamjuara:' + wk, JSON.stringify(top), 'EX', String(86400 * 30)]]); return send(res, 200, { ok: true, minggu: wk, juara: top }) }
       // ----- kompleks per blok + main ke lahan warga -----
+      // ---------- 🏘️ rumah tetap di kompleks: 250 rumah per cluster seni ----------
+      const RCL = ['baru', 'musik', 'lukis', 'kriya', 'foto', 'editor', 'ilustrator'], RMAX = 250;
+      if (ga === 'mainRumah' && req.method === 'GET') { const cl = q0.get('cl');
+        if (cl) { if (!RCL.includes(cl)) return send(res, 200, { ok: false }); const [h] = await redis([['HGETALL', 'rumah:' + cl]]); const isi = {}; for (let i = 0; i < (h || []).length; i += 2) isi[h[i]] = h[i + 1]; return send(res, 200, { ok: true, isi }) }
+        const u = String(q0.get('u') || '').toLowerCase().slice(0, 40); const cmd = RCL.map(c => ['HLEN', 'rumah:' + c]); if (u) cmd.push(['HGET', 'rumahku', u]); const r = await redis(cmd); const jml = {}; RCL.forEach((c, i) => jml[c] = +r[i] || 0); return send(res, 200, { ok: true, jml, mine: u ? (r[RCL.length] || null) : null }) }
+      if (ga === 'mainRumah') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); const cl = String(b.cl || ''), n = b.n | 0;
+        if (!RCL.includes(cl) || n < 0 || n >= RMAX) return send(res, 200, { ok: false, msg: 'Rumahnya nggak ada.' });
+        const [ms, old] = await redis([['HGET', 'mainseni', u], ['HGET', 'rumahku', u]]); const seni = ms && ms !== 'baru' ? ms : (RCL.includes(b.seni) ? b.seni : 'baru');
+        if (cl !== seni) return send(res, 200, { ok: false, msg: 'Rumah lo harus di cluster seni lo.' });
+        if (old === cl + ':' + n) return send(res, 200, { ok: true, sama: true });
+        const [ok] = await redis([['HSETNX', 'rumah:' + cl, String(n), u]]); if (!+ok) return send(res, 200, { ok: false, msg: 'Yah, rumah ini barusan ditempatin orang. Pilih yang lain ya.' });
+        if (old) { const [oc, on] = String(old).split(':'); const [cur] = await redis([['HGET', 'rumah:' + oc, on]]); if (cur === u) await redis([['HDEL', 'rumah:' + oc, on]]) }
+        await redis([['HSET', 'rumahku', u, cl + ':' + n]]); return send(res, 200, { ok: true, pindah: !!old, dariBaru: !!old && String(old).startsWith('baru:') }) }
       if (ga === 'mainKompleks') { const [h] = await redis([['HGETALL', 'mainseni']]); const blok = {}, n = {};
         for (let i = 0; i < (h || []).length; i += 2) { const b = h[i + 1] || 'baru'; (blok[b] = blok[b] || []).push(h[i]); n[b] = (n[b] || 0) + 1 }
         for (const b in blok) blok[b] = blok[b].slice(-200); res.setHeader('Cache-Control', 'public, max-age=30'); return send(res, 200, { ok: true, blok, n }) }
