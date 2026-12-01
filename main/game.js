@@ -412,7 +412,7 @@ $('bPakai').onclick=()=>{if(UI.dlg)return dlgNext();if(!UI.busy)usePakai()};$('b
 $('dlg').onclick=()=>dlgNext();
 $('bMute').onclick=()=>{audioOn();setMute(!MUTE)};
 $('vLike').onclick=()=>sukaLahan();
-$('bMenu').onclick=()=>{if(S&&!UI.busy)menu()};{let pb=false;try{pb=localStorage.getItem('ks_pin')==='1'}catch(e){}const setPin=v=>{pb=v;$('pintas').classList.toggle('hide',!v);$('bPintas').classList.toggle('buka',v);try{localStorage.setItem('ks_pin',v?'1':'0')}catch(e){}};setPin(pb);$('bPintas').onclick=()=>{setPin(!pb);sfx('pop')}}$('babCard').onclick=()=>{if(S&&!UI.busy)panelMisi()};$('bProfil').onclick=()=>{if(S&&!UI.busy)profil()};$('hLv').onclick=()=>{if(S&&!UI.busy)profil()};
+$('bMenu').onclick=()=>{if(S&&!UI.busy)menu()};$('cekChip').onclick=()=>{if(S&&!UI.busy)infoCek(false)};{let pb=false;try{pb=localStorage.getItem('ks_pin')==='1'}catch(e){}const setPin=v=>{pb=v;$('pintas').classList.toggle('hide',!v);$('bPintas').classList.toggle('buka',v);try{localStorage.setItem('ks_pin',v?'1':'0')}catch(e){}};setPin(pb);$('bPintas').onclick=()=>{setPin(!pb);sfx('pop')}}$('babCard').onclick=()=>{if(S&&!UI.busy)panelMisi()};$('bProfil').onclick=()=>{if(S&&!UI.busy)profil()};$('hLv').onclick=()=>{if(S&&!UI.busy)profil()};
 $('mini').onclick=()=>{if(S&&!UI.busy)peta()};$('miniNm').onclick=()=>{if(WAY){WAY=null;toast('Tujuan dihapus')}else if(S&&!UI.busy)peta()};$('bChat').onclick=()=>{if(S&&!UI.busy)bukaChat()};$('bDon').onclick=()=>{if(S&&!UI.busy)panelDonasi()};$('chatLog').onclick=()=>{if(S&&!UI.busy)bukaChat()};$('bOvrMini').onclick=()=>{if(zonaNow()!=='kota')return toast('Keluar ke kota dulu buat lihat seluruh kota');lihatKota()};$('bOvrX').onclick=tutupOvr;
 document.querySelectorAll('#camBar button').forEach(b=>{b.classList.toggle('on',b.dataset.c===CAMM);b.onclick=()=>setCam(b.dataset.c)});
 $('bCam').onclick=()=>{const L=['dekat','lebar','belakang'];setCam(L[(L.indexOf(CAMM)+1)%3])};
@@ -755,7 +755,7 @@ const BAB=[
  {nm:'Panggung',ig:'Karya warga tampil di Pameran.',tugas:[['Ikutin 1 karya ke Pameran',()=>cnt('pameran'),1],['Lahan Pulih 40%',()=>pulih(),40]],hadiah:500},
  {nm:'Rumah Impian',ig:'Warga membangun rumah impiannya.',tugas:[['Renovasi rumah ke Lv2 (AKSI di meja rumah)',()=>(S.rumah||1)>=2?1:0,1],['Pasang 3 perabot',()=>(S.perabot||[]).length,3]],hadiah:600}];
 function babNow(){return S&&S.tut>=99?BAB[S.bab||0]:null}
-let babT=0;function babStep(dt){babT+=dt;if(babT<1)return;babT=0;pinBadge();tutStep();const el=$('babCard');const B=babNow();
+let babT=0;function babStep(dt){babT+=dt;if(babT<1)return;babT=0;pinBadge();tutStep();cekChip();const el=$('babCard');const B=babNow();
  if(!S||S.tut<99||INSIDE&&false){el.classList.add('hide');return}
  if(!B){el.classList.remove('hide');el.innerHTML='📖 <b>Bersambung…</b><br><small>Bab baru nyusul di update berikutnya</small>';return}
  const next=B.tugas.find(t=>t[1]()<t[2]);
@@ -1231,6 +1231,14 @@ window.addEventListener('error',e=>lapErr(e.error||e.message,'window'));window.a
 let busyT=0;function jagaBusy(dt){if(!UI.busy){busyT=0;return}const ada=!$('panel').classList.contains('hide')||UI.dlg||PINDAH||TIDUR||INTRO||!$('muralUI').classList.contains('hide')||!$('dlg').classList.contains('hide')||!$('gate').classList.contains('hide')||SPIN||OVR||BIDIK||RODA.el||TOURING||$('zoneFade').classList.contains('on');if(ada){busyT=0;return}busyT+=dt;if(busyT>2){UI.busy=false;busyT=0;lapErr('UI.busy nyangkut','busy')}}
 // ---------- 🍽️ makan ----------
 function makan(k){if(!(S.inv[k]>0)||!MAKAN[k])return;S.inv[k]--;if(!S.inv[k])delete S.inv[k];const n=MAKAN[k];S.E=Math.min(EMAX(),S.E+n);P.ex='ketawa';P.exT=performance.now()/1000+1.2;gesMe('hore',1);sfx('pop');floatTxt('+'+n+' ⚡',P.x,2,P.z);hud();toast('😋 Nyam! '+ITEM[k].ic+' '+ITEM[k].nm+' · tenaga +'+n)}
+
+// ---------- ⏳ akun lagi dicek admin (tetap bisa main) ----------
+function infoCek(awal){if(!ME.cek)return;const k=ME.kode||'—';panel('⏳ AKUN LO LAGI DICEK',`<div class="say">${awal?'Akun <b>@'+ME.u+'</b> udah jadi dan progres lo kesimpen. Main aja dulu!<br><br>':''}Biar semua fitur kebuka (chat kota, Festival, pajang karya di kota), tinggal 2 langkah:</div>
+ <div class="cekLangkah"><b>1.</b> Follow <b>@viralindongid</b></div><div class="cekLangkah"><b>2.</b> DM kode ini ke @viralindongid:<div class="cekKode" id="cekKode">${k}</div><small>ketuk kode buat salin</small></div>
+ <a class="btnLink" href="https://ig.me/m/viralindongid" target="_blank" rel="noopener">💬 Buka DM @viralindongid</a><div class="small">Admin ngecek beberapa kali sehari. Belum follow = akun dibekuin.</div>`);
+ $('cekKode').onclick=()=>{try{navigator.clipboard.writeText(k).then(()=>toast('Kode disalin')).catch(()=>{})}catch(e){}}}
+function cekChip(){const el=$('cekChip');if(!el)return;el.classList.toggle('hide',!(S&&ME.cek&&!ME.guest&&S.tut>=1))}
+let BEKU=false;function akunBeku(){if(BEKU)return;BEKU=true;setTimeout(()=>{panel('⛔ AKUN DIBEKUIN',`<div class="say">Akun <b>@${ME.u}</b> dibekuin admin, biasanya karena belum follow @viralindongid atau kodenya nggak dikirim.<br><br>Kalau ini salah, DM @viralindongid.</div><a class="btnLink" href="https://ig.me/m/viralindongid" target="_blank" rel="noopener">💬 DM @viralindongid</a><button class="pri" id="bBekuOk">Balik ke depan</button>`);$('pX').classList.add('hide');UI.busy=true;$('bBekuOk').onclick=()=>location.reload()},300)}
 // ---------- anti nyangkut ----------
 function lepasNyangkut(){if(free(P.x,P.z))return;for(let r=.2;r<=3.2;r+=.2)for(let a=0;a<6.28;a+=.4){const x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(free(x,z)){P.x=x;P.z=z;return}}}
 // ---------- donasi: tugu, target, lencana ----------
@@ -1561,7 +1569,7 @@ function free(x,z){if(TOKO){const R=TROOM[TOKO];if(x<R.x-R.w/2+.35||x>R.x+R.w/2-
  for(const [tx,tz] of TREES)if(Math.hypot(x-tx,z-tz)<.5)return false;return true}
 
 // ---------- masuk ----------
-async function api(a,body){const r=await fetch('/api/akun?a='+a,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});return r.json().catch(()=>({}))}
+async function api(a,body){const r=await fetch('/api/akun?a='+a,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});const j=await r.json().catch(()=>({}));if(j&&j.beku&&S&&a!=='mainMasuk')akunBeku();return j}
 function start(st){S=st;setTimeout(cekJuaraFest,9000);setTimeout(()=>{xpBar();const f=()=>{if(UI.busy||UI.dlg||PINDAH||(S.tut<99&&!ME.guest))return setTimeout(f,3000);if(!ME.guest&&(S.login||{}).ambil!==tglNyata())cekHarian();else kabarPanen()};setTimeout(f,6000)},500);setTimeout(muatDonasi,2000);setInterval(muatDonasi,300000);setTimeout(muatSeniKota,1500);setInterval(muatSeniKota,120000);try{const lk=localStorage.getItem('ks_lukis_'+ME.u);if(lk)gbrTex('rumahLukis',lk)}catch(e){}setTimeout(loadTeman,2500);setTimeout(chatAwal,1500);cam.dist=CAMM==='lebar'?(TOUCH?30:26):(TOUCH?19:17);S.perabot=S.perabot||[];if(!S.cuaca)S.cuaca=cuacaOf(S.day);setTimeout(cekJuara,5000);loadKompleks();cekMisi();setTimeout(koleksi,3000);S.proses=S.proses||[];S.tlv=S.tlv||{};S.foto=S.foto||{};S.pajang=S.pajang||[];audioOn();if(!S.biji){for(const k in S.inv)if(/_b$/.test(k))S.inv[k]*=9;S.biji=1}pakaiLook();if(!S.fg||!S.fg.length)spawnForage();
  if(!S.j0)S.j0=junk(newState(ME.u,false).tiles);
  if(S.tut>=99)PNPC.x=PNPC.tx=PLAZA[0]-1.2,PNPC.z=PNPC.tz=PLAZA[1]+1.6;
@@ -1619,16 +1627,16 @@ $('gCek').onclick=async()=>{const u=$('gUser').value.trim().replace(/^@/,'').toL
  const r=await api('mainCek&u='+encodeURIComponent(u));
  if(!r.ok){gateMsg(r.msg||'Server lagi sibuk, coba lagi ya.');return}
  GU=u;GNEW=!r.pin;$('gStep3').classList.add('hide');$('gStep1').classList.add('hide');$('gStep2').classList.remove('hide');
- if(GNEW){gateMsg(r.buku?'Ketemu! @'+u+(r.lama?' (Warga Lama, ada hadiah awal)':'')+'. Bikin kode 4 angka buat ngunci lahan lo.':'Username baru: @'+u+'. Bikin kode 4 angka dulu. Habis itu lo DM kode ke @viralindongid buat buktiin ini akun lo, biar 1 akun IG = 1 warga.');$('gPinMsg').textContent='Kode ini dipakai tiap mau main. Lupa kode? DM @viralindongid.';$('gPin2').classList.remove('hide')}
+ if(GNEW){gateMsg(r.buku?'Ketemu! @'+u+(r.lama?' (Warga Lama, ada hadiah awal)':'')+'. Bikin kode 4 angka buat ngunci lahan lo.':'Username baru: @'+u+'. Bikin kode 4 angka, terus LANGSUNG bisa main! Nanti cukup follow @viralindongid + DM kode verifikasi biar semua fitur kebuka.');$('gPinMsg').textContent='Kode ini dipakai tiap mau main. Lupa kode? DM @viralindongid.';$('gPin2').classList.remove('hide')}
  else{gateMsg('Selamat datang lagi, @'+u+'! Masukin kode 4 angka lo.');$('gPinMsg').textContent='';$('gPin2').classList.add('hide')}
  GU_LAMA=!!r.lama;$('gPin').focus()};
 let GU_LAMA=false;
 $('gBalik').onclick=()=>{$('gStep2').classList.add('hide');$('gStep1').classList.remove('hide');gateMsg('Tulis username IG lo, gue cek di Buku Warga.')};
 $('gMasuk').onclick=async()=>{const p=$('gPin').value.trim();if(!/^\d{4}$/.test(p))return gateMsg('Kodenya harus 4 angka.');if(GNEW&&$('gPin2').value.trim()!==p)return gateMsg('Kode kedua beda. Ulangin ya.');
  gateMsg('Bentar…');const r=await api('mainMasuk',{u:GU,pin:p,baru:GNEW});
- if(!r.ok)return gateMsg(r.msg||'Kode salah. Lupa? DM @viralindongid.');
+ if(!r.ok)return gateMsg(r.beku?'⛔ Akun @'+GU+' dibekuin admin (biasanya karena belum follow @viralindongid). DM @viralindongid kalau ini salah. Lo masih bisa coba demo.':(r.msg||'Kode salah. Lupa? DM @viralindongid.'));
  if(r.pending)return tungguVerif(r.kode,p);
- ME={u:GU,guest:false,pin:p,tok:r.tok,verif:r.verif!==false};if(r.pulih)setTimeout(()=>{const f=()=>{if(UI.busy||UI.dlg)return setTimeout(f,1500);tampilPulih(r.pulih,true)};f()},4000);let st=r.s;let loc=null;try{loc=JSON.parse(localStorage.getItem('ks_main_'+GU)||'null')}catch(e){}
+ ME={u:GU,guest:false,pin:p,tok:r.tok,verif:r.verif!==false,cek:!!r.cek,kode:r.kode||null};if(ME.cek)setTimeout(()=>{const f=()=>{if(UI.busy||UI.dlg||!S||S.tut<1)return setTimeout(f,2500);infoCek(true)};f()},9000);if(r.pulih)setTimeout(()=>{const f=()=>{if(UI.busy||UI.dlg)return setTimeout(f,1500);tampilPulih(r.pulih,true)};f()},4000);let st=r.s;let loc=null;try{loc=JSON.parse(localStorage.getItem('ks_main_'+GU)||'null')}catch(e){}
  let push=false;if(loc&&(!st||((loc.ts||0)>(st.ts||0)&&(loc.day||0)>=(st.day||0)))){push=true;st=loc}
  if(!st)st=newState(GU,GU_LAMA);start(st);if(push)saveServer()};
 function tungguVerif(kode,p){$('gStep2').classList.add('hide');$('gStep3').classList.remove('hide');$('gKode').textContent=kode;gateMsg('Tinggal satu langkah! Buktiin <b>@'+GU+'</b> beneran akun IG lo: kirim DM berisi kode di bawah ke <b>@viralindongid</b>. Begitu dicek tim, akun lo aktif.');

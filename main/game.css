@@ -385,3 +385,9 @@ body.ovr #kanan{display:none!important}
 .kjRow .ic{grid-area:ic;font-size:24px}.kjRow .tx{grid-area:tx;font:800 13px Inter}.kjRow .tx small{display:block;font:600 11px Inter;opacity:.75}
 .kjQ{grid-area:q;display:flex;align-items:center;gap:6px}.kjQ button{width:34px;height:32px;border:2px solid var(--ink);border-radius:9px;background:#FFF6E0;font:900 17px Inter;padding:0}.kjQ b{min-width:26px;text-align:center;font:900 16px Inter}.kjQ .kjMax{width:auto;padding:0 9px;font:800 11px Inter}
 .kjGo{grid-area:go;border:2px solid var(--ink);border-radius:10px;background:#7CC36A;font:900 12px/1.1 Inter;padding:8px 10px}.kjGo small{font:800 11px Inter}
+
+#cekChip{border:2px solid var(--ink);border-radius:10px;background:#FFE3B3;font:800 11px Inter;padding:5px 8px;box-shadow:0 2px 0 var(--ink);text-align:left;pointer-events:auto}
+#cekChip.hide{display:none!important}
+.cekLangkah{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;margin:7px 0;font:700 13px Inter}
+.cekKode{font:900 30px/1.1 Inter;letter-spacing:5px;text-align:center;background:#FFF3C4;border:2px dashed var(--ink);border-radius:10px;padding:8px;margin:6px 0 2px;cursor:pointer}
+.cekLangkah small{display:block;text-align:center;font:600 10px Inter;opacity:.7}
