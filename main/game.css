@@ -413,3 +413,10 @@ body.ovr #kanan{display:none!important}
 body.naikbus #ctl #bPergi,body.ovr #ctl #bPergi{display:none}
 .rkList.pergi button{padding:12px 12px}.rkList.pergi button b{font-size:28px}
 .cariT{display:flex;gap:6px}.cariT input{flex:1;min-width:0;padding:10px;border:2px solid #2B1D0E;border-radius:10px;font:700 14px Inter;background:#FFFDF6}.cariT button{width:46px;border:2px solid #2B1D0E;border-radius:10px;background:#FFD23F;font-size:18px}
+
+.sosBar{display:flex;gap:8px;margin:8px 0}.sosBar button{flex:1;padding:10px 6px;border:2px solid #2B1D0E;border-radius:12px;background:#FFF3C4;font:800 13px Inter}
+.kadoG{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0;max-height:220px;overflow:auto}.kadoG button{position:relative;border:2px solid #2B1D0E;border-radius:12px;background:#FFFDF6;padding:6px 2px;display:flex;flex-direction:column;align-items:center}.kadoG button b{font-size:22px}.kadoG button small{font:700 9.5px Inter;line-height:1.1;text-align:center}.kadoG button i{position:absolute;top:2px;right:4px;font:800 10px Inter;font-style:normal}.kadoG button.pil{background:#FFD23F;box-shadow:0 0 0 3px #FF5FA2}
+.kadoN{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0}.kadoN button{width:40px;height:40px;border:2px solid #2B1D0E;border-radius:50%;background:#fff;font:800 20px Inter}.kadoN b{font:800 18px Inter}
+#kPesan{width:100%;box-sizing:border-box;padding:10px;border:2px solid #2B1D0E;border-radius:10px;margin:4px 0 8px;font:600 13px Inter}
+.kadoIn .row button{border:2px solid #2B1D0E;border-radius:10px;background:#FFF3C4;font:800 11px Inter;padding:6px}
+.tamuL{margin-top:8px;max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:6px}.tamu{background:#FFFDF6;border:2px solid #E3D3B0;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.tamu b{font:800 12px Inter;color:#6A4C93}.tamu span{font:600 13px Inter}.tamu small{font:600 10px Inter;opacity:.6}

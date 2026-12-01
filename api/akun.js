@@ -393,7 +393,7 @@ module.exports = async (req, res) => {
         await redis([['LPUSH', 'bug', JSON.stringify(o)], ['LTRIM', 'bug', '0', '59']]); return send(res, 200, { ok: true }) }
       if (ga === 'mainEv') { const b = body0(); const e = String(b.e || '').replace(/[^a-z0-9_]/gi, '').slice(0, 24); const id = String(b.id || '').replace(/[^a-z0-9_.-]/gi, '').slice(0, 40); if (!e || !id) return send(res, 200, { ok: false });
         const t = tglJkt(); const [ad] = await redis([['SADD', 'ev:' + t + ':' + e, id], ['EXPIRE', 'ev:' + t + ':' + e, EXP]]); return send(res, 200, { ok: true }) }
-      if (ga === 'mainCorong') { const L = ['buka', 'avatar', 'tut1', 'tut2', 'tut3', 'tut4', 'tut5', 'tut6', 'tutok', 'kota', 'seni', 'hari2', 'hari3', 'hari7']; const out = []; for (let d = 6; d >= 0; d--) { const t = tglJkt(d); const r = await redis(L.map(e => ['SCARD', 'ev:' + t + ':' + e])); out.push({ tgl: t, n: Object.fromEntries(L.map((e, i) => [e, +r[i] || 0])) }) } return send(res, 200, { ok: true, langkah: L, hari: out }) }
+      if (ga === 'mainCorong') { const L = ['buka', 'masuk', 'avatar', 'tut1', 'tut2', 'tut3', 'tut4', 'tut5', 'tut6', 'tutok', 'kota', 'seni', 'hari2', 'hari3', 'hari7']; const out = []; for (let d = 6; d >= 0; d--) { const t = tglJkt(d); const r = await redis(L.map(e => ['SCARD', 'ev:' + t + ':' + e])); out.push({ tgl: t, n: Object.fromEntries(L.map((e, i) => [e, +r[i] || 0])) }) } return send(res, 200, { ok: true, langkah: L, hari: out }) }
       if (ga === 'mainPasar' && req.method === 'GET') { const [h] = await redis([['HGETALL', 'pasar']]); const L = [];
         for (let i = 0; i < (h || []).length; i += 2) { try { L.push(Object.assign({ id: h[i] }, JSON.parse(h[i + 1]))) } catch (e) {} }
         const fu = String(q0.get('u') || '').toLowerCase().slice(0, 40); L.sort((a, b) => b.ts - a.ts); return send(res, 200, { ok: true, jual: (fu ? L.filter(o => o.u === fu) : L).slice(0, 60) }) }
@@ -444,6 +444,19 @@ module.exports = async (req, res) => {
         res.setHeader('Cache-Control', 'public, max-age=30'); return send(res, 200, { ok: true, u: t, tiles, seni: o.seni || '', rumah: o.rumah || 1, likes: +lk || 0 }) }
       if (ga === 'mainSukaLahan') { const b = body0(), u = auth(b), t = String(b.t || '').toLowerCase().slice(0, 40); if (!u || !t || t === u) return send(res, 200, { ok: false });
         const [ad] = await redis([['SADD', 'lahanlike:' + t, u]]); return send(res, 200, { ok: true, baru: +ad === 1 }) }
+      // ----- 🎁 kado antar warga + 📖 buku tamu -----
+      if (ga === 'mainKado') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' });
+        if (b.ambil) { const [L] = await redis([['LRANGE', 'kado:' + u, '0', '49'], ['DEL', 'kado:' + u]]); const out = []; for (const x of L || []) { try { out.push(JSON.parse(x)) } catch (e) {} } return send(res, 200, { ok: true, kado: out }) }
+        const t = String(b.t || '').toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 40), k = String(b.k || '').replace(/[^a-z_]/g, '').slice(0, 20), n = Math.max(1, Math.min(10, b.n | 0)), m = saring(b.m, 60);
+        if (!t || t === u || !k) return send(res, 200, { ok: false, msg: 'Kado nggak valid.' }); if (await belumCek(u)) return send(res, 200, TAHAN);
+        const [ada] = await redis([['EXISTS', 'main:' + t]]); if (!+ada) return send(res, 200, { ok: false, msg: '@' + t + ' belum main di Kota Seni.' });
+        const kk = 'kadon:' + tglJkt() + ':' + u; const [c] = await redis([['INCR', kk], ['EXPIRE', kk, '90000']]); if (+c > 5) return send(res, 200, { ok: false, msg: 'Maks 5 kado sehari. Besok lagi ya!' });
+        await redis([['LPUSH', 'kado:' + t, JSON.stringify({ from: u, k, n, m, ts: Date.now() })], ['LTRIM', 'kado:' + t, '0', '49'], ['EXPIRE', 'kado:' + t, W30]]); return send(res, 200, { ok: true, sisa: 5 - c }) }
+      if (ga === 'mainTamu' && req.method === 'GET') { const t = String(q0.get('t') || '').toLowerCase().slice(0, 40); const [L] = await redis([['LRANGE', 'tamu:' + t, '0', '29']]); const out = []; for (const x of L || []) { try { out.push(JSON.parse(x)) } catch (e) {} } return send(res, 200, { ok: true, tamu: out }) }
+      if (ga === 'mainTamu') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); if (await belumCek(u)) return send(res, 200, TAHAN);
+        const t = String(b.t || '').toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 40), m = saring(b.m, 100); if (!t || t === u || !m) return send(res, 200, { ok: false, msg: 'Tulis pesannya dulu.' });
+        const [ban, rl] = await redis([['SISMEMBER', 'chatban', u], ['SET', 'tamurl:' + u + ':' + t, '1', 'NX', 'EX', '3600']]); if (+ban) return send(res, 200, { ok: false, msg: 'Lo lagi dibatasi admin.' }); if (rl !== 'OK') return send(res, 200, { ok: false, msg: 'Udah nulis di sini. Coba lagi 1 jam lagi.' });
+        await redis([['LPUSH', 'tamu:' + t, JSON.stringify({ u, m, ts: Date.now() })], ['LTRIM', 'tamu:' + t, '0', '29'], ['EXPIRE', 'tamu:' + t, String(86400 * 90)]]); return send(res, 200, { ok: true }) }
       if (ga === 'mainStat') { // statistik warga aktif Lahanku (angka gabungan saja, tanpa nama)
         const hari = [];for (let d = 13; d >= 0; d--) hari.push(tglJkt(d));
         const cmd = [];for (const h of hari) cmd.push(['SCARD', 'main:aktif:' + h], ['SCARD', 'main:baru:' + h]);
