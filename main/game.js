@@ -164,8 +164,8 @@ const BLOK=[['baru','WARGA BARU','#D8D4CB'],['musik','BLOK MUSIK','#F4A261'],['l
 const CLUSTER=[['baru','WARGA BARU','#D8D4CB',['baru'],1],['musik','CLUSTER MUSIK','#F4A261',['musik'],2],['visual','CLUSTER VISUAL & EDITOR','#7FC8D8',['foto','editor'],2],['rupa','CLUSTER RUPA','#F4A6C8',['lukis','kriya','ilustrator'],2]];
 const CL_OF=j=>(CLUSTER.find(c=>c[3].includes(j))||CLUSTER[0])[0];
 const JALANK=[];const KZEND=20;const LOTX=[];const KSLOT=[];
-WALK[8][3]=30.6;PAGAR[PAGAR.length-1][3]=27.4;PAGAR.push([25.35,7.4,25.35,27.4]);
-const GERBANGK=[24,19.4],HALTEK=[24,13];
+WALK[8][3]=30.6;PAGAR[PAGAR.length-1][3]=27.4;PAGAR.push([25.35,7.4,25.35,24.4]);WALK.push([25.2,31.2,24.4,27.4]);
+const GERBANGK=[24,19.4],HALTEK=[28.4,25.6];
 // 🏘️ 7 kampung seni nyambung ke kota lewat Jalan Raya Seni (z≈29). Selatan: Warga Baru, Lukis, Foto, Ilustrator. Utara: Musik, Kriya, Editor.
 const RCL=[['baru','WARGA BARU','#D8D4CB','🏡'],['musik','MUSIK','#F4A261','🎸'],['lukis','LUKIS','#E57373','🎨'],['kriya','KRIYA','#C9A66B','🏺'],['foto','FOTO & VIDEO','#7FC8D8','📷'],['editor','EDITOR','#B388FF','💻'],['ilustrator','ILUSTRATOR','#9BD17A','✏️']];
 const RLAY={baru:[22,'S'],lukis:[96,'S'],foto:[170,'S'],ilustrator:[244,'S'],musik:[160,'N'],kriya:[234,'N'],editor:[308,'N']};
@@ -177,9 +177,9 @@ const alamat=(cl,n)=>{const C=RCL[RCI(cl)];return C[1].charAt(0)+C[1].slice(1).t
 const dBox=ci=>{const ox=DOX(ci);return DSD(ci)==='S'?[ox,ox+72,31,RSZc(ci,RBAR-1)+2]:[ox,ox+72,RSZc(ci,RBAR-1)-6,27]};
 const distrikDi=(x,z)=>{if(x<20)return -1;for(let ci=0;ci<RCL.length;ci++){const b=dBox(ci);if(x>=b[0]&&x<=b[1]&&z>=b[2]&&z<=b[3])return ci}return -1};
 const gerbangCl=ci=>[DOX(ci)+2.5,DSD(ci)==='S'?32.2:25.8];
-const halteCl=ci=>[DOX(ci)+7,DSD(ci)==='S'?31.4:26.6];
+const halteCl=ci=>[DOX(ci)+7.4,DSD(ci)==='S'?31.3:26.7];
 WALK.push([20,382,27.4,30.6]);
-for(let ci=0;ci<RCL.length;ci++){const ox=DOX(ci),S=DSD(ci)==='S',zl=RSZc(ci,RBAR-1);WALK.push(S?[ox+.6,ox+4.4,27.4,zl+.8]:[ox+.6,ox+4.4,zl-2.6,30.6]);for(let r=0;r<RBAR;r++)WALK.push([ox+4,ox+69.5,RSZc(ci,r)-2.6,RSZc(ci,r)+.8]);WALK.push([ox+5.5,ox+8.5,S?30.6:25.4,S?32:27.4])}
+for(let ci=0;ci<RCL.length;ci++){const ox=DOX(ci),S=DSD(ci)==='S',zl=RSZc(ci,RBAR-1);WALK.push(S?[ox+.6,ox+4.4,27.4,zl+.8]:[ox+.6,ox+4.4,zl-2.6,30.6]);for(let r=0;r<RBAR;r++)WALK.push([ox+4,ox+69.5,RSZc(ci,r)-2.6,RSZc(ci,r)+.8]);WALK.push([ox+5.5,ox+9.4,S?30.6:25.4,S?32.4:27.4])}
 
 let KOMP={},KOMPN={},WARGA=[],HTAG=new Set();
 fetch('/warga.json').then(r=>r.json()).then(d=>{WARGA=(d.warga||[]).map(w=>String(w.u).toLowerCase())}).catch(()=>{});
@@ -192,7 +192,7 @@ const hcol=u=>{const C=['#F2D7B6','#CFE8D5','#F7D1D1','#D7DDF5','#F5E6A8','#E3D0
 let cam={yaw:-.18,pitch:.88,dist:TOUCH?19:17,tx:9,ty:.6,tz:2};
 
 // ---------- tekstur papan ----------
-const signTex={};function sign(txt,bg,fg){const k=txt+bg;if(signTex[k])return signTex[k];return signTex[k]=texFromCanvas(signCanvas(512,128,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle='#2B1D0E';x.lineWidth=10;x.strokeRect(5,5,w-10,h-10);x.fillStyle=fg||'#2B1D0E';x.font='72px Bangers, Impact';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+4)}))}
+const signTex={};function sign(txt,bg,fg){const k=txt+bg;if(signTex[k])return signTex[k];return signTex[k]=texFromCanvas(signCanvas(512,128,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle='#2B1D0E';x.lineWidth=10;x.strokeRect(5,5,w-10,h-10);x.fillStyle=fg||'#2B1D0E';x.font='72px Bangers, Impact';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+4,w-44)}))}
 
 // ---------- gambar dunia ----------
 const NC={cast:false};const bx=(x,y,z,sx,sy,sz,c,o)=>D(G.box,M.chain(M.T(x,y,z),M.S(sx,sy,sz)),c,o||{});
@@ -226,22 +226,27 @@ function rumahGfx(h,u,mine){const [c,r]=u?hcol(u):['#E6DCCB','#9A8F80'];const x=
   bx(x-.9,0,z+2.55,.08,.65,.08,'#5B3A1E');bx(x-.9,.65,z+2.55,.28,.18,.2,u?'#E53935':'#9AA0A6');
   if(!u){bx(x+1.1,0,z+2.5,.07,.9,.07,'#5B3A1E');D(G.box,M.chain(M.T(x+1.1,.8,z+2.54),M.S(1.0,.32,.03)),'#FFFFFF',{tex:sign('KOSONG','#FFF3C4'),em:.5,cast:false})}
   if(mine)D(G.sph,M.chain(M.T(x,2.8,z),M.S(.18,.18,.18)),'#FFD23F',{em:1,cast:false})}
-function haltePapan(x,z,nm){bx(x,0,z,.12,2.2,.12,'#2B2B30');D(G.box,M.chain(M.T(x,1.8,z+.08),M.S(1.1,.5,.04)),'#FFFFFF',{tex:sign('🚌 HALTE','#2E86DE','#FFFFFF'),em:.6,cast:false});bx(x+.9,0,z-.2,1.6,.45,.45,'#7A4B22');bx(x+.9,2.2,z-.1,2.2,.08,1,'#2E86DE')}
+function haltePapan(x,z,nm,ar){ar=ar||1;const b=z-ar*.55;// x,z = titik berdiri
+ bx(x,0,b,3.4,.06,1.7,'#B8C2CC',NC);for(const q of [-1.5,1.5])bx(x+q,0,b-ar*.6,.1,2.35,.1,'#2B2B30');bx(x,0,b-ar*.66,3.1,1.6,.05,'#CFE8F7',{em:.25});
+ bx(x,2.32,b-ar*.15,3.6,.1,1.5,'#2E86DE');bx(x,2.42,b-ar*.15,3.6,.06,1.3,'#FFFFFF');bx(x,.42,b-ar*.38,2.4,.08,.42,'#A0662E');for(const q of [-1,1])bx(x+q*1.05,0,b-ar*.38,.08,.42,.36,'#5B3A1E');
+ bx(x+1.95,0,z,.1,2.5,.1,'#2B2B30');D(G.box,M.chain(M.T(x+1.95,2.25,z),M.RY(ar>0?0:Math.PI),M.S(.7,.7,.04)),'#FFFFFF',{tex:sign('🚌','#2E86DE','#FFFFFF'),em:.6,cast:false});
+ D(G.box,M.chain(M.T(x,1.95,b-ar*.6),M.RY(ar>0?0:Math.PI),M.S(2.6,.42,.04)),'#FFFFFF',{tex:sign('HALTE '+nm,'#FFFFFF','#2E86DE'),em:.5,cast:false});
+ bx(x,0,z,1.4,.045,1.0,'#FFD23F',{em:.12+Math.sin(performance.now()/300)*.06,cast:false})}
 function wargaHouses(){const now=performance.now(),rg=OVR?60:LITE?18:26,rf=OVR?140:LITE?40:60;
  // papan kompleks + halte kota
  {const [gx,gz]=GERBANGK;for(const q of [-1,1])bx(gx+q*1.3,0,gz+.6,.25,2.8,.25,'#5B3A1E');bx(gx,2.7,gz+.6,3,.3,.3,'#5B3A1E');D(G.box,M.chain(M.T(gx,2.1,gz+.78),M.S(2.5,.55,.04)),'#FFFFFF',{tex:sign('KOMPLEKS WARGA','#FFD23F'),em:.55,cast:false});
   bx(gx,0,gz-.4,1.6,.04,1.6,'#E9C46A',{em:.15+Math.sin(now/300)*.08,cast:false})}
- haltePapan(HALTEK[0]+1.6,HALTEK[1],'kota');
+ haltePapan(HALTEK[0],HALTEK[1],'KOTA',1);
  // tanah + Jalan Raya Seni
  if(cam.tz>8||cam.tx>58||OVR){bx(199,-.07,28,362,.05,420,'#8BC46A',NC);bx(201,0,JRZ,362,.03,3.2,'#C9B48A',NC);for(const q of [-1,1])bx(201,0,JRZ+q*1.55,362,.04,.12,'#FFFFFF',NC);
   for(let x=30;x<380;x+=18)if(Math.abs(x-cam.tx)<rf){for(const q of [-1,1]){bx(x,0,JRZ+q*2.3,.12,2.4,.12,'#3A3A3A');D(G.sph,M.chain(M.T(x,2.45,JRZ+q*2.3),M.S(.18,.18,.18)),'#FFE7A0',{em:hourNow()>=18||hourNow()<6?1.3:.2,cast:false})}}
-  D(G.box,M.chain(M.T(26.2,2,JRZ-1.9),M.S(2.6,.45,.04)),'#FFFFFF',{tex:sign('JALAN RAYA SENI ➜','#FFD23F'),em:.5,cast:false});bx(26.2,0,JRZ-1.95,.1,1.8,.1,'#5B3A1E')}
+  D(G.box,M.chain(M.T(21.4,2.1,JRZ-1.9),M.S(3.2,.5,.04)),'#FFFFFF',{tex:sign('JALAN RAYA SENI ➜','#FFD23F'),em:.5,cast:false});bx(21.4,0,JRZ-1.95,.1,1.9,.1,'#5B3A1E')}
  for(let ci=0;ci<RCL.length;ci++){const b=dBox(ci);if(cam.tx<b[0]-rf||cam.tx>b[1]+rf||cam.tz<b[2]-rf||cam.tz>b[3]+rf)continue;
   const C=RCL[ci],ox=DOX(ci),cl=C[0],S=DSD(ci)==='S';const dk=distrikDi(cam.tx,cam.tz)===ci||Math.abs(cam.tz-JRZ)<rf;if(dk&&(!RMH[cl]||Date.now()-(RT[cl]||0)>30000))muatRumah(cl);
   const zl=RSZc(ci,RBAR-1);bx(ox+2.5,0,(S?(27.4+zl+.8):(zl-2.6+30.6))/2,3.8,.03,Math.abs(zl-JRZ)+3,'#D4B483',NC);
   // gapura cluster
-  {const [gx,gz]=gerbangCl(ci);for(const q of [-1,1])bx(gx+q*2.1,0,gz,.3,3.2,.3,C[2]);bx(gx,3.1,gz,4.6,.4,.4,C[2]);D(G.box,M.chain(M.T(gx,2.6,gz+(S?-.22:.22)),M.RY(S?Math.PI:0),M.S(4,.62,.04)),'#FFFFFF',{tex:sign(C[3]+' CLUSTER '+C[1],'#FFF6E0'),em:.6,cast:false});
-   const [hx,hz]=halteCl(ci);haltePapan(hx,hz,cl);bx(gx,0,S?gz+1.6:gz-1.6,1.4,.04,1.4,'#E9C46A',{em:.15+Math.sin(now/300+ci)*.08,cast:false})}
+  {const [gx,gz]=gerbangCl(ci);for(const q of [-1,1])bx(gx+q*2.1,0,gz,.3,3.2,.3,C[2]);bx(gx,3.1,gz,4.6,.4,.4,C[2]);for(const q of [-1,1])D(G.box,M.chain(M.T(gx,2.6,gz+q*.22),M.RY(q<0?Math.PI:0),M.S(4,.62,.04)),'#FFFFFF',{tex:sign(C[3]+' CLUSTER '+C[1],'#FFF6E0'),em:.6,cast:false});
+   const [hx,hz]=halteCl(ci);haltePapan(hx,hz,C[1],S?-1:1);bx(gx,0,S?gz+1.6:gz-1.6,1.4,.04,1.4,'#E9C46A',{em:.15+Math.sin(now/300+ci)*.08,cast:false})}
   for(let r=0;r<RBAR;r++){const sz=RSZc(ci,r);if(Math.abs(sz-cam.tz)>rf)continue;const near=Math.abs(sz-cam.tz)<rg+4;
    bx(ox+36.75,0,sz,65.5,.03,1.6,'#DCC49A',NC);if(near){bx(ox+36.75,0,sz-.84,65.5,.04,.1,C[2],NC);bx(ox+4.4,0,sz-1.6,.1,1.6,.1,'#5B3A1E');D(G.box,M.chain(M.T(ox+4.45,1.4,sz-1.6),M.RY(Math.PI/2),M.S(1.3,.34,.04)),'#FFFFFF',{tex:sign('JALAN '+(r+1),'#FFF6E0'),em:.4,cast:false})}
    for(let c=0;c<RKOL;c++){const n=r*RKOL+c;if(n>=RMAX)break;const h=rumahPos(cl,n),dx=Math.abs(h.x-cam.tx),dz=Math.abs(h.z-cam.tz);if(dx>rf||dz>rf)continue;const u=houseOf(h);
@@ -255,20 +260,57 @@ function keGerbangKota(){P.x=GERBANGK[0];P.z=GERBANGK[1]-1.8;P.yaw=Math.PI;cam.t
 function keDistrik(cl,n){const ci=RCI(cl);if(n!=null){const h=rumahPos(cl,n);P.x=h.x;P.z=h.z+2.3;P.yaw=Math.PI}else{const [gx,gz]=gerbangCl(ci);P.x=gx;P.z=DSD(ci)==='S'?gz+1.8:gz-1.8;P.yaw=DSD(ci)==='S'?0:Math.PI}cam.tx=P.x;cam.tz=P.z+.4;muatRumah(cl)}
 // ---------- 🚌 BUS KOTA ----------
 let BUS=null;
-function titikHalte(k){if(k==='kota')return HALTEK;const ci=RCI(k);return [DOX(ci)+2.5,JRZ]}
-function naikBus(ke,lalu){if(BUS||UI.busy&&!$('panel').classList.contains('hide')&&false)return;closePanel();const a=[P.x,P.z],pts=[a];const dari=halteDekat()||'kota';
- if(dari==='kota'){pts.push([24,JRZ])}else pts.push([P.x,JRZ]);if(ke==='kota'){pts.push([24,JRZ],HALTEK)}else{const ci=RCI(ke),[gx,gz]=gerbangCl(ci);pts.push([gx,JRZ],[gx,DSD(ci)==='S'?gz+1.8:gz-1.8])}
- let L=0;const seg=[];for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}
- BUS={pts,seg,L,t:0,dur:Math.min(6,Math.max(2.5,L/45)),lalu,ke};UI.busy=true;sfx('buka');toast('🚌 Naik bus ke '+(ke==='kota'?'alun-alun':'Cluster '+RCL[RCI(ke)][1])+'…')}
-function busStep(dt){if(!BUS)return;BUS.t+=dt;const k=Math.min(1,BUS.t/BUS.dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;let d=e*BUS.L,i=0;while(i<BUS.seg.length-1&&d>BUS.seg[i]){d-=BUS.seg[i];i++}
- const A=BUS.pts[i],B=BUS.pts[i+1],f=BUS.seg[i]?Math.min(1,d/BUS.seg[i]):1;const nx=A[0]+(B[0]-A[0])*f,nz=A[1]+(B[1]-A[1])*f;BUS.yaw=Math.atan2(B[0]-A[0],B[1]-A[1]);P.x=nx;P.z=nz;P.yaw=BUS.yaw;
- if(k>=1){const L=BUS.lalu;BUS=null;UI.busy=false;sfx('pop');hud();if(L)L()}}
-function busGfx(){const x=P.x,z=P.z,a=BUS.yaw,W=m=>M.mul(M.chain(M.T(x,0,z),M.RY(a)),m),bob=Math.sin(performance.now()/90)*.02;
- D(G.box,W(M.chain(M.T(0,.35+bob,0),M.S(1.9,1.9,4.6))),'#FFC83D');D(G.box,W(M.chain(M.T(0,1.25+bob,.2),M.S(1.95,.6,3.9))),'#BFE6FF',{em:.3});D(G.box,W(M.chain(M.T(0,2.25+bob,0),M.S(1.95,.1,4.6))),'#E53935');
- for(const q of [-1,1])for(const w of [-1.5,1.5])D(G.cyl16,W(M.chain(M.T(q*.95,.35,w),M.RZ(Math.PI/2),M.S(.35,.15,.35))),'#2B2B30',{cast:false});
- D(G.box,W(M.chain(M.T(0,1.95+bob,2.31),M.S(1.6,.3,.02))),'#FFFFFF',{tex:sign(BUS.ke==='kota'?'ALUN-ALUN':RCL[RCI(BUS.ke)][1],'#2E86DE','#FFFFFF'),em:.7,cast:false})}
+function titikHalte(k){if(k==='kota')return [HALTEK[0],JRZ];const ci=RCI(k);return [halteCl(ci)[0],JRZ]}
+function keluarSemua(){if(TOKO)keluarToko();if(INSIDE)INSIDE=false;if(VISIT){muatLapak(ME.u);VISIT=null;$('visitBar').classList.add('hide')}if(OVR)tutupOvr()}
+// ke: 'kota' | kode cluster ; o.n = nomor rumah (bus masuk jalan cluster, turun depan rumahnya)
+function naikBus(ke,o){o=o||{};if(BUS||PINDAH)return;closePanel();WAY=null;
+ const ci0=distrikDi(P.x,P.z),diJalan=zonaNow()==='kota'&&!TOKO&&!INSIDE&&P.x>20&&Math.abs(P.z-JRZ)<3.4,pts=[];
+ if(zonaNow()==='kota'&&!TOKO&&!INSIDE&&ci0>=0&&!diJalan){const ax=DOX(ci0)+2.5;pts.push([ax,P.z],[ax,JRZ])}else if(diJalan)pts.push([Math.max(22,P.x),JRZ]);else pts.push([HALTEK[0],JRZ]);
+ if(ke==='kota')pts.push([HALTEK[0],JRZ]);else{const ci=RCI(ke),ax=DOX(ci)+2.5,S=DSD(ci)==='S';if(o.n!=null){pts.push([ax,JRZ],[ax,RSZc(ci,Math.floor(o.n/RKOL))])}else pts.push(titikHalte(ke))}
+ const q=[pts[0]];for(const t of pts.slice(1)){const l=q[q.length-1];if(Math.hypot(t[0]-l[0],t[1]-l[1])>.3)q.push(t)}if(q.length<2)q.push([q[0][0]+.5,q[0][1]]);
+ let L=0;const seg=[];for(let i=1;i<q.length;i++){const d=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]);seg.push(d);L+=d}
+ const nm=ke==='kota'?'Kota':'Cluster '+RCL[RCI(ke)][1],jauh=Math.hypot(P.x-q[0][0],P.z-q[0][1])>3||zonaNow()!=='kota'||TOKO||INSIDE;
+ const mulai=()=>{keluarSemua();const y0=Math.atan2(q[1][0]-q[0][0],q[1][1]-q[0][1]);BUS={pts:q,seg,L,t:-.5,dur:Math.min(8,Math.max(3,L/38)),ke,n:o.n,lalu:o.lalu,yaw:y0,stop:0};P.x=q[0][0];P.z=q[0][1];cam.tx=P.x;cam.tz=P.z+.4;UI.busy=true;sfx('pop')};
+ if(jauh)pindah(mulai,'🚌 Naik bus kota','Ke '+nm+'…');else{mulai();sfx('buka')}toast('🚌 Bus ke '+nm)}
+function busStep(dt){document.body.classList.toggle('naikbus',!!BUS);if(!BUS)return;UI.busy=true;BUS.t+=dt;const k=Math.max(0,Math.min(1,BUS.t/BUS.dur)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;let d=e*BUS.L,i=0;while(i<BUS.seg.length-1&&d>BUS.seg[i]){d-=BUS.seg[i];i++}
+ const A=BUS.pts[i],B=BUS.pts[i+1],f=BUS.seg[i]?Math.min(1,d/BUS.seg[i]):1;P.x=A[0]+(B[0]-A[0])*f;P.z=A[1]+(B[1]-A[1])*f;
+ let ty=Math.atan2(B[0]-A[0],B[1]-A[1]),dy=ty-BUS.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));BUS.yaw+=dy*Math.min(1,dt*7);P.yaw=BUS.yaw;BUS.v=k<1?1:0;
+ if(k>=1){BUS.stop+=dt;if(BUS.stop<.45)return;const b=BUS;BUS=null;UI.busy=false;sfx('pop');
+  if(b.n!=null){pindah(()=>{keDistrik(b.ke,b.n)},'🏠 '+alamat(b.ke,b.n),houseOf(rumahPos(b.ke,b.n))===ME.u?'Sampai di rumah lo':'Rumah @'+(houseOf(rumahPos(b.ke,b.n))||'kosong'))}
+  else if(b.ke==='kota'){P.x=HALTEK[0];P.z=HALTEK[1];P.yaw=Math.PI;WAY={ic:'⛲',nm:'Alun-alun',p:PLAZA};toast('⛲ Ikutin panah kuning ke alun-alun')}
+  else{const [hx,hz]=halteCl(RCI(b.ke));P.x=hx;P.z=hz;P.yaw=DSD(RCI(b.ke))==='S'?0:Math.PI}
+  hud();if(b.lalu)b.lalu()}}
+function busGfx(){const x=P.x,z=P.z,a=BUS.yaw,W=m=>M.mul(M.chain(M.T(x,0,z),M.RY(a)),m),bob=BUS.v?Math.sin(performance.now()/70)*.02:0,B=(px,py,pz,sx,sy,sz,c,o)=>D(G.box,W(M.chain(M.T(px,py+bob,pz),M.S(sx,sy,sz))),c,o||{});
+ B(0,.32,0,2.0,1.05,5.2,'#FFC83D');B(0,1.37,0,2.0,.85,5.2,'#FFFFFF');B(0,2.22,0,1.9,.14,5.0,'#F2F2F2');B(0,2.36,-.6,1.2,.16,1.6,'#D9D9D9');
+ for(const q of [-1,1]){B(q*1.005,1.42,-.3,.02,.62,3.9,'#2E4B6B',{em:.25});for(let w=-1.9;w<=1.4;w+=1.1)B(q*1.012,1.42,w,.03,.66,.1,'#FFFFFF');B(q*1.01,.62,0,.02,.12,5.15,'#E53935')}
+ B(0,1.42,2.605,1.8,.7,.02,'#2E4B6B',{em:.3});B(0,.55,2.61,1.8,.35,.02,'#FFFFFF');B(0,.22,2.65,2.0,.22,.1,'#3A3A3A');B(0,.22,-2.65,2.0,.22,.1,'#3A3A3A');
+ for(const q of [-.7,.7]){B(q,.55,2.62,.32,.2,.04,'#FFF6C4',{em:1.2,cast:false});B(q,.55,-2.62,.3,.18,.04,'#E53935',{em:.8,cast:false})}
+ B(.99,.32,1.6,.04,1.75,.9,'#2E4B6B',{em:.2});B(0,1.42,-2.605,1.8,.6,.02,'#2E4B6B',{em:.2});
+ for(const q of [-1,1])for(const w of [-1.7,1.7]){D(G.cyl16,W(M.chain(M.T(q*.9,.38,w),M.RZ(Math.PI/2),M.T(0,-.13,0),M.S(.38,.26,.38))),'#232326',{cast:false});D(G.cyl16,W(M.chain(M.T(q*.9,.38,w),M.RZ(Math.PI/2),M.T(0,-.14,0),M.S(.17,.28,.17))),'#B8C2CC',{cast:false})}
+ D(G.box,W(M.chain(M.T(0,1.98+bob,2.62),M.S(1.6,.3,.02))),'#FFFFFF',{tex:sign(BUS.ke==='kota'?'KOTA':RCL[RCI(BUS.ke)][1],'#2B2B30','#FFD23F'),em:.8,cast:false});
+ for(const q of [-1,1])D(G.box,W(M.chain(M.T(q*1.03,.9+bob,-.4),M.RY(q*Math.PI/2),M.S(2.2,.28,.02))),'#FFFFFF',{tex:sign('BUS KOTA SENI','#FFC83D'),em:.4,cast:false})}
 function panelBus(){const di=halteDekat();panel('🚌 BUS KOTA',`<div class="say">Mau ke mana? Gratis, nyampe dalam beberapa detik.</div><div class="rkList">${di!=='kota'?'<button data-bus="kota" style="--c:#FFD23F"><b>⛲</b><span>Alun-alun kota</span><em>➜</em></button>':''}${myHouseInfo()?`<button data-bus="@rumah" style="--c:#FFD23F"><b>🏠</b><span>Rumah gue<small>${alamat(myHouseInfo().b,myHouseInfo().j)}</small></span><em>➜</em></button>`:''}${RCL.map(([k,nm,c,ic])=>k===di?'':`<button data-bus="${k}" style="--c:${c}"><b>${ic}</b><span>Cluster ${nm}<small>${RJML[k]||0}/${RMAX} rumah terisi</small></span><em>➜</em></button>`).join('')}</div>`);
- $('pBody').querySelectorAll('[data-bus]').forEach(b=>b.onclick=()=>{const k=b.dataset.bus;if(k==='@rumah'){const h=myHouseInfo();naikBus(h.b,()=>{WAY={ic:'🏠',nm:alamat(h.b,h.j),p:[h.x,h.z+1.7]}})}else naikBus(k)})}
+ $('pBody').querySelectorAll('[data-bus]').forEach(b=>b.onclick=()=>{const k=b.dataset.bus;if(k==='@rumah'){const h=myHouseInfo();naikBus(h.b,{n:h.j})}else naikBus(k)})}
+// ---------- 🧭 PERGI: tombol cepat ke kota / rumah / lahan / rumah temen ----------
+function keAlun(){keluarSemua();P.x=PLAZA[0];P.z=PLAZA[1]+3.4;P.yaw=Math.PI;cam.tx=P.x;cam.tz=P.z+.4;WAY=null}
+function diKotaTengah(){return zonaNow()==='kota'&&!TOKO&&!INSIDE&&P.x<47&&P.z<24.6}
+function keKotaCepat(){if(zonaNow()!=='kota'||TOKO||INSIDE||diKotaTengah())pindah(keAlun,'⛲ Alun-alun Kota','Toko, Festival, ketemu warga lain');else naikBus('kota')}
+function keRumahGue(){const h=myHouseInfo();if(!h){toast('🏡 Lo belum punya rumah. Pilih yang kosong dulu, gratis!');return daftarRumah(senikuCl())}if(zonaNow()==='rumah'&&!VISIT&&!TOKO)return pindah(keKota,'🏡 Depan rumah lo',alamat(h.b,h.j));naikBus(h.b,{n:h.j})}
+function keLahanGue(){pindah(pulang,'🌱 Lahan lo','Pribadi · nanem & panen di sini',true)}
+function panelPergi(){if(BUS||PINDAH)return;const h=myHouseInfo(),di=TOKO||INSIDE||zonaNow()==='rumah'?(VISIT?'Lahan @'+VISIT.u:'Lahan lo'):areaNm(P.x,P.z);
+ panel('🧭 MAU KE MANA?',`<div class="say">Lo lagi di <b>${di}</b>. Pilih tujuan, nanti diantar (jalan / bus kota).</div><div class="rkList pergi">
+  <button data-go="kota" style="--c:#FFD23F"><b>⛲</b><span>Ke Kota<small>Alun-alun · toko · Festival · warga online</small></span><em>➜</em></button>
+  <button data-go="rumah" style="--c:#F4A261"><b>🏠</b><span>Ke Rumah gue<small>${h?alamat(h.b,h.j):'Belum punya · pilih rumah dulu (gratis)'}</small></span><em>➜</em></button>
+  <button data-go="lahan" style="--c:#9BD17A"><b>🌱</b><span>Ke Lahan gue<small>Nanem, siram, panen, kandang ayam</small></span><em>➜</em></button>
+  <button data-go="temen" style="--c:#7FC8D8"><b>👥</b><span>Ke Rumah temen<small>Cari nama atau pilih cluster</small></span><em>➜</em></button></div>`);
+ $('pBody').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='kota'){closePanel();keKotaCepat()}else if(g==='rumah'){closePanel();keRumahGue()}else if(g==='lahan'){closePanel();keLahanGue()}else panelTemen()})}
+function panelTemen(cari){panel('👥 KE RUMAH TEMEN',`<div class="cariT"><input id="tCari" placeholder="cari @username temen" value="${cari||''}" autocapitalize="off"><button id="tGo">🔍</button></div><div id="tHasil"></div><div class="small" style="margin:8px 0 4px">Atau pilih cluster:</div><div class="rkList">${RCL.map(([k,nm,c,ic])=>`<button data-cl="${k}" style="--c:${c}"><b>${ic}</b><span>Cluster ${nm}<small>${RJML[k]||0} rumah terisi</small></span><em>➜</em></button>`).join('')}</div><button class="ghost" id="tBalik">⬅ Balik</button>`);
+ const B=$('pBody');B.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>daftarRumah(b.dataset.cl));$('tBalik').onclick=panelPergi;
+ const go=async()=>{const u=$('tCari').value.trim().replace(/^@/,'').toLowerCase();if(!u)return;$('tHasil').innerHTML='<div class="small">Nyari…</div>';await Promise.all(RCL.map(c=>RMH[c[0]]?0:muatRumah(c[0])));
+  const ada=[];for(const [k] of RCL){const I=RMH[k]||{};for(const n in I)if(String(I[n]).toLowerCase().includes(u))ada.push([k,+n,I[n]])}
+  $('tHasil').innerHTML=ada.length?'<div class="rkList">'+ada.slice(0,8).map(([k,n,w])=>`<button data-t="${k}:${n}" style="--c:${RCL[RCI(k)][2]}"><b>🏠</b><span>@${w}<small>${alamat(k,n)}</small></span><em>🚌</em></button>`).join('')+'</div>':'<div class="small">Belum ketemu. Mungkin dia belum pilih rumah.</div>';
+  $('tHasil').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const [k,n]=b.dataset.t.split(':');naikBus(k,{n:+n})})};
+ $('tGo').onclick=go;$('tCari').onkeydown=e=>{if(e.key==='Enter')go()};if(cari)go()}
 // ---------- 📋 daftar rumah ----------
 function senikuCl(){return S&&S.seni&&RCI(S.seni)>0?S.seni:'baru'}
 async function daftarKompleks(){panel('🏘️ KOMPLEKS WARGA','<div class="small">Memuat…</div>');await muatRumahku();const mine=myHouseInfo(),own=senikuCl();
@@ -276,17 +318,17 @@ async function daftarKompleks(){panel('🏘️ KOMPLEKS WARGA','<div class="smal
  <div class="rkList">${RCL.map(([k,nm,c,ic])=>`<button data-cl="${k}" class="${k===own?'own':''}" style="--c:${c}"><b>${ic}</b><span>Cluster ${nm}<small>${RJML[k]||0}/${RMAX} terisi${k===own?' · cluster lo':''}</small></span><em>➜</em></button>`).join('')}</div>
  ${mine?'<button class="pri" id="bKeRumah">🏡 Ke depan rumah gue</button>':''}<button class="ghost" id="bPulangL">🌾 Langsung pulang ke lahan</button>`);
  const B=$('pBody');B.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>daftarRumah(b.dataset.cl));
- if($('bKeRumah'))$('bKeRumah').onclick=()=>naikBus(mine.b,()=>{WAY={ic:'🏠',nm:alamat(mine.b,mine.j),p:[mine.x,mine.z+1.7]};toast('📍 Ikutin panah kuning ke rumah lo')});
+ if($('bKeRumah'))$('bKeRumah').onclick=()=>keRumahGue();
  $('bPulangL').onclick=()=>{closePanel();pindah(pulang,'🏡 Masuk Area Rumah','Lahan lo · pribadi, cuma lo di sini',true)}}
 let RKOS=false;
 async function daftarRumah(cl,pil){if(!RMH[cl]||Date.now()-(RT[cl]||0)>20000){panel('🏘️ CLUSTER '+RCL[RCI(cl)][1],'<div class="small">Memuat daftar rumah…</div>');await muatRumah(cl)}
  const I=RMH[cl]||{},C=RCL[RCI(cl)],own=senikuCl(),mine=myHouseInfo(),isi=Object.keys(I).length;
  let grid='';for(let r=0;r<RBAR;r++){let row='';for(let c=0;c<RKOL;c++){const n=r*RKOL+c;if(n>=RMAX)break;const u=I[n],me=mine&&mine.b===cl&&mine.j===n;if(RKOS&&u&&!me)continue;row+=`<button data-n="${n}" class="rk ${me?'me':u?'isi':'ksg'} ${pil===n?'pil':''}" title="${u?'@'+u:'kosong'}">${me?'⭐':c+1}</button>`}if(row)grid+=`<div class="rkJl"><b>Jalan ${r+1}</b><div>${row}</div></div>`}
  let det='';if(pil!=null){const u=I[pil],me=mine&&mine.b===cl&&mine.j===pil;const bisa=!u&&cl===own&&ME.tok;const biaya=!mine?0:(mine.b==='baru'&&cl!=='baru')?0:RHARGA;
-  det=`<div class="rkDet"><b>🏠 ${alamat(cl,pil)}</b><span>${me?'⭐ Rumah lo':u?'Ditempatin @'+u:'🏷️ Kosong'}</span><div class="rkAk"><button id="rkLiat">📍 Liat rumahnya</button>${bisa?`<button class="pri" id="rkAmbil">🏡 Tempatin${biaya?' · 💰'+biaya:' · gratis'}</button>`:''}</div>${!u&&cl!==own?'<small>Cuma bisa nempatin di Cluster '+RCL[RCI(own)][1]+' (sesuai seni lo).</small>':''}${!ME.tok?'<small>Mode demo nggak bisa punya rumah.</small>':''}</div>`}
+  det=`<div class="rkDet"><b>🏠 ${alamat(cl,pil)}</b><span>${me?'⭐ Rumah lo':u?'Ditempatin @'+u:'🏷️ Kosong'}</span><div class="rkAk"><button id="rkLiat">🚌 Ke rumah ini</button>${bisa?`<button class="pri" id="rkAmbil">🏡 Tempatin${biaya?' · 💰'+biaya:' · gratis'}</button>`:''}</div>${!u&&cl!==own?'<small>Cuma bisa nempatin di Cluster '+RCL[RCI(own)][1]+' (sesuai seni lo).</small>':''}${!ME.tok?'<small>Mode demo nggak bisa punya rumah.</small>':''}</div>`}
  panel('🏘️ CLUSTER '+C[1],`<div class="rkHead"><span>${C[3]} ${isi}/${RMAX} terisi · ${RMAX-isi} kosong</span><label><input type="checkbox" id="rkKos" ${RKOS?'checked':''}> Kosong aja</label></div><div class="rkLeg"><i class="ksg"></i>Kosong <i class="isi"></i>Terisi <i class="me"></i>Rumah lo</div>${det}<div class="rkGrid">${grid||'<div class="small">Penuh!</div>'}</div><button class="ghost" id="rkBalik">⬅ Semua cluster</button>`);
  const B=$('pBody');B.querySelectorAll('.rk').forEach(b=>b.onclick=()=>daftarRumah(cl,+b.dataset.n));$('rkKos').onchange=e=>{RKOS=e.target.checked;daftarRumah(cl,pil)};$('rkBalik').onclick=daftarKompleks;
- if($('rkLiat'))$('rkLiat').onclick=()=>{closePanel();const h=rumahPos(cl,pil),w=()=>{WAY={ic:'🏠',nm:alamat(cl,pil),p:[h.x,h.z+1.7]};toast('📍 Ikutin panah kuning ke '+alamat(cl,pil))};if(distrikDi(P.x,P.z)===RCI(cl)||zonaNow()!=='kota'||TOKO||INSIDE)w();else naikBus(cl,w)};
+ if($('rkLiat'))$('rkLiat').onclick=()=>{closePanel();const h=rumahPos(cl,pil);if(distrikDi(P.x,P.z)===RCI(cl)&&Math.hypot(h.x-P.x,h.z-P.z)<30){WAY={ic:'🏠',nm:alamat(cl,pil),p:[h.x,h.z+1.7]};toast('📍 Ikutin panah kuning ke '+alamat(cl,pil))}else naikBus(cl,{n:pil})};
  if($('rkAmbil'))$('rkAmbil').onclick=()=>ambilRumah(cl,pil)}
 async function ambilRumah(cl,n){const mine=myHouseInfo();const biaya=!mine?0:(mine.b==='baru'&&cl!=='baru')?0:RHARGA;if(S.money<biaya)return toast('💰 Pindah rumah butuh '+biaya+' koin. Koin lo '+S.money+'.');
  if(biaya&&!confirm('Pindah ke '+alamat(cl,n)+'? Bayar 💰'+biaya+'. Rumah lama dilepas.'))return;$('rkAmbil').disabled=true;saveServer&&saveServer();
@@ -484,7 +526,7 @@ addEventListener('keyup',e=>KEY.delete(e.key.toLowerCase()));
  j.addEventListener('pointerdown',e=>{id=e.pointerId;const b=j.getBoundingClientRect();c=[b.left+b.width/2,b.top+b.height/2];j.setPointerCapture(id);mv(e)});
  const mv=e=>{if(e.pointerId!==id)return;let dx=e.clientX-c[0],dy=e.clientY-c[1];const l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l}kn.style.transform=`translate(${dx}px,${dy}px)`;JOY=[dx/R,dy/R]};
  j.addEventListener('pointermove',mv);const up=e=>{if(e.pointerId!==id)return;id=null;JOY=[0,0];kn.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)}
-$('bPakai').onclick=()=>{if(UI.dlg)return dlgNext();if(!UI.busy)usePakai()};$('bAlat').onclick=()=>{if(!UI.busy)nextTool()};$('bTas').onclick=()=>{if(!UI.busy)openTas()};
+$('bPakai').onclick=()=>{if(UI.dlg)return dlgNext();if(!UI.busy)usePakai()};$('bAlat').onclick=()=>{if(!UI.busy)nextTool()};$('bTas').onclick=()=>{if(!UI.busy)openTas()};$('bPergi').onclick=()=>{try{localStorage.pergiOk=1}catch(e){}$('bPergi').classList.remove('nyala');if(!UI.busy&&S)panelPergi()};try{if(!localStorage.pergiOk)$('bPergi').classList.add('nyala')}catch(e){}
 $('dlg').onclick=()=>dlgNext();
 $('bMute').onclick=()=>{audioOn();setMute(!MUTE)};
 $('vLike').onclick=()=>sukaLahan();
@@ -1633,7 +1675,7 @@ function stepIsi(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=no
  fxStep(dt);if(SHAKE>.01){cam.tx+=(Math.random()-.5)*SHAKE;cam.tz+=(Math.random()-.5)*SHAKE;SHAKE*=.82}
  if(S){festStep(dt);tombolSeni();portalStep();zonaStep();miniStep(dt);bubbleStep();hotbarStep();logStep(dt);evStep(dt);ngamenStep(dt,performance.now()/1000);busStep(dt);if(TOKO==='kandang')ayamStep(dt);casStep();tidurJaga(dt);lukisStep();bidikStep(dt);dengarNgamen(dt);hintStep(dt);if(AJAK.length&&!UI.busy)tampilAjak();netStep(dt);cekFestival();cekVisit();babStep(dt);jalanStep(dt);misiT+=dt;if(misiT>30){misiT=0;cekMisi()}kolT+=dt;if(kolT>120){kolT=0;koleksi()}}
  if(camBelakang()&&Math.hypot(P.vx,P.vz)>.1){let d=(P.yaw+Math.PI)-cam.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));cam.yaw+=d*(1-Math.exp(-dt*2.6))}
- if(S){const k=1-Math.exp(-dt*(INTRO?(INTRO.k||1.2):6));const fx=INTRO?INTRO.x:P.x,fz=INTRO?INTRO.z:P.z+.4;cam.tx+=(fx-cam.tx)*k;cam.tz+=(fz-cam.tz)*k;render(t)}
+ if(S){const k=BUS?1:1-Math.exp(-dt*(INTRO?(INTRO.k||1.2):6));const fx=INTRO?INTRO.x:P.x,fz=INTRO?INTRO.z:P.z+.4;cam.tx+=(fx-cam.tx)*k;cam.tz+=(fz-cam.tz)*k;render(t)}
  music(t);
  requestAnimationFrame(step)}
 const SOLID=[[HOUSE.x,HOUSE.z,HOUSE.w,HOUSE.d],[SHOP.studio.x,SHOP.studio.z,SHOP.studio.w,SHOP.studio.d],[SHOP.benih.x,SHOP.benih.z,5,4],[SHOP.roti.x,SHOP.roti.z,5,4],[BOXP[0],BOXP[1],1.1,.8],[LAPAK[0],LAPAK[1],1.3,.5],[TUGU[0],TUGU[1],.9,.9],[PLAZA[0],PLAZA[1],2.4,2.4],[CHAIR[0],CHAIR[1],.9,.8],...KSLOT.map(h=>[h.x,h.z,2.6,2.2]),...KSLOT.flatMap(h=>[[h.x-3.2,h.z+1.9,.25,1.5],[h.x+3.2,h.z+1.9,.25,1.5]]),...Object.values(PAPAN).map(([x,z])=>[x,z,1.5,.3])];
@@ -1728,7 +1770,7 @@ addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});addEvent
 $('load').classList.add('hide');
 // pratinjau cepat: ?tamu=1
 if(new URLSearchParams(location.search).get('tamu'))$('gTamu').click();
-window.__G={masukToko,OTH,PR,cam,tidurAnim,tidur:()=>TIDUR,SK,muatSeniKota,mulaiMural,pasangKriya,mulaiLukis,panelLayar,get S(){return S},get ME(){return ME},free,P,TUT,useAksi,usePakai,dlgNext,sleep,UI,isiFrame,project};
+window.__G={naikBus,panelPergi,get BUS(){return BUS},masukToko,OTH,PR,cam,tidurAnim,tidur:()=>TIDUR,SK,muatSeniKota,mulaiMural,pasangKriya,mulaiLukis,panelLayar,get S(){return S},get ME(){return ME},free,P,TUT,useAksi,usePakai,dlgNext,sleep,UI,isiFrame,project};
 requestAnimationFrame(step);
 })();
 
