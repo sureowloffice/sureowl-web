@@ -750,6 +750,51 @@ SHOTS['distrik-musik']={f:u=>({yaw:.45+L(-.1,.1,u),pitch:.5,dist:L(32,24,E(u)),t
  const t2=kk('ting2',1.1);
  T0('s10-cta',u=>({yaw:L(.05,-.05,u),pitch:L(.1,.16,u),dist:L(5.0,7.5,sm(u)),tx:SX,ty:L(1.6,2.4,u),tz:SZ+4.2}),{props:GR.concat([STG({lit:.075,ting:t2,glow:1})]),ppl:[BIMA({x:SX+1.6,z:SZ+3.2,ges:'diam',ex:'senyum',bb:null})]},PR('s10-cta',[[0,SX-.6,SZ+4.6,0,0]]),NIGHT);
  }
+ {// ===== DI KOTA SENI #3: PASUKAN SENI =====
+ const KP=path.join(__dirname,'data/ks3_kf.json');const KK=fs.existsSync(KP)?JSON.parse(fs.readFileSync(KP,'utf8')):{};const kk=(n,d)=>KK[n]!=null?KK[n]:d;
+ const sm=q=>{q=Math.max(0,Math.min(1,q));return q*q*(3-2*q)};
+ const SX=-96,SZ=-27;
+ const GR=[{type:'blok',x:SX,z:SZ+5,w:22,h:.03,d:16,c:'#5E8F4E'},{type:'blok',x:SX,z:SZ+6,w:3,h:.035,d:14,c:'#CDBB98'},
+  {type:'pohon',x:SX-9,z:SZ+1,c:'#43A047'},{type:'pohon',x:SX+9,z:SZ+1,c:'#66BB6A'},{type:'pohon',x:SX-8,z:SZ+9,c:'#FF8FB1'},{type:'pohon',x:SX+8.5,z:SZ+9.5,c:'#FFB74D'},
+  {type:'bangku',x:SX-3.2,z:SZ+7.5,ry:0},{type:'bangku',x:SX+3.4,z:SZ+7.8,ry:0}];
+ const STG=o=>Object.assign({type:'panggungfest',x:SX,z:SZ,ry:0,lit:.07},o||{});
+ const OFF=PR('x',[[0,-95,-60,0,0]]);
+ const RU2=Object.assign({},CBT,{cl:(CBT.cl||[]).concat([[SX,SZ+3,13],[SX+12,SZ+1,5],[SX-12,SZ+1,5]])});
+ const DUSK={jam:18.6,ruin:RU2},NIGHT={jam:21.2,ruin:RU2};
+ const GES={mic:'mic',gitar:'gitar',biola:'biola',stik:'drum',kamera:'kamera',kuas:'kasih',selendang:'tari'};
+ const W=(i,x,z,yaw,hold,o)=>Object.assign({i,x,z,yaw,hold,ges:hold?(GES[hold]||'diam'):'diam',ex:'senyum'},o||{});
+ const PX=SX-1.2,PZ=SZ+5.2;
+ // 1 HOOK: President kaget -> senyum, dekat
+ const hk=kk('hlihat',1.6);
+ T0('p3-hook',u=>({yaw:L(.25,.08,u),pitch:.06,dist:L(2.3,1.85,sm(u)),tx:PX,ty:1.25,tz:PZ}),{props:GR.concat([STG({lit:.08})])},PR('p3-hook',[[0,PX,PZ,0,0]],{ex:[[0,'kaget'],[hk,'semangat']],ges:[[0,'angkat'],[hk,'tunjuk']]}),DUSK);
+ // 2 ANGKA: lampu-lampu nyala satu-satu (papan overlay)
+ const TG=kk('tings',[1.0,1.6,2.2,2.8,3.4]);
+ T0('p3-angka',u=>({yaw:L(.3,-.1,u),pitch:L(.1,.18,u),dist:L(7,9,sm(u)),tx:SX,ty:L(4.6,4.0,u),tz:SZ+2}),{props:GR.concat([STG({lit:[[0,.07],[TG[TG.length-1],.12]],ting:TG[0],glow:1})])},OFF,NIGHT);
+ // 3 MAKASIH: warga baru jalan masuk, nama di atas kepala; President tepuk
+ const NM=['@ylarfhh','@pungzz7','@_fdliiiii09','@iits.alip','@gholib.aja12'];const HD=['kamera','gitar','kuas','mic','stik'];
+ const NEWW=NM.map((n,k)=>W(400+k,SX-4.0+k*1.9,SZ+20,Math.PI,HD[k],{to:[SX-3.8+k*1.9,SZ+11.5],tw:.2+k*.7,dw:4.6,ges:'diam',ex:'senyum',bb:null}));
+ const MORE=[0,1,2,3,4,5].map(k=>W(420+k,SX-5+k*2,SZ+24,Math.PI,['biola','selendang',null,'kamera','gitar',null][k],{to:[SX-4.6+k*1.9,SZ+14],tw:2.5+k*.55,dw:4.2,ges:'diam',ex:'senyum'}));
+ const tx3=kk('tepuk',3.0);
+ T0('p3-makasih',u=>({yaw:L(Math.PI+.3,Math.PI+.18,u),pitch:L(.1,.14,u),dist:L(7.5,6.6,sm(u)),tx:SX,ty:1.3,tz:SZ+12.5}),{props:GR.concat([STG({lit:.12})]),ppl:NEWW.concat(MORE)},PR('p3-makasih',[[0,SX+2.4,SZ+8.6,Math.PI-.5,0]],{ex:[[0,'senyum'],[tx3,'haru']],ges:[[0,'angkat'],[tx3,'tepuk']]}),DUSK);
+ // 3b RESMI: President terharu, tepuk tangan, close
+ T0('p3-resmi',u=>({yaw:L(.22,.08,u),pitch:.06,dist:L(2.5,2.0,sm(u)),tx:PX,ty:1.25,tz:PZ}),{props:GR.concat([STG({lit:.12})])},PR('p3-resmi',[[0,PX,PZ,0,0]],{ex:[[0,'haru'],[kk('rresmi',1.2),'senyum']],ges:[[0,'tepuk'],[kk('rresmi',1.2),'dada']]}),DUSK);
+ // 4 JAUH: kamera mundur, kota sepi, panggung gelap
+ const FEW=[W(430,SX-3.6,SZ+7.6,Math.PI,'kamera',{ges:'diam',ex:'netral'}),W(431,SX-2,SZ+7.6,Math.PI,'gitar',{ges:'diam',ex:'netral'}),W(432,SX+1.4,SZ+7.8,Math.PI,'mic',{ges:'diam',ex:'netral'}),W(433,SX+3,SZ+8.2,Math.PI,null,{ges:'diam',ex:'netral'})];
+ T0('p3-jauh',u=>({yaw:L(-.1,-.32,sm(u)),pitch:L(.2,.5,sm(u)),dist:L(9,20,sm(u)),tx:SX,ty:1.0,tz:SZ+5}),{props:GR.concat([STG({lit:.12})]),ppl:FEW},OFF,NIGHT);
+ // 5 SERIUS: President sedih close
+ T0('p3-serius',u=>({yaw:L(-.2,.0,u),pitch:.06,dist:L(2.4,1.95,sm(u)),tx:PX,ty:1.25,tz:PZ}),{props:GR.concat([STG({lit:.12})]),ppl:FEW},PR('p3-serius',[[0,PX,PZ,0,0]],{ex:[[0,'lemas'],[kk('sbaru',2.6),'sedih']],ges:[[0,'diam'],[kk('sbaru',2.6),'dagu']]}),NIGHT);
+ // 6 PASUKAN: President nunjuk kamera, semangat
+ T0('p3-pasukan',u=>({yaw:L(.1,0,u),pitch:.05,dist:L(2.6,1.7,sm(u)),tx:PX,ty:1.25,tz:PZ}),{props:GR.concat([STG({lit:.12})])},PR('p3-pasukan',[[0,PX,PZ,0,0]],{ex:[[0,'semangat']],ges:[[0,'tunjuk'],[1.4,'angkat']]}),NIGHT);
+ // 7 BARISAN: pasukan seni datang bawa alat, bangun kota bareng
+ const ARMY=[];for(let k=0;k<30;k++){const row=Math.floor(k/6),col=k%6;const H=['gitar','kuas','kamera','mic','stik','selendang','biola'][k%7];ARMY.push(W(450+k,SX-4.2+col*1.7,SZ+22+row*1.6,Math.PI,H,{to:[SX-4.2+col*1.7,SZ+6.8+row*1.5],tw:.1+row*.35,dw:3.4,ges:'diam',ex:'semangat'}))}
+ T0('p3-barisan',u=>({yaw:L(Math.PI+.35,Math.PI+.2,u),pitch:L(.28,.34,u),dist:L(11,12.5,sm(u)),tx:SX,ty:1.2,tz:SZ+15}),{props:GR.concat([STG({lit:.12}),{type:'muraltembok',x:SX+12.5,z:SZ+.6,ry:0,prog:[.5,4]}]),ppl:ARMY},OFF,NIGHT);
+ // 8 BARENG: semua di depan panggung, lampu nyala sebentar lalu gelap lagi
+ const CROWD=[];for(let k=0;k<30;k++){const row=Math.floor(k/9),col=k%9;const H=['mic','kamera','biola','kuas','selendang','stik','gitar',null][k%8];CROWD.push(W(500+k,SX-5.6+col*1.4+(row%2)*.7,SZ+5.4+row*1.5,Math.PI+((col-4)*.04),H,{ges:k%3?'tepuk':(H?GES[H]:'tepuk'),ex:'semangat',hop:k%2}))}
+ const on=kk('on',.5),off=kk('off',2.6);
+ T0('p3-bareng',u=>({yaw:L(.2,-.15,u),pitch:L(.14,.2,u),dist:L(11,14,sm(u)),tx:SX,ty:L(3.2,2.8,u),tz:SZ+4}),{props:GR.concat([STG({lit:[[0,.12],[on,1],[off,1],[off+.2,.12]],fw:[on+.2,on+1.0]})]),ppl:CROWD},OFF,NIGHT);
+ // 9 CTA: President senyum, angkat tangan, panggung gelap di belakang
+ T0('p3-cta',u=>({yaw:L(.08,-.05,u),pitch:L(.08,.14,u),dist:L(3.2,5.6,sm(u)),tx:PX+.4,ty:L(1.3,1.9,u),tz:PZ}),{props:GR.concat([STG({lit:.12,ting:kk('ting3',1.5),glow:1})]),ppl:FEW},PR('p3-cta',[[0,PX,PZ,0,0]],{ex:[[0,'senyum'],[kk('cfollow',6),'semangat']],ges:[[0,'angkat'],[kk('ckirim',3),'kasih'],[kk('cfollow',6),'tunjuk']]}),NIGHT);
+ }
   T0('s2-jejak',u=>({yaw:.2,pitch:L(.55,.42,u),dist:L(3.4,4.6,E(u)),tx:-75,ty:0,tz:L(-70.5,-71.5,u)}),{night:1,props:[{type:'tepung',x:-75,z:-70,ry:.3,n:12}],ppl:[{owl:1,x:-76.5,z:-75.6,to:[-77.4,-77.8],tw:1.0,dw:1.6,yaw:-2.8,sc:.38}]},null,{jam:22});
   T0('t-bungkuk',u=>({yaw:1.9,pitch:.08,dist:4.2,tx:-83.8,ty:.5,tz:-41.4}),K3(60,{ppl:[0,1,2,3].map(k=>({i:120+k,x:-85.2+k*.8,z:-41.4,yaw:.3,bend:.3,ges:'pinggang',ex:'sakit'}))}));
   T0('t-saklar',u=>({yaw:1.25,pitch:.04,dist:L(2.2,1.8,u),tx:-69.95,ty:.72,tz:-62.25}),{props:[{type:'saklar',x:-70,z:-62.6}]},PR('x',[[0,-69.95,-61.95,HS,0]],{ges:[[0,'pencet']],ex:[[0,'bingung']]}));
