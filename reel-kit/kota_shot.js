@@ -778,6 +778,18 @@ SHOTS['distrik-musik']={f:u=>({yaw:.45+L(-.1,.1,u),pitch:.5,dist:L(32,24,E(u)),t
  T0('p3-makasih',u=>({yaw:L(Math.PI+.3,Math.PI+.18,u),pitch:L(.1,.14,u),dist:L(7.5,6.6,sm(u)),tx:SX,ty:1.3,tz:SZ+12.5}),{props:GR.concat([STG({lit:.12})]),ppl:NEWW.concat(MORE)},PR('p3-makasih',[[0,SX+2.4,SZ+8.6,Math.PI-.5,0]],{ex:[[0,'senyum'],[tx3,'haru']],ges:[[0,'angkat'],[tx3,'tepuk']]}),DUSK);
  // 3b RESMI: President terharu, tepuk tangan, close
  T0('p3-resmi',u=>({yaw:L(.22,.08,u),pitch:.06,dist:L(2.5,2.0,sm(u)),tx:PX,ty:1.25,tz:PZ}),{props:GR.concat([STG({lit:.12})])},PR('p3-resmi',[[0,PX,PZ,0,0]],{ex:[[0,'haru'],[kk('rresmi',1.2),'senyum']],ges:[[0,'tepuk'],[kk('rresmi',1.2),'dada']]}),DUSK);
+ // ===== v2: aksi warga bertambah =====
+ const GZ=SZ+19;const GATE=[{type:'papanks',x:SX,z:GZ+.2,ry:Math.PI,full:1},
+  {type:'blok',x:SX,z:GZ+6,w:4.4,h:.035,d:16,c:'#CDBB98'},{type:'pohon',x:SX-5,z:GZ-1,c:'#FF8FB1'},{type:'pohon',x:SX+5,z:GZ-1.5,c:'#43A047'}];
+ const HOLDS=['gitar','kuas','kamera','mic','stik','selendang','biola',null];const COLS=['#E53935','#1E88E5','#18C77A','#FF9800','#7E4BE0','#FF5FA2','#00ACC1','#FDD835'];
+ const STREAM=(n,t0,gap,dw,i0)=>{const a=[];for(let k=0;k<n;k++){const lane=(k%4)-1.5;const H=HOLDS[k%8];a.push(W(i0+k,SX+lane*1.0,GZ+12+(k%3)*.6,Math.PI,H,{col:COLS[k%8],to:[SX+lane*1.6+((k*37)%9-4)*.35,GZ-6-((k*53)%7)],tw:t0+k*gap,dw,ges:'diam',ex:'semangat',hop:k%2}))}return a};
+ T0('p3-hook0',u=>({yaw:L(Math.PI+.35,Math.PI+.15,u),pitch:L(-.02,.06,u),dist:L(7.5,6.2,sm(u)),tx:SX,ty:L(1.8,2.2,u),tz:GZ}),{props:GR.concat(GATE,[STG({lit:.1})]),ppl:STREAM(26,0,.09,2.2,600)},OFF,DUSK);
+ const gs=kk('gstart',2.6);
+ T0('p3-gerbang',u=>({yaw:L(Math.PI+.12,Math.PI-.1,u),pitch:L(.1,.16,u),dist:L(10.5,9.2,sm(u)),tx:SX,ty:L(2.4,2.2,u),tz:GZ+1}),{props:GR.concat(GATE,[STG({lit:.1})]),ppl:[W(640,SX-2.2,GZ-3,Math.PI,'kamera',{ges:'diam',ex:'netral'}),W(641,SX+2.4,GZ-4,Math.PI,null,{ges:'diam',ex:'netral'})].concat(STREAM(34,gs,.075,2.4,650))},OFF,DUSK);
+ // close-up warga baru (nama di overlay)
+ const NC=[['gitar','#E53935','tari'],['kamera','#1E88E5','kamera'],['kuas','#18C77A','kasih'],['mic','#FF9800','mic'],['stik','#7E4BE0','drum']];
+ NC.forEach(([h,c,g],k)=>{const zx=SX-1+k*.5;T0('p3-n'+(k+1),u=>({yaw:L((k%2?-.35:.35),(k%2?-.2:.2),u),pitch:.05,dist:L(2.3,1.9,sm(u)),tx:zx,ty:1.0,tz:GZ-5}),{props:GR.concat(GATE,[STG({lit:.1})]),ppl:[W(700+k,zx,GZ-5,0,h,{col:c,ges:'angkat',ex:'semangat',spk:[.15],hop:1}),W(710+k,zx+1.6,GZ-3.5,0,HOLDS[(k+3)%8],{col:COLS[(k+4)%8],ges:'tepuk',ex:'senyum'})]},OFF,DUSK)});
+ T0('p3-semua',u=>({yaw:L(Math.PI+.2,Math.PI+.05,u),pitch:L(.14,.2,u),dist:L(8.5,10,sm(u)),tx:SX,ty:1.4,tz:GZ-5}),{props:GR.concat(GATE,[STG({lit:.1})]),ppl:STREAM(34,-10,0,1,650).map((p,k)=>Object.assign(p,{ges:k%3?'tepuk':'angkat',ex:'senyum'}))},OFF,DUSK);
  // 4 JAUH: kamera mundur, kota sepi, panggung gelap
  const FEW=[W(430,SX-3.6,SZ+7.6,Math.PI,'kamera',{ges:'diam',ex:'netral'}),W(431,SX-2,SZ+7.6,Math.PI,'gitar',{ges:'diam',ex:'netral'}),W(432,SX+1.4,SZ+7.8,Math.PI,'mic',{ges:'diam',ex:'netral'}),W(433,SX+3,SZ+8.2,Math.PI,null,{ges:'diam',ex:'netral'})];
  T0('p3-jauh',u=>({yaw:L(-.1,-.32,sm(u)),pitch:L(.2,.5,sm(u)),dist:L(9,20,sm(u)),tx:SX,ty:1.0,tz:SZ+5}),{props:GR.concat([STG({lit:.12})]),ppl:FEW},OFF,NIGHT);

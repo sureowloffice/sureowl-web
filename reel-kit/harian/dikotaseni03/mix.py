@@ -31,8 +31,11 @@ def steps(dd):
 for n,(a,b) in S.items():
     if a>0:put(swoosh(),a-.25,.3)
 put(ting(),EV['p4'],.7);put(cheer(2.5),EV['p4']+.1,.35)
-for k in [0.4,0.8,1.2]:put(pop(),EV['p4']+k,.4)
-for k in range(5):put(pop(),EV['p7']+.35+k*.45 if k==0 else EV['p8']+(k-1)*.45,.5)
+t0,t1=EV['p3'],EV['p4']+.6
+for n in range(34):put(pop(),t0+(t1-t0)*(n+1)/34,.32)
+put(steps(3.2),0,.35);put(cheer(3.0),.2,.25);put(steps(5.0),A('p3-gerbang')+2.6,.3);put(steps(3.6),A('p3-makasih'),.3)
+for k in ['p3-n1','p3-n2','p3-n3','p3-n4','p3-n5']:put(ting(),A(k)+.05,.45)
+put(cheer(2.0),A('p3-semua'),.35)
 put(stampS(),EV['p13']-.1,.6);put(boom(),EV['p16']-.1,.5)
 put(boom(),EV['p17']+.3,.7);put(steps(A('p3-bareng')-A('p3-barisan')),A('p3-barisan'),.25)
 put(cheer(2.5),A('p3-bareng')+.35,.4);put(ting(),A('p3-bareng')+.35,.5)
