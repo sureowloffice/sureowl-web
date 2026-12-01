@@ -407,3 +407,9 @@ body.ovr #kanan{display:none!important}
 .rkDet{background:#FFF3C4;border:2.5px solid var(--ink);border-radius:12px;padding:8px 10px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px}.rkDet b{font:900 14px Inter}.rkDet span{font:700 12px Inter}.rkDet small{font:600 11px Inter;opacity:.8}
 .rkAk{display:flex;gap:6px}.rkAk button{flex:1;border:2px solid var(--ink);border-radius:10px;background:#fff;font:800 12px Inter;padding:8px 6px}.rkAk button.pri{background:#7CC36A}
 .tag.home.me{background:#FFD23F}
+
+#ctl #bPergi{position:absolute;right:20px;bottom:186px;background:#FFD23F;border:3px solid #2B1D0E;box-shadow:0 3px 0 #2B1D0E}#ctl #bPergi.nyala{animation:pergiNyala 2.4s ease-in-out infinite}
+@keyframes pergiNyala{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+body.naikbus #ctl #bPergi,body.ovr #ctl #bPergi{display:none}
+.rkList.pergi button{padding:12px 12px}.rkList.pergi button b{font-size:28px}
+.cariT{display:flex;gap:6px}.cariT input{flex:1;min-width:0;padding:10px;border:2px solid #2B1D0E;border-radius:10px;font:700 14px Inter;background:#FFFDF6}.cariT button{width:46px;border:2px solid #2B1D0E;border-radius:10px;background:#FFD23F;font-size:18px}
