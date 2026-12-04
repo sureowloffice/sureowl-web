@@ -187,7 +187,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#BFE3FF;font-family:In
 #hotbar button.on{background:var(--emas);transform:translateY(-4px);box-shadow:0 5px 0 var(--ink)}
 #hotbar button em{position:absolute;right:-5px;top:-6px;background:#2E7D32;color:#fff;font:800 9px Inter;font-style:normal;border-radius:8px;padding:1px 4px;border:2px solid var(--ink)}
 #hotbar i{flex:none;width:3px;background:var(--ink);border-radius:2px;opacity:.3;margin:6px 2px}
-#ctl #bBenih{display:none!important}
+
 /* roda: tombol batal */
 #roda .rpus{width:58px!important;height:58px!important;opacity:1!important;background:#fff!important;font-size:20px!important;flex-direction:column;line-height:1}
 #roda .rpus small{font:800 9px Inter}
@@ -452,3 +452,5 @@ body.baru #bKam,body.baru #miniBox,body.baru #bEmo,body.baru #bTas,body.baru #bP
 #hotbar{bottom:calc(252px + env(safe-area-inset-bottom))!important}
 .galOrg{background:#F3EBFF;border:2px solid #2B1D0E;border-radius:12px;padding:8px;margin:8px 0}.galOrg>div{display:flex;gap:6px;margin:6px 0}.galOrg span{flex:1;background:#fff;border:2px solid #E3D3B0;border-radius:10px;text-align:center;font-size:24px;padding:4px}.galOrg span small{display:block;font:700 10px Inter}.galOrg button{width:100%;padding:8px;border:2px solid #2B1D0E;border-radius:10px;background:#FF8FB1;font:800 13px Inter}
 .row.pes.ok{opacity:.6}.row.pes .sel{font:800 12px Inter;color:#2E7D32}
+#ctl #bBenih{right:112px!important;bottom:150px!important}
+.row.pes button.blm{background:#EEE}
