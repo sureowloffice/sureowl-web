@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#F4E9D2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Bangers&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/main/game.css?v=40">
+<link rel="stylesheet" href="/main/game.css?v=41">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -28,7 +28,7 @@
 </div>
 
 <!-- kontrol -->
-<div id="chatLog" class="hide"></div><div id="hotbar" class="hide"></div><div id="seniBar" class="hide"></div>
+<div id="aktivBar" class="hide"></div><div id="chatLog" class="hide"></div><div id="hotbar" class="hide"></div><div id="seniBar" class="hide"></div>
 <div id="lukisCard" class="hide"><div id="lukisPrev"></div><div class="lk"><b>🎨 Ngelukis… <span id="lukisPct">0%</span></b><button id="bLukisBatal">✕ Berhenti</button></div></div>
 <div id="muralUI" class="hide"><div class="mwrap"><div class="mtop"><b>✏️ Tembok Mural</b><small>Gambar pakai jari. Mural lama bisa lo timpa atau tambahin.</small></div><canvas id="mCv" width="320" height="228"></canvas><div class="mwarna" id="mWarna"></div><div class="mbar"><button id="mUkuran">✏️ Sedang</button><button id="mUndo">↶ Undo</button><button id="mBatal">Batal</button><button id="mSimpan" class="pri">✅ Selesai</button></div><small class="mhint">Pakai 1 bambu + 2 pewarna</small></div></div>
   <div id="bidik" class="hide"><i class="sd a"></i><i class="sd b"></i><i class="sd c"></i><i class="sd d"></i><i class="cross"></i><div id="bdInfo"></div></div><div id="flash"></div>
@@ -55,11 +55,13 @@
   <div id="gBox">
     <div class="logo">KOTA SENI</div>
     <div class="sub">Lahanku</div>
-    <div id="gMsg" class="say"><b>President:</b> Lo udah jadi warga? Tulis username IG lo, gue cek di Buku Warga.</div>
+    <div id="gMsg" class="say"><b>President:</b> Selamat datang di Kota Seni! Langsung main aja, daftarnya belakangan.</div>
     <div id="gStep1">
+      <button id="gTamu" class="pri gMain">🎮 LANGSUNG MAIN</button>
+      <div class="small" style="text-align:center;margin:-4px 0 10px">Gratis, tanpa daftar. Progres bisa disimpen nanti.</div>
+      <div class="gAtau">— udah punya akun? —</div>
       <div class="inp"><span>@</span><input id="gUser" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username Instagram"></div>
-      <button id="gCek" class="pri">Cek namaku</button>
-      <button id="gTamu" class="ghost">🎮 Coba demo dulu (3 hari, tanpa akun)</button>
+      <button id="gCek" class="ghost">Masuk pakai IG</button>
     </div>
     <div id="gStep2" class="hide">
       <div id="gPinMsg" class="small"></div>
@@ -83,7 +85,7 @@
       <button id="gCekLagi" class="pri">Udah DM, cek lagi</button>
       <button id="gTamu2" class="ghost" onclick="document.getElementById('gTamu').click()">🎮 Coba demo dulu sambil nunggu</button>
     </div>
-    <div class="foot">1 akun Instagram = 1 warga. <b>Wajib follow @viralindongid</b>, terus DM kodenya. Belum follow? Coba demo dulu.</div>
+    <div class="foot">Akun asli: 1 Instagram = 1 warga, <b>wajib follow @viralindongid</b>. Progres demo ikut kebawa pas daftar.</div>
   </div>
 </div>
 <!-- pembuka kilas balik -->
@@ -93,7 +95,7 @@
 <script>
 // Muat mesin yang sama dengan video reel, lalu tambal (bola halus, wajah & tangan versi film).
 (async()=>{
-  const V='?v=40';window.__V=40;
+  const V='?v=41';window.__V=41;
   const get=u=>fetch(u+V).then(r=>{if(!r.ok)throw new Error(u);return r.text()});
   const run=src=>{const s=document.createElement('script');s.textContent=src;document.body.appendChild(s)};
   let eng=await get('/engine.js');

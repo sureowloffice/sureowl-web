@@ -467,3 +467,5 @@ body.baru #bKam,body.baru #miniBox,body.baru #bEmo,body.baru #bTas,body.baru #bP
 #mgTap:active{transform:translateY(3px);box-shadow:0 1px 0 #2B1D0E}
 body.pandu #babCard{display:none!important}#tutCard .tcGo{font:800 10px Inter;color:#6A4C93;margin-top:4px}#tutCard{cursor:pointer}
 #tutCard{pointer-events:auto!important}
+#aktivBar{position:absolute;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));max-width:62vw;background:rgba(43,29,14,.78);color:#FFF6E0;border-radius:14px;padding:5px 11px;font:600 11px/1.35 Inter;text-align:center;pointer-events:none;z-index:4}#aktivBar b{color:#FFD23F}#aktivBar i{opacity:.6;font-style:normal;font-size:10px}#aktivBar.anim{animation:aktivIn .4s ease}@keyframes aktivIn{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}body.baru #aktivBar{display:none!important}
+.gMain{font-size:20px!important;padding:16px!important;letter-spacing:1px}.gAtau{text-align:center;font:700 11px Inter;color:#8A7356;margin:6px 0}
