@@ -165,8 +165,8 @@ function world(t){
 
 // ================== mascot (Wali Kota) ==================
 let SASH_TX=null;function sashTex(){if(!SASH_TX)SASH_TX=texFromCanvas(signCanvas(1024,200,(x,w,h)=>{x.fillStyle='#FFFFFF';x.fillRect(0,0,w,h);x.fillStyle='#4A1BC2';x.textAlign='center';x.textBaseline='middle';x.font='900 150px "Inter",sans-serif';x.fillText('WALI KOTA',w/2,h/2+6)}));return SASH_TX}
-function mascot(pos,yaw,t,o={}){ // o: wave(0..1), hop, squash, look
-  const sq=o.squash||0;const by=pos[1];const base=M.chain(M.T(pos[0],by,pos[2]),M.RY(yaw));
+function mascot(pos,yaw,t,o={}){ // o: wave(0..1), hop, squash, look, s (skala)
+  const sq=o.squash||0;const by=pos[1];const base=o.s?M.chain(M.T(pos[0],by,pos[2]),M.RY(yaw),M.S(o.s,o.s,o.s)):M.chain(M.T(pos[0],by,pos[2]),M.RY(yaw));
   const sY=1-sq*0.25,sX=1+sq*0.18;
   const W=m=>M.mul(base,m);
   // feet
