@@ -832,7 +832,7 @@ const TUT={s:0,
    say(['Ini benih ajaib dari gue: langsung mateng! ✨','Biasanya wortel butuh beberapa hari, dan harus disiram TIAP HARI. Sekarang panen dulu!'])}
   else if(s==5&&e=='panen'&&done()){S.tut=6;hud();say(['Mantap! Sekarang masukin wortelnya ke KOTAK JUAL di depan rumah lo.'])}
   else if(s==6&&e=='jual'){const v=payBin();S.money+=100;S.tut=99;hud();sfx('koin');coinFly&&coinFly(50);save();try{delete localStorage.pergiOk;$('bPergi').classList.add('nyala')}catch(e){}
-   say(['Beres! Lo dapet 💰'+(v+100)+' (hasil jual + bonus warga baru).','Tiap hari: siram tanaman, panen, jual. Makin rajin, makin kaya.','Habis ini ikutin kartu PANDUAN di kanan atas ya. Langkah pertama: ke kota, lempar koin di air mancur!'],null,()=>{PNPC.tx=PLAZA[0]-1.2;PNPC.tz=PLAZA[1]+1.6;S.pandu=0;panduArah()})}},
+   say(['Beres! Lo dapet 💰'+(v+100)+' (hasil jual + bonus warga baru).','Tiap hari: siram tanaman, panen, jual. Makin rajin, makin kaya.','Habis ini ikutin kartu PANDUAN di kanan atas ya. Langkah pertama: ke kota, lempar koin di air mancur!'],null,()=>{PNPC.tx=PLAZA[0]-1.2;PNPC.tz=PLAZA[1]+1.6;S.pDone=S.pDone||{};panduArah()})}},
  sleepLine(){const L=['Tanah yang disiram tiap hari, panennya nggak bohong.','Toko benih tutup tiap hari ke-7, beli stok dulu.','Bambu nanti bisa jadi suling di Studio. Lagi gue bangun!','Kalau capek, makan roti. Jangan sampe pingsan.'];return L[S.day%L.length]},
  onSleep(){if(S.tut<99&&S.tut>=4)S.tut=99},
  morning(){const q=[];if(isBday()&&S.bdGot!==S.day)q.push(cb=>bdayGift(cb));if(S.day==2)q.push(cb=>TUT.morning2(cb));
@@ -1585,21 +1585,29 @@ function tutStep(){const el=$('tutCard');if(!el)return;if(S&&S.tut>=99&&!TIDUR&&
  if(h!==tutLast){tutLast=h;el.innerHTML=h}el.classList.remove('hide');$('bAksi').classList.toggle('ajak',!!dk&&!UI.busy)}
 // ---------- 🧭 PANDUAN WARGA BARU: 7 langkah habis tutorial ----------
 const PANDU=[
- {ic:'⛲',nm:'Lempar koin di air mancur',d:'Ke alun-alun kota, deketin air mancur, pencet tombol bulet',ok:()=>!!S.harapan,p:()=>[PLAZA[0],PLAZA[1]+2.6],h:50,lagi:'Tiap hari bisa lempar sekali, hadiahnya acak!'},
- {ic:'🏡',nm:'Pilih rumah lo',d:'Pencet 🧭 Pergi → Ke Rumah gue, pilih rumah kosong (gratis)',ok:()=>!!myHouseInfo(),run:()=>daftarRumah(senikuCl()),h:80,lagi:'Rumah lo pintu ke lahan, dan bisa dihias.'},
- {ic:'🎨',nm:'Pilih jalur seni di Studio',d:'Masuk Studio (sebelah Toko Benih), pilih seni lo',ok:()=>!!S.seni,p:()=>[SHOP.studio.door[0],SHOP.studio.door[1]+1],h:100,lagi:'Seni = cara utama lo cari duit & terkenal di Kota Seni.'},
- {ic:'✨',nm:'Bikin karya pertama',d:'Di Studio, pencet BIKIN, terus mainin mini-gamenya',ok:()=>!!S.pk1,p:()=>[SHOP.studio.door[0],SHOP.studio.door[1]+1],h:100,lagi:'Karya bisa dijual, dipajang, atau buat pesanan warga.'},
- {ic:'📜',nm:'Antar 1 pesanan warga',d:'Menu → Pesanan warga → Antar. Ikutin panah, kasih ke orangnya',ok:()=>!!(S.pesan&&S.pesan.L.some(x=>x.ok)),run:()=>panelPesanan(),h:100,lagi:'Tiap hari ada 3 pesanan baru, bayarannya gede!'},
- {ic:'🖼️',nm:'Pajang karya di rumah',d:'Ke rumah lo, ketuk pintunya → Galeri karya',ok:()=>!!(S.hias&&S.hias.pakai&&(S.hias.pakai.galeri||[]).some(Boolean)),p:()=>{const h=myHouseInfo();return h?[h.x,h.z+1.7]:PLAZA},h:100,lagi:'Warga yang lewat bisa ❤️ galeri lo = XP.'},
- {ic:'🌱',nm:'Beli benih di Toko Benih',d:'Masuk Toko Benih, beli benih yang lagi musim',ok:()=>!!S.beliBenih,p:()=>[SHOP.benih.door[0],SHOP.benih.door[1]+1],h:80,lagi:'Tanam, siram tiap hari, panen, jual. Ulangin!'}];
-function panduKini(){if(!S||S.tut<99||(S.pandu||0)>=PANDU.length)return null;return PANDU[S.pandu||0]}
+ {id:'koin',ic:'⛲',nm:'Lempar koin di air mancur',d:'Ke alun-alun kota, deketin air mancur, pencet tombol bulet',ok:()=>!!S.harapan,p:()=>[PLAZA[0],PLAZA[1]+2.6],h:50,lagi:'Tiap hari bisa lempar sekali, hadiahnya acak!'},
+ {id:'rumah',tok:1,ic:'🏡',nm:'Pilih rumah lo',d:'Pencet 🧭 Pergi → Ke Rumah gue, pilih rumah kosong (gratis)',ok:()=>!!myHouseInfo(),run:()=>daftarRumah(senikuCl()),h:80,lagi:'Rumah lo pintu ke lahan, dan bisa dihias.'},
+ {id:'seni',toko:'studio',ic:'🎨',nm:'Pilih jalur seni di Studio',d:'Masuk Studio (sebelah Toko Benih), pilih seni lo',ok:()=>!!S.seni,p:()=>[SHOP.studio.door[0],SHOP.studio.door[1]+1],h:100,lagi:'Seni = cara utama lo cari duit & terkenal di Kota Seni.'},
+ {id:'karya',toko:'studio',ic:'✨',nm:'Bikin karya pertama',d:'Di Studio, pencet BIKIN, terus mainin mini-gamenya',ok:()=>!!S.pk1,p:()=>[SHOP.studio.door[0],SHOP.studio.door[1]+1],h:100,lagi:'Karya bisa dijual, dipajang, atau buat pesanan warga.'},
+ {id:'pesan',butuh:['karya'],ic:'📜',nm:'Antar 1 pesanan warga',d:'Menu → Pesanan warga → Antar. Ikutin panah, kasih ke orangnya',ok:()=>!!(S.pesan&&S.pesan.L.some(x=>x.ok)),run:()=>panelPesanan(),h:100,lagi:'Tiap hari ada 3 pesanan baru, bayarannya gede!'},
+ {id:'galeri',tok:1,butuh:['karya','rumah'],ic:'🖼️',nm:'Pajang karya di rumah',d:'Ke rumah lo, ketuk pintunya → Galeri karya',ok:()=>!!(S.hias&&S.hias.pakai&&(S.hias.pakai.galeri||[]).some(Boolean)),p:()=>{const h=myHouseInfo();return h?[h.x,h.z+1.7]:PLAZA},h:100,lagi:'Warga yang lewat bisa ❤️ galeri lo = XP.'},
+ {id:'benih',toko:'benih',ic:'🌱',nm:'Beli benih di Toko Benih',d:'Masuk Toko Benih, beli benih yang lagi musim',ok:()=>!!S.beliBenih,p:()=>[SHOP.benih.door[0],SHOP.benih.door[1]+1],h:80,lagi:'Tanam, siram tiap hari, panen, jual. Ulangin!'}];
+const panduList=()=>PANDU.filter(L=>!(L.tok&&!ME.tok));
+function panduKini(){if(!S||S.tut<99)return null;if(typeof S.pandu==='number'){S.pDone=S.pDone||{};PANDU.slice(0,S.pandu).forEach(x=>S.pDone[x.id]=1);delete S.pandu}const D=S.pDone,L=D?panduList().filter(x=>!D[x.id]):panduList();if(!L.length)return null;const siap=x=>!(x.butuh||[]).some(b=>!(D||{})[b]&&panduList().some(y=>y.id===b));return L.find(x=>x.id!==S.pTunda&&siap(x))||L.find(siap)||L[0]}
 let panduT=0,panduLast='';
-function panduStep(dt){panduT+=dt;if(panduT<.5)return;panduT=0;const L=panduKini();if(!L||UI.dlg)return;if(S.pandu==null){S.pandu=0;while(panduKini()&&panduKini().ok())S.pandu++;save();panduArah();return}
- if(L.ok()){S.money+=L.h;tambahXP(15);hud();sfx('koin');coinFly(L.h);S.pandu++;save();const N=panduKini();
-  if(N){toast('✅ '+L.nm+'! +💰'+L.h+' · '+L.lagi);setTimeout(panduArah,1500)}else{WAY=null;setTimeout(()=>{sfx('juara');burst(P.x,1.6,P.z,['#FFD23F','#FF5FA2','#7FC8D8'],30,2,3.2,.08);gesMe('hore',2);say(['🎉 Lo udah jadi WARGA KOTA SENI beneran!','Rutinitas harian: siram & panen, bikin karya, antar pesanan, lempar koin di air mancur.','Masih banyak yang bisa ditemuin: kandang ayam, mancing di danau, peliharaan, harta karun… Pantengin kabar tiap pagi ya!'],'PRESIDENT')},800)}}}
+const tokoTutup=L=>L.toko&&!isOpen(SHOP[L.toko]);
+function panduStep(dt){panduT+=dt;if(panduT<.5)return;panduT=0;if(!S||S.tut<99||UI.dlg)return;
+ if(!S.pDone){S.pDone={};for(const L of PANDU)if(L.ok())S.pDone[L.id]=1;save();if(panduKini())panduArah();return}
+ for(const L of panduList()){if(S.pDone[L.id]||!L.ok())continue;S.pDone[L.id]=1;if(S.pTunda===L.id)S.pTunda=null;S.money+=L.h;tambahXP(15);hud();sfx('koin');coinFly(L.h);save();const N=panduKini();
+  if(N){toast('✅ '+L.nm+'! +💰'+L.h+' · '+L.lagi);setTimeout(panduArah,1500)}else if(!S.pFin){S.pFin=1;WAY=null;setTimeout(()=>{sfx('juara');burst(P.x,1.6,P.z,['#FFD23F','#FF5FA2','#7FC8D8'],30,2,3.2,.08);gesMe('hore',2);say(['🎉 Lo udah jadi WARGA KOTA SENI beneran!','Rutinitas harian: siram & panen, bikin karya, antar pesanan, lempar koin di air mancur.','Masih banyak yang bisa ditemuin: kandang ayam, mancing di danau, peliharaan, harta karun… Pantengin kabar tiap pagi ya!'],'PRESIDENT')},800)}return}}
 function panduArah(){const L=panduKini();if(!L)return;if(L.p){const q=L.p();WAY={ic:L.ic,nm:L.nm,p:q,pandu:1}}else WAY=null}
-function panduKartu(el){const L=panduKini(),i=S.pandu||0;const h=`<div class="tcTop"><b>PANDUAN ${i+1}/${PANDU.length}</b><span>+💰${L.h}</span></div><div class="tcNm">${L.ic} ${L.nm}</div><i class="tcBar"><b style="width:${Math.round(i/PANDU.length*100)}%"></b></i><div class="tcD">${L.d}</div><div class="tcGo">👉 ketuk kartu ini buat ${L.run?'buka':'diarahin'}</div>`;
- if(h!==panduLast){panduLast=h;el.innerHTML=h;el.onclick=()=>{if(UI.busy)return;const L2=panduKini();if(!L2)return;if(L2.run)return L2.run();panduArah();const q=WAY&&WAY.p;if(q&&q[0]>16.4&&(zonaNow()!=='kota'||TOKO||INSIDE))keKotaCepat();else if(q&&q[0]<16.4&&zonaNow()!=='rumah')keLahanGue();toast('📍 Ikutin panah kuning ke: '+L2.nm)}}
+function panduKartu(el){const L=panduKini(),tot=panduList().length,sdh=panduList().filter(x=>S.pDone&&S.pDone[x.id]).length,tt=tokoTutup(L),lain=panduList().some(x=>!(S.pDone||{})[x.id]&&x!==L&&!tokoTutup(x)&&!(x.butuh||[]).some(b=>!(S.pDone||{})[b]));
+ const d=tt?`⏰ ${SHOP[L.toko].nm} lagi tutup (buka ${SHOP[L.toko].open[0]}.00–${SHOP[L.toko].open[1]}.00${L.toko==='benih'?', libur tiap hari ke-7':''}).`:L.d;
+ const go=tt?(lain?'👉 ketuk: kerjain langkah lain dulu':'👉 tidur dulu, besok pagi lanjut'):'👉 ketuk kartu ini buat '+(L.run?'buka':'diarahin');
+ const h=`<div class="tcTop"><b>PANDUAN ${sdh+1}/${tot}</b><span>+💰${L.h}</span></div><div class="tcNm">${L.ic} ${L.nm}</div><i class="tcBar"><b style="width:${Math.round(sdh/tot*100)}%"></b></i><div class="tcD">${d}</div><div class="tcGo">${go}</div>`;
+ if(h!==panduLast){panduLast=h;el.innerHTML=h;el.onclick=()=>{if(UI.busy)return;const L2=panduKini();if(!L2)return;
+  if(tokoTutup(L2)){if(panduList().some(x=>!(S.pDone||{})[x.id]&&x!==L2&&!tokoTutup(x)&&!(x.butuh||[]).some(b=>!(S.pDone||{})[b]))){S.pTunda=L2.id;panduLast='';panduArah();sfx('pop');toast('⏭️ Oke, lanjut: '+panduKini().nm)}else toast('😴 Masuk rumah, tidur di kasur biar langsung pagi');return}
+  if(L2.run)return L2.run();panduArah();const q=WAY&&WAY.p;if(q&&q[0]>16.4&&(zonaNow()!=='kota'||TOKO||INSIDE))keKotaCepat();else if(q&&q[0]<16.4&&zonaNow()!=='rumah')keLahanGue();toast('📍 Ikutin panah kuning ke: '+L2.nm)}}
  el.classList.remove('hide');$('bAksi').classList.remove('ajak')}
 // ---------- 📍 TUJUAN (pilih dari peta, panah nuntun) ----------
 let WAY=null;
