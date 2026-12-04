@@ -426,3 +426,27 @@ body.naikbus #ctl #bPergi,body.ovr #ctl #bPergi{display:none}
 .hSlot{display:flex;gap:6px;margin-bottom:8px}.hSlot button{flex:1;padding:6px;border:2px dashed #2B1D0E;border-radius:10px;background:#fff;font:800 12px Inter}.hSlot button small{display:block;font:600 11px Inter}.hSlot button.on{border-style:solid;background:#FFF3C4}
 .hGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}.hGrid button{border:2px solid #2B1D0E;border-radius:12px;background:#FFFDF6;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}.hGrid button i{width:28px;height:28px;border-radius:50%;border:2px solid #2B1D0E}.hGrid button b{font-size:24px}.hGrid button small{font:700 10px Inter;text-align:center;line-height:1.1}.hGrid button em{font:800 10px Inter;font-style:normal;color:#6A4C93}.hGrid button.on{background:#FFF3C4;box-shadow:0 0 0 3px #FFD23F}
 .hGrid button.beli{background:#FFD23F;box-shadow:0 0 0 3px #FF5FA2}
+
+/* ===== layar bersih (Des 2026) ===== */
+#bPintas,#pintas,#bDon,#camBar{display:none!important}
+#bKam{position:absolute;left:70px;top:calc(13px + env(safe-area-inset-top));width:46px;height:46px;border:3px solid var(--ink);border-radius:14px;background:var(--krem);box-shadow:0 3px 0 var(--ink);font-size:20px;pointer-events:auto;opacity:.84;padding:0}
+#menuN{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:#E53935;color:#fff;font:900 10px/18px Inter;font-style:normal;border:2px solid var(--ink)}
+#bMenu{position:absolute}
+#miniBox{width:auto!important;top:calc(72px + env(safe-area-inset-top))!important}
+#mini{width:88px!important;height:88px!important}
+#miniNm{font-size:10px!important}
+#kanan{width:auto!important;align-items:flex-end}
+#kanan #clock{display:flex!important;align-items:center;gap:8px;padding:5px 10px!important}
+#hDay,#hLv,#hZona{display:none!important}
+#hTime{font-size:21px!important;margin:0!important}
+#hMoney{margin:0!important;padding:2px 9px!important;font-size:13px!important}
+#kanan #babCard{max-width:46vw;font:700 11px/1.3 Inter!important;padding:6px 10px!important;text-align:left}
+#bEmo{display:none!important}body.dikota #bEmo{display:flex!important}
+body.dikota #chatLog{display:block}#chatLog{display:none!important}body.dikota #chatLog:not(.hide){display:block!important}
+/* waktu tutorial: cuma yang perlu */
+body.baru #bKam,body.baru #miniBox,body.baru #bEmo,body.baru #bTas,body.baru #bPergi,body.baru #babCard,body.baru #chatLog,body.baru #hotbar,body.baru #kotaOn,body.baru #seniBar{display:none!important}
+.mGrid.utama button{min-height:74px}
+.mLain{margin-top:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mLain button{border:2px solid var(--ink);border-radius:12px;background:#FFFDF6;padding:6px 2px;font:700 10px Inter;display:flex;flex-direction:column;align-items:center;gap:2px}.mLain button b{font-size:18px}
+.mJudul{font:800 11px Inter;color:#8A7356;margin:12px 0 0;text-transform:uppercase;letter-spacing:.5px}
+.mBadge{display:inline-block;min-width:16px;height:16px;border-radius:8px;background:#E53935;color:#fff;font:900 10px/16px Inter;font-style:normal;margin-left:4px}
+#hotbar{bottom:calc(252px + env(safe-area-inset-bottom))!important}
