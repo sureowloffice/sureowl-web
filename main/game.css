@@ -454,3 +454,14 @@ body.baru #bKam,body.baru #miniBox,body.baru #bEmo,body.baru #bTas,body.baru #bP
 .row.pes.ok{opacity:.6}.row.pes .sel{font:800 12px Inter;color:#2E7D32}
 #ctl #bBenih{right:112px!important;bottom:150px!important}
 .row.pes button.blm{background:#EEE}
+.proJalur{display:flex;align-items:center;justify-content:center;gap:2px;margin:4px 0 8px}.proJalur span{display:flex;flex-direction:column;align-items:center;font-size:22px;opacity:.5;padding:4px;border-radius:10px}.proJalur span small{font:700 9px Inter}.proJalur span.ok{opacity:1}.proJalur span.kini{opacity:1;background:#FFD23F;border:2px solid #2B1D0E}.proJalur i{width:10px;height:2px;background:#2B1D0E;opacity:.4}
+.proRow{background:#FFFDF6;border:2px solid #E3D3B0;border-radius:12px;padding:6px 8px;margin:6px 0}.proRow .btns{display:flex;align-items:center;gap:6px;margin-top:4px}.proRow .btns small{flex:1;font:600 11px Inter}
+.kolG{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.kolG div{border:2px dashed #C9B48F;border-radius:12px;padding:6px 2px;text-align:center;background:#F4EDE0;opacity:.7}.kolG div b{font-size:24px;display:block}.kolG div small{font:700 10px Inter}.kolG div.ada{border:2px solid #2B1D0E;background:#FFFDF6;opacity:1}
+#mgUI{position:fixed;inset:0;z-index:60;background:rgba(20,12,4,.55);display:flex;align-items:center;justify-content:center;padding:16px}#mgUI.hide{display:none}
+.mgBox{background:#FFF6E0;border:3px solid #2B1D0E;border-radius:22px;padding:16px;width:100%;max-width:380px;text-align:center;box-shadow:0 5px 0 #2B1D0E}
+.mgT{font:400 26px Bangers;letter-spacing:1px}.mgS{font:700 13px Inter;margin:4px 0 14px}
+.mgBar{position:relative;height:46px;border:3px solid #2B1D0E;border-radius:14px;background:#fff;overflow:visible}.mgBar .z{position:absolute;top:0;bottom:0;background:#FFD23F}.mgBar .z2{position:absolute;top:0;bottom:0;background:var(--c);opacity:.35}
+.mgBar b{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:30px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))}
+.mgR{display:flex;justify-content:center;gap:14px;margin:12px 0;font-size:26px}.mgR span{width:40px}
+#mgTap{width:100%;padding:16px;border:3px solid #2B1D0E;border-radius:16px;background:var(--c,#FFD23F);color:#fff;font:400 28px Bangers;letter-spacing:2px;box-shadow:0 4px 0 #2B1D0E;margin-bottom:6px;touch-action:manipulation}
+#mgTap:active{transform:translateY(3px);box-shadow:0 1px 0 #2B1D0E}

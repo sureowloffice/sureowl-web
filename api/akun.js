@@ -264,12 +264,22 @@ module.exports = async (req, res) => {
         await redis([['HSET', 'pameran:' + wk, u, JSON.stringify(Object.assign({ k: b.k, ts: Date.now() }, lookOk(b.look)))], ['EXPIRE', 'pameran:' + wk, W30]]); return send(res, 200, { ok: true }) }
       if (ga === 'mainLike') { const b = body0(), u = auth(b), t = String(b.t || '').toLowerCase().slice(0, 40); if (!u || !t || t === u) return send(res, 200, { ok: false }); const wk = minggu();
         const [ad] = await redis([['SADD', 'pamlike:' + wk + ':' + t, u], ['EXPIRE', 'pamlike:' + wk + ':' + t, W30]]); return send(res, 200, { ok: true, baru: +ad === 1 }) }
-      if (ga === 'mainProyek' && req.method === 'GET') { const [k, bt, top] = await redis([['GET', 'proyek:panggung:kayu'], ['GET', 'proyek:panggung:batu'], ['ZREVRANGE', 'proyek:panggung:by', '0', '4', 'WITHSCORES']]);
-        const t5 = []; for (let i = 0; i < (top || []).length; i += 2) t5.push({ u: top[i], n: +top[i + 1] });
-        res.setHeader('Cache-Control', 'public, max-age=10'); return send(res, 200, { ok: true, nama: PROYEK.nama, butuh: PROYEK.butuh, ada: { kayu: +k || 0, batu: +bt || 0 }, top: t5 }) }
+      // ----- 🏗️ PROYEK KOTA berantai: tiap proyek selesai ngubah kota -----
+      const PROYEKS = [{ id: 'panggung', nama: 'Panggung Kota', butuh: { kayu: 500, batu: 300 } }, { id: 'taman', nama: 'Taman Bunga Alun-alun', butuh: { bunga: 150, potk: 12, kayu: 120 } },
+        { id: 'lampion', nama: 'Lampion Alun-alun', butuh: { lampuk: 20, kapas: 80, pewarna: 80 } }, { id: 'gapura', nama: 'Gapura Kota Seni', butuh: { kayu: 400, batu: 400, patung: 6 } },
+        { id: 'galeri', nama: 'Dinding Galeri Kota', butuh: { lukisan: 20, ilustrasi: 20, gerabah: 12, kayu: 250 } }];
+      const proyekStatus = async () => { const keys = []; PROYEKS.forEach(p => Object.keys(p.butuh).forEach(k => keys.push('proyek:' + p.id + ':' + k))); const [v] = await redis([['MGET', ...keys]]); let i = 0;
+        const L = PROYEKS.map(p => { const ada = {}; for (const k in p.butuh) ada[k] = +(v[i++]) || 0; return { id: p.id, nama: p.nama, butuh: p.butuh, ada, done: Object.keys(p.butuh).every(k => ada[k] >= p.butuh[k]) } }); return L };
+      if (ga === 'mainProyek' && req.method === 'GET') { const L = await proyekStatus(); const cur = L.find(p => !p.done) || null;
+        const [top] = cur ? await redis([['ZREVRANGE', 'proyek:' + cur.id + ':by', '0', '4', 'WITHSCORES']]) : [[]]; const t5 = []; for (let i = 0; i < (top || []).length; i += 2) t5.push({ u: top[i], n: +top[i + 1] });
+        res.setHeader('Cache-Control', 'public, max-age=10'); return send(res, 200, { ok: true, selesai: L.filter(p => p.done).map(p => p.id), cur, top: t5, nama: cur ? cur.nama : 'Semua proyek selesai', butuh: cur ? cur.butuh : {}, ada: cur ? cur.ada : {}, total: L.length }) }
       if (ga === 'mainSetor') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' });
-        const k = b.k, n = Math.max(1, Math.min(200, b.n | 0)); if (!['kayu', 'batu'].includes(k)) return send(res, 200, { ok: false });
-        const [tot] = await redis([['INCRBY', 'proyek:panggung:' + k, String(n)], ['ZINCRBY', 'proyek:panggung:by', String(n), u]]); return send(res, 200, { ok: true, total: +tot }) }
+        const L = await proyekStatus(), cur = L.find(p => !p.done); if (!cur) return send(res, 200, { ok: false, msg: 'Semua proyek udah selesai!' });
+        const k = String(b.k || ''), n = Math.max(1, Math.min(200, b.n | 0)); if (!(k in cur.butuh)) return send(res, 200, { ok: false, msg: 'Proyek ini nggak butuh barang itu.' });
+        const [tot] = await redis([['INCRBY', 'proyek:' + cur.id + ':' + k, String(n)], ['ZINCRBY', 'proyek:' + cur.id + ':by', String(n), u]]); return send(res, 200, { ok: true, total: +tot, id: cur.id }) }
+      if (ga === 'mainProyekKlaim') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false }); const L = await proyekStatus(), out = [];
+        for (const p of L.filter(p => p.done)) { const [ad, sc] = await redis([['SADD', 'proyekklaim:' + p.id, u], ['ZSCORE', 'proyek:' + p.id + ':by', u]]); if (+ad) out.push({ id: p.id, nama: p.nama, nyumbang: +sc || 0 }) }
+        return send(res, 200, { ok: true, klaim: out }) }
       // ----- chat kota, laporan, usulan, berita, donasi, admin -----
       const KASAR = ['anjing', 'anjir', 'anjay', 'bangsat', 'babi', 'kontol', 'memek', 'ngentot', 'ngewe', 'goblok', 'goblog', 'tolol', 'bego', 'kampret', 'jancok', 'jancuk', 'asu', 'bajingan', 'pepek', 'pantek', 'puki', 'lonte', 'perek', 'pelacur', 'idiot', 'tai', 'taik', 'brengsek', 'keparat', 'fuck', 'shit', 'bitch', 'dick', 'pussy', 'asshole', 'bastard', 'kntl', 'mmk', 'bgst', 'anjg', 'njing', 'ngtd', 'coli', 'sange', 'bokep'];
       const saring = (t, max) => { let x = String(t || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 120);
