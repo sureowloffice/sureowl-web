@@ -215,7 +215,7 @@ module.exports = async (req, res) => {
         const num = (v, a, b) => Math.max(a, Math.min(b, +v || 0));
         const EMO = ['👋', '❤️', '👏', '😂', '🔥', '🎵'], SENI = ['musik', 'lukis', 'kriya', 'foto', 'editor', 'ilustrator'], hexok = c => /^#[0-9a-f]{6}$/i.test(c || '');
         const q = { x: +num(p.x, 16.5, 400).toFixed(2), z: +num(p.z, -200, 245).toFixed(2), y: +num(p.y, -7, 7).toFixed(2),
-          lk: /^\d{1,2}(:\d{1,2}){2,4}$/.test(p.lk || '') ? p.lk : '1:0:0', col: hexok(p.col) ? p.col : '#3F7CC4', tas: hexok(p.tas) ? p.tas : '#C0392B', aks: Math.max(0, Math.min(7, p.aks | 0)), seni: SENI.includes(p.seni) ? p.seni : '', lv: Math.max(1, Math.min(20, p.lv | 0)) };
+          lk: /^\d{1,2}(:\d{1,2}){2,4}$/.test(p.lk || '') ? p.lk : '1:0:0', col: hexok(p.col) ? p.col : '#3F7CC4', tas: hexok(p.tas) ? p.tas : '#C0392B', aks: Math.max(0, Math.min(7, p.aks | 0)), seni: SENI.includes(p.seni) ? p.seni : '', lv: Math.max(1, Math.min(20, p.lv | 0)), tn: Math.max(0, Math.min(5, p.tn | 0)) };
         if (EMO.includes(p.e) && +p.ea >= 0 && +p.ea < 6) { q.e = p.e; q.et = Date.now() - Math.round(+p.ea * 1000) }
         const GES = ['lambai', 'angkat', 'kasih', 'tari', 'dorong', 'tepuk', 'semangat', 'bingung', 'dada', 'tos', 'peluk', 'tonjok', 'kena', 'hore', 'ketawa', 'gitar', 'kamera'];
         if (GES.includes(p.g) && +p.ga >= 0 && +p.ga < 7) { q.g = p.g; q.gt = Date.now() - Math.round(+p.ga * 1000) }
@@ -430,9 +430,12 @@ module.exports = async (req, res) => {
       // ----- kompleks per blok + main ke lahan warga -----
       // ---------- 🏘️ rumah tetap di kompleks: 250 rumah per cluster seni ----------
       const RCL = ['baru', 'musik', 'lukis', 'kriya', 'foto', 'editor', 'ilustrator'], RMAX = 250;
+      if (ga === 'mainGaleri' && req.method === 'GET') { const g = String(q0.get('t') || '').toLowerCase().slice(0, 40); const [n] = await redis([['SCARD', 'galerisuka:' + g]]); return send(res, 200, { ok: true, n: +n || 0 }) }
+      if (ga === 'mainGaleri') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); const g = String(b.t || '').toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 40); if (!g || g === u) return send(res, 200, { ok: false, msg: 'Nggak bisa.' });
+        const [ad, n] = await redis([['SADD', 'galerisuka:' + g, u], ['SCARD', 'galerisuka:' + g]]); return send(res, 200, { ok: true, baru: !!+ad, n: +n || 0 }) }
       if (ga === 'mainHias') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false, msg: 'Masuk pakai akun dulu.' }); const h = b.hias || {}, hx = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '';
         const PG = ['putih', 'kayu', 'bambu', 'bata', 'semak', 'none'], TM = ['bunga', 'pohon', 'lampu', 'kolam', 'patung', 'bangku', 'kotaksurat', 'ayunan'];
-        const o = { cat: hx(h.cat), atap: hx(h.atap), pintu: hx(h.pintu), pagar: PG.includes(h.pagar) ? h.pagar : '', taman: (Array.isArray(h.taman) ? h.taman : []).slice(0, 3).map(x => TM.includes(x) ? x : '') };
+        const o = { cat: hx(h.cat), atap: hx(h.atap), pintu: hx(h.pintu), pagar: PG.includes(h.pagar) ? h.pagar : '', taman: (Array.isArray(h.taman) ? h.taman : []).slice(0, 3).map(x => TM.includes(x) ? x : ''), galeri: (Array.isArray(h.galeri) ? h.galeri : []).slice(0, 3).map(x => /^[a-z]{2,16}$/.test(x || '') ? x : '') };
         await redis([['HSET', 'rumahhias', u, JSON.stringify(o)]]); return send(res, 200, { ok: true }) }
       if (ga === 'mainRumah' && req.method === 'GET') { const cl = q0.get('cl');
         if (cl) { if (!RCL.includes(cl)) return send(res, 200, { ok: false }); const [h] = await redis([['HGETALL', 'rumah:' + cl]]); const isi = {}; for (let i = 0; i < (h || []).length; i += 2) isi[h[i]] = h[i + 1]; // rumah warga yang 30 hari nggak main dilepas (cek sehari sekali per cluster)

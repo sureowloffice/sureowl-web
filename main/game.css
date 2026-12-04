@@ -450,3 +450,5 @@ body.baru #bKam,body.baru #miniBox,body.baru #bEmo,body.baru #bTas,body.baru #bP
 .mJudul{font:800 11px Inter;color:#8A7356;margin:12px 0 0;text-transform:uppercase;letter-spacing:.5px}
 .mBadge{display:inline-block;min-width:16px;height:16px;border-radius:8px;background:#E53935;color:#fff;font:900 10px/16px Inter;font-style:normal;margin-left:4px}
 #hotbar{bottom:calc(252px + env(safe-area-inset-bottom))!important}
+.galOrg{background:#F3EBFF;border:2px solid #2B1D0E;border-radius:12px;padding:8px;margin:8px 0}.galOrg>div{display:flex;gap:6px;margin:6px 0}.galOrg span{flex:1;background:#fff;border:2px solid #E3D3B0;border-radius:10px;text-align:center;font-size:24px;padding:4px}.galOrg span small{display:block;font:700 10px Inter}.galOrg button{width:100%;padding:8px;border:2px solid #2B1D0E;border-radius:10px;background:#FF8FB1;font:800 13px Inter}
+.row.pes.ok{opacity:.6}.row.pes .sel{font:800 12px Inter;color:#2E7D32}
