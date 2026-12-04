@@ -1,0 +1,6 @@
+window.draw=async(f,t)=>{const FX=window.FX;
+  const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src='bg/'+String(f+1).padStart(5,'0')+'.jpg'});
+  const S=window.P.S,EV=window.P.EV,R='#E53935';const IN=n=>!!S[n]&&t>=S[n][0]&&t<S[n][1];const A=n=>S[n][0],B=n=>S[n][1];
+  let pz=1;for(const p of FX.punch){const d=t-p;if(d>=0&&d<.6)pz=Math.max(pz,1+.07*(d<.06?d/.06:Math.exp(-(d-.06)*6)))}
+  x.save();x.translate(W/2,H/2);x.scale(pz,pz);x.translate(-W/2,-H/2);x.drawImage(im,0,0,W,H);x.restore();
+  for(const n in S){const d=t-S[n][0];if(S[n][0]>0&&d>=0&&d<.1){x.fillStyle='rgba(255,255,255,'+(.45*(1-d/.1))+')';x.fillRect(0,0,W,H)}}

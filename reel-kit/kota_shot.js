@@ -807,6 +807,14 @@ SHOTS['distrik-musik']={f:u=>({yaw:.45+L(-.1,.1,u),pitch:.5,dist:L(32,24,E(u)),t
  // 9 CTA: President senyum, angkat tangan, panggung gelap di belakang
  T0('p3-cta',u=>({yaw:L(.08,-.05,u),pitch:L(.08,.14,u),dist:L(3.2,5.6,sm(u)),tx:PX+.4,ty:L(1.3,1.9,u),tz:PZ}),{props:GR.concat([STG({lit:.12,ting:kk('ting3',1.5),glow:1})]),ppl:FEW},PR('p3-cta',[[0,PX,PZ,0,0]],{ex:[[0,'senyum'],[kk('cfollow',6),'semangat']],ges:[[0,'angkat'],[kk('ckirim',3),'kasih'],[kk('cfollow',6),'tunjuk']]}),NIGHT);
  }
+ {// ===== GITAR DI POJOK KAMAR =====
+ const sm=q=>{q=Math.max(0,Math.min(1,q));return q*q*(3-2*q)};
+ const KM=[{type:'kamar',x:-60,z:-60,w:5,d:5,dinding:'#B8AFA0',lantai:'#8A6B4E'},{type:'kasur',x:-58.6,z:-60.6,ry:0},
+  {type:'gitarprop',x:-61.55,z:-61.75,ry:.7,lean:.3,gc:'#A39C90'},{type:'blok',x:-60.75,z:-61.3,w:.6,h:.16,d:.45,c:'#3E4A5C'},{type:'blok',x:-60.8,z:-61.25,w:.5,h:.08,d:.4,c:'#D9D4C7'}];
+ const OFFK=PR('x',[[0,-95,-60,0,0]]);
+ T0('g1-kamar',u=>({yaw:L(-.15,-.3,u),pitch:L(.28,.18,u),dist:L(3.4,1.6,sm(u)),tx:-61.45,ty:L(.75,.7,u),tz:-61.6}),{props:KM},OFFK,{jam:22.5});
+ T0('g1-kamar2',u=>({yaw:L(-.3,-.15,u),pitch:L(.16,.26,u),dist:L(1.5,3.2,sm(u)),tx:-61.45,ty:.7,tz:-61.6}),{props:KM},OFFK,{jam:22.5});
+ }
   T0('s2-jejak',u=>({yaw:.2,pitch:L(.55,.42,u),dist:L(3.4,4.6,E(u)),tx:-75,ty:0,tz:L(-70.5,-71.5,u)}),{night:1,props:[{type:'tepung',x:-75,z:-70,ry:.3,n:12}],ppl:[{owl:1,x:-76.5,z:-75.6,to:[-77.4,-77.8],tw:1.0,dw:1.6,yaw:-2.8,sc:.38}]},null,{jam:22});
   T0('t-bungkuk',u=>({yaw:1.9,pitch:.08,dist:4.2,tx:-83.8,ty:.5,tz:-41.4}),K3(60,{ppl:[0,1,2,3].map(k=>({i:120+k,x:-85.2+k*.8,z:-41.4,yaw:.3,bend:.3,ges:'pinggang',ex:'sakit'}))}));
   T0('t-saklar',u=>({yaw:1.25,pitch:.04,dist:L(2.2,1.8,u),tx:-69.95,ty:.72,tz:-62.25}),{props:[{type:'saklar',x:-70,z:-62.6}]},PR('x',[[0,-69.95,-61.95,HS,0]],{ges:[[0,'pencet']],ex:[[0,'bingung']]}));

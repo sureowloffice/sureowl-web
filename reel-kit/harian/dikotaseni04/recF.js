@@ -1,0 +1,11 @@
+const G=require('./glib'),SC=require('./scn');const OUT='/home/claude/ks5/seg';
+(async()=>{const {b,p,W,E,clean}=await G.boot(2.5);await E(`__G.keKota()`);await W(1500);await clean();await E(SC.SETUP);await E(`__hideUI();window.__fps=24;__G.P.x=20;__G.P.z=40;`);
+ const R=(name,sec,setup,each)=>G.rec(p,E,OUT,name,Math.round(sec*24),{0:async()=>{await E(setup)},each:async f=>{if(each)await E(`(()=>{const u=${f}/${Math.round(sec*24)-1},t=${f}/24;${each}})()`)}});
+ const DUST=`const mix=(a,b,k)=>'#'+[0,1,2].map(i=>Math.round(parseInt(a.substr(1+i*2,2),16)*(1-k)+parseInt(b.substr(1+i*2,2),16)*k).toString(16).padStart(2,'0')).join('');`;
+ await E(`__G.S.min=930;__clr();__crowd(25,30,46,-1,4,{walk:.4});__actor('raka',{x:42.4,z:7.2,yaw:-1.3,col:'#5C6B7A',opt:{hold:'gitar',gc:'#8F8B85',ex:'sedih',ges:'diam',ha:.7}})`);await W(1000);
+ await R('s6b-besok',3.6,`__cam(42.4,7.4,2.2,.1,-1.75)`,`const c=__G.cam;c.dist=2.2-.35*u;c.yaw=-1.75+.15*u;const r=__G.OTH.get('raka');r.__opt.ges=u>.4?'dagu':'diam';r.__opt.ha=Math.max(.35,.7-.35*u)`);
+ await E(`window.__doff=Date.parse('2026-12-05T12:35:00Z')-Date.now();__crowd(45,33.5,37.6,5,11,{ges:['tari','tepuk','angkat']});__actor('raka',{x:42.4,z:7.0,yaw:-1.2,opt:{hold:'gitar',gc:'#8F8B85',ex:'sedih',ges:'diam',ha:.5}});__actor('nadia',{x:42.6,z:8.3,yaw:-1.2,col:'#FF9800',opt:{hold:'mic',ex:'sedih',ges:'diam',ha:.5}})`);await W(1200);
+ await R('s9-nadia',5.4,`__cam(42.5,7.65,3.4,.16,-1.35)`,`const r=__G.OTH.get('raka'),n=__G.OTH.get('nadia');if(u>.35){r.yaw=r.ty=0;n.yaw=n.ty=Math.PI}if(u>.6){r.__opt.ex='senyum';n.__opt.ex='senyum'}const c=__G.cam;c.dist=3.4-.8*u`);
+ await E(`__crowd(55,33.5,37.8,5,11,{ges:['tepuk','angkat','tari'],face:Math.PI/2});__actor('raka',{x:42.4,z:7.0,yaw:-1.35,opt:{hold:'gitar',gc:'#8F8B85',ges:'gitar',ex:'semangat',ha:.6}});__actor('nadia',{x:42.6,z:8.3,yaw:-1.35,opt:{hold:'mic',ges:'mic',ex:'semangat',ha:.6}})`);await W(800);
+ await R('s10-tampil',4.6,`__cam(42.5,7.65,4.4,.32,-1.3)`,`${DUST}const c=__G.cam;c.dist=4.4-1.4*u;const k=Math.min(1,u*2);const r=__G.OTH.get('raka'),n=__G.OTH.get('nadia');r.__opt.gc=mix('#96928C','#E07A2E',k);r.__opt.ha=.6+.4*k;n.__opt.ha=.6+.4*k`);
+ await b.close()})();
