@@ -265,11 +265,11 @@ module.exports = async (req, res) => {
       if (ga === 'mainLike') { const b = body0(), u = auth(b), t = String(b.t || '').toLowerCase().slice(0, 40); if (!u || !t || t === u) return send(res, 200, { ok: false }); const wk = minggu();
         const [ad] = await redis([['SADD', 'pamlike:' + wk + ':' + t, u], ['EXPIRE', 'pamlike:' + wk + ':' + t, W30]]); return send(res, 200, { ok: true, baru: +ad === 1 }) }
       // ----- 🏗️ PROYEK KOTA berantai: tiap proyek selesai ngubah kota -----
-      const PROYEKS = [{ id: 'panggung', nama: 'Panggung Kota', butuh: { kayu: 500, batu: 300 } }, { id: 'taman', nama: 'Taman Bunga Alun-alun', butuh: { bunga: 150, potk: 12, kayu: 120 } },
+      const PROYEKS = [{ id: 'panggung', nama: 'Panggung Festival', butuh: { kayu: 500, batu: 300 }, jadi: 1 }, { id: 'taman', nama: 'Taman Bunga Alun-alun', butuh: { bunga: 150, potk: 12, kayu: 120 } },
         { id: 'lampion', nama: 'Lampion Alun-alun', butuh: { lampuk: 20, kapas: 80, pewarna: 80 } }, { id: 'gapura', nama: 'Gapura Kota Seni', butuh: { kayu: 400, batu: 400, patung: 6 } },
         { id: 'galeri', nama: 'Dinding Galeri Kota', butuh: { lukisan: 20, ilustrasi: 20, gerabah: 12, kayu: 250 } }];
       const proyekStatus = async () => { const keys = []; PROYEKS.forEach(p => Object.keys(p.butuh).forEach(k => keys.push('proyek:' + p.id + ':' + k))); const [v] = await redis([['MGET', ...keys]]); let i = 0;
-        const L = PROYEKS.map(p => { const ada = {}; for (const k in p.butuh) ada[k] = +(v[i++]) || 0; return { id: p.id, nama: p.nama, butuh: p.butuh, ada, done: Object.keys(p.butuh).every(k => ada[k] >= p.butuh[k]) } }); return L };
+        const L = PROYEKS.map(p => { const ada = {}; for (const k in p.butuh) ada[k] = +(v[i++]) || 0; return { id: p.id, nama: p.nama, butuh: p.butuh, ada, done: !!p.jadi || Object.keys(p.butuh).every(k => ada[k] >= p.butuh[k]) } }); return L };
       if (ga === 'mainProyek' && req.method === 'GET') { const L = await proyekStatus(); const cur = L.find(p => !p.done) || null;
         const [top] = cur ? await redis([['ZREVRANGE', 'proyek:' + cur.id + ':by', '0', '4', 'WITHSCORES']]) : [[]]; const t5 = []; for (let i = 0; i < (top || []).length; i += 2) t5.push({ u: top[i], n: +top[i + 1] });
         res.setHeader('Cache-Control', 'public, max-age=10'); return send(res, 200, { ok: true, selesai: L.filter(p => p.done).map(p => p.id), cur, top: t5, nama: cur ? cur.nama : 'Semua proyek selesai', butuh: cur ? cur.butuh : {}, ada: cur ? cur.ada : {}, total: L.length }) }
@@ -321,6 +321,7 @@ module.exports = async (req, res) => {
           const koin = Math.max(0, Math.min(5000, b.koin | 0)), k = String(b.k || '').replace(/[^a-z_]/g, '').slice(0, 20), n = Math.max(0, Math.min(50, b.n | 0)), maks = Math.max(1, Math.min(100000, b.maks | 0 || 100)), hari = Math.max(1, Math.min(60, b.hari | 0 || 3));
           if (!koin && !(k && n)) return send(res, 200, { ok: false, msg: 'Isi hadiahnya (koin atau barang).' });
           await redis([['HSET', 'kodeig', kode, JSON.stringify({ koin, k, n, maks, sampai: Date.now() + hari * 864e5, ts: Date.now() })]]); return send(res, 200, { ok: true, kode }) }
+        if (d === 'warga') { const ig = Math.max(0, Math.min(10000000, b.ig | 0)), tt = Math.max(0, Math.min(10000000, b.tt | 0)); await redis([['HSET', 'wargakota', 'ig', String(ig), 'tt', String(tt)]]); return send(res, 200, { ok: true }) }
         if (d === 'kodelist') { const [h] = await redis([['HGETALL', 'kodeig']]); const L = []; for (let i = 0; i < (h || []).length; i += 2) { try { L.push(Object.assign({ kode: h[i] }, JSON.parse(h[i + 1]))) } catch (e) { } }
           const c = L.length ? await redis(L.map(o => ['SCARD', 'kodepakai:' + o.kode])) : []; L.forEach((o, i) => o.dipakai = +c[i] || 0); L.sort((x, y) => y.ts - x.ts); return send(res, 200, { ok: true, kode: L }) }
         if (d === 'kodehapus') { const kode = String(b.kode || '').toUpperCase().slice(0, 20); await redis([['HDEL', 'kodeig', kode]]); return send(res, 200, { ok: true }) }
@@ -430,7 +431,7 @@ module.exports = async (req, res) => {
         const bantu = (bt || []).map(x => { try { return JSON.parse(x) } catch (e) { return null } }).filter(Boolean); return send(res, 200, { ok: true, uang: +uang || 0, log: log || [], bantu }) }
       if (ga === 'mainBantu') { const b = body0(), u = auth(b), t = String(b.t || '').toLowerCase().slice(0, 40); if (!u || !t || t === u) return send(res, 200, { ok: false });
         const idx = (Array.isArray(b.idx) ? b.idx : []).map(i => i | 0).filter(i => i >= 0 && i < 192).slice(0, 20); if (!idx.length) return send(res, 200, { ok: false });
-        await redis([['RPUSH', 'bantu:' + t, JSON.stringify({ u, idx })], ['LTRIM', 'bantu:' + t, '-50', '-1'], ['EXPIRE', 'bantu:' + t, String(86400 * 2)]]); return send(res, 200, { ok: true }) }
+        const k = b.k === 'bersih' ? 'bersih' : 'siram'; await redis([['RPUSH', 'bantu:' + t, JSON.stringify({ u, idx, k })], ['LTRIM', 'bantu:' + t, '-50', '-1'], ['EXPIRE', 'bantu:' + t, String(86400 * 2)]]); return send(res, 200, { ok: true }) }
       if (ga === 'mainJuara') { const d = new Date(Date.now() + 7 * 3600e3); const i = (d.getUTCDay() + 6) % 7; const wk = new Date(d.getTime() - (i + 7) * 864e5).toISOString().slice(0, 10);
         const [c] = await redis([['GET', 'pamjuara:' + wk]]); if (c) { res.setHeader('Cache-Control', 'public, max-age=300'); return send(res, 200, { ok: true, minggu: wk, juara: JSON.parse(c) }) }
         const [h] = await redis([['HGETALL', 'pameran:' + wk]]); const ent = []; for (let k = 0; k < (h || []).length; k += 2) { try { ent.push(Object.assign({ u: h[k] }, JSON.parse(h[k + 1]))) } catch (e) {} }
@@ -467,14 +468,17 @@ module.exports = async (req, res) => {
       if (ga === 'mainLihat') { const t = String(q0.get('u') || '').toLowerCase().slice(0, 40); if (!t) return send(res, 200, { ok: false });
         const [st, lk] = await redis([['GET', 'main:' + t], ['SCARD', 'lahanlike:' + t]]); let o = null; try { o = st ? JSON.parse(st) : null } catch (e) {}
         if (!o || !Array.isArray(o.tiles)) return send(res, 200, { ok: false });
-        const tiles = o.tiles.map(T => ({ t: T.t || '', til: T.til ? 1 : 0, wet: T.wet ? 1 : 0, c: T.c && typeof T.c.k === 'string' ? { k: T.c.k, age: +T.c.age || 0, ripe: T.c.ripe ? 1 : 0 } : null }));
-        res.setHeader('Cache-Control', 'public, max-age=30'); return send(res, 200, { ok: true, u: t, tiles, seni: o.seni || '', rumah: o.rumah || 1, likes: +lk || 0 }) }
+        const tiles = o.tiles.map(T => ({ t: T.t || '', hp: +T.hp || 0, til: T.til ? 1 : 0, wet: T.wet ? 1 : 0, c: T.c && typeof T.c.k === 'string' ? { k: T.c.k, age: +T.c.age || 0, ripe: T.c.ripe ? 1 : 0, w: +T.c.w || 0 } : null }));
+        const str = (a, n) => (Array.isArray(a) ? a : []).filter(x => typeof x === 'string' && /^[a-z0-9_]{1,24}$/.test(x)).slice(0, n);
+        res.setHeader('Cache-Control', 'public, max-age=30'); return send(res, 200, { ok: true, u: t, tiles, seni: o.seni || '', rumah: o.rumah || 1, likes: +lk || 0, kandang: o.kandang ? 1 : 0, ayam: Math.min(12, +o.ayam || 0), telur: Math.min(99, +o.telurSiap || 0), perabot: str(o.perabot, 20), pajang: str(o.pajang, 9), day: +o.day || 1 }) }
       if (ga === 'mainSukaLahan') { const b = body0(), u = auth(b), t = String(b.t || '').toLowerCase().slice(0, 40); if (!u || !t || t === u) return send(res, 200, { ok: false });
         const [ad] = await redis([['SADD', 'lahanlike:' + t, u]]); return send(res, 200, { ok: true, baru: +ad === 1 }) }
+      // ----- 👥 jumlah warga (follower IG + TikTok) buat Panggung Festival, diisi admin -----
+      if (ga === 'mainWarga') { const [h] = await redis([['HGETALL', 'wargakota']]); const o = {}; for (let i = 0; i < (h || []).length; i += 2) o[h[i]] = +h[i + 1]; res.setHeader('Cache-Control', 'public, max-age=60'); return send(res, 200, { ok: true, ig: o.ig || 549, tt: o.tt || 183 }) }
       // ----- 📣 aktivitas warga (biar kota kerasa rame) -----
       if (ga === 'mainAktiv' && req.method === 'GET') { const [L, n] = await redis([['LRANGE', 'aktiv', '0', '19'], ['SCARD', 'main:aktif:' + tglJkt()]]); const out = []; for (const x of L || []) { try { out.push(JSON.parse(x)) } catch (e) {} }
         res.setHeader('Cache-Control', 'public, max-age=15'); return send(res, 200, { ok: true, L: out, hariIni: +n || 0 }) }
-      if (ga === 'mainAktiv') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false }); const T = ['karya', 'pesan', 'ikan', 'level', 'harta', 'rumah', 'pajang', 'setor', 'gelar', 'koleksi'];
+      if (ga === 'mainAktiv') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false }); const T = ['karya', 'pesan', 'ikan', 'level', 'harta', 'rumah', 'pajang', 'setor', 'gelar', 'koleksi', 'tampil'];
         const ty = String(b.t || ''); if (!T.includes(ty)) return send(res, 200, { ok: false }); const [rl] = await redis([['SET', 'aktivrl:' + u, '1', 'NX', 'EX', '20']]); if (rl !== 'OK') return send(res, 200, { ok: true, skip: 1 });
         const x = saring(b.x, 40); await redis([['LPUSH', 'aktiv', JSON.stringify({ u, t: ty, x, ts: Date.now() })], ['LTRIM', 'aktiv', '0', '29']]); return send(res, 200, { ok: true }) }
       // ----- 🎟️ kode rahasia dari Instagram -----

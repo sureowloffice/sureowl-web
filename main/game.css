@@ -470,3 +470,22 @@ body.pandu #babCard{display:none!important}#tutCard .tcGo{font:800 10px Inter;co
 #aktivBar{position:absolute;left:50%;transform:translateX(-50%);top:calc(176px + env(safe-area-inset-top));max-width:72vw;background:rgba(43,29,14,.78);color:#FFF6E0;border-radius:14px;padding:5px 11px;font:600 11px/1.35 Inter;text-align:center;pointer-events:none;z-index:4}#aktivBar b{color:#FFD23F}#aktivBar i{opacity:.6;font-style:normal;font-size:10px}#aktivBar.anim{animation:aktivIn .4s ease}@keyframes aktivIn{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}body.baru #aktivBar{display:none!important}
 .gMain{font-size:20px!important;padding:16px!important;letter-spacing:1px}.gAtau{text-align:center;font:700 11px Inter;color:#8A7356;margin:6px 0}
 .row .tx small.asal{color:#B5523B;font-weight:700}.row button.grt{background:#FFD23F;animation:pergiNyala 1.6s infinite}
+.tag.band{font-size:10px;opacity:.92}
+
+/* 🔭 liat seluruh kota */
+#ovrLbl{position:fixed;inset:0;pointer-events:none;z-index:15}
+body:not(.ovr) #ovrLbl{display:none}
+#ovrLbl .oLbl{position:absolute;left:0;top:0;background:rgba(255,248,231,.95);border:2px solid var(--ink);border-radius:999px;padding:3px 9px;font:800 11px Inter,sans-serif;white-space:nowrap;box-shadow:0 2px 0 var(--ink);color:var(--ink)}
+#ovrLbl .oLbl.me{background:var(--emas)}
+#ovrBar small{font:600 11px Inter,sans-serif;opacity:.75}
+body.ovr #aktivBar,body.ovr #tutCard,body.ovr #visitBar,body.ovr #seniBar,body.ovr #toast{display:none!important}
+.tag.panenT{background:#FFF8E7;border:2px solid #2B1D0E;font-weight:800}
+
+/* 🏙️ layar awal: pemandangan seluruh kota */
+#gate{background:#7FD064;align-items:flex-end;overflow:hidden;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#gate::before{content:'';position:absolute;inset:0;background:url(kota.jpg?v=1) center top/100% auto no-repeat;transform-origin:50% 25%;animation:gKota 26s ease-in-out infinite alternate}
+#gate::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 40%,rgba(244,233,210,.55) 100%);pointer-events:none}
+#gBox{position:relative;z-index:1;overflow-y:auto;max-height:calc(100% - 140px)}
+@keyframes gKota{from{transform:scale(1)}to{transform:scale(1.07) translateY(-6px)}}
+@media (orientation:landscape){#gate{align-items:center;justify-content:flex-end;padding-right:6vw}#gate::before{background:url(kota-lebar.jpg?v=1) center/cover no-repeat;transform-origin:35% 50%}#gate::after{background:linear-gradient(90deg,rgba(255,255,255,0) 45%,rgba(244,233,210,.5) 100%)}#gBox{max-height:calc(100% - 32px)}}
+@media (prefers-reduced-motion:reduce){#gate::before{animation:none}}
