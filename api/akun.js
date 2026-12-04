@@ -431,7 +431,7 @@ module.exports = async (req, res) => {
         const bantu = (bt || []).map(x => { try { return JSON.parse(x) } catch (e) { return null } }).filter(Boolean); return send(res, 200, { ok: true, uang: +uang || 0, log: log || [], bantu }) }
       if (ga === 'mainBantu') { const b = body0(), u = auth(b), t = String(b.t || '').toLowerCase().slice(0, 40); if (!u || !t || t === u) return send(res, 200, { ok: false });
         const idx = (Array.isArray(b.idx) ? b.idx : []).map(i => i | 0).filter(i => i >= 0 && i < 192).slice(0, 20); if (!idx.length) return send(res, 200, { ok: false });
-        await redis([['RPUSH', 'bantu:' + t, JSON.stringify({ u, idx })], ['LTRIM', 'bantu:' + t, '-50', '-1'], ['EXPIRE', 'bantu:' + t, String(86400 * 2)]]); return send(res, 200, { ok: true }) }
+        const k = b.k === 'bersih' ? 'bersih' : 'siram'; await redis([['RPUSH', 'bantu:' + t, JSON.stringify({ u, idx, k })], ['LTRIM', 'bantu:' + t, '-50', '-1'], ['EXPIRE', 'bantu:' + t, String(86400 * 2)]]); return send(res, 200, { ok: true }) }
       if (ga === 'mainJuara') { const d = new Date(Date.now() + 7 * 3600e3); const i = (d.getUTCDay() + 6) % 7; const wk = new Date(d.getTime() - (i + 7) * 864e5).toISOString().slice(0, 10);
         const [c] = await redis([['GET', 'pamjuara:' + wk]]); if (c) { res.setHeader('Cache-Control', 'public, max-age=300'); return send(res, 200, { ok: true, minggu: wk, juara: JSON.parse(c) }) }
         const [h] = await redis([['HGETALL', 'pameran:' + wk]]); const ent = []; for (let k = 0; k < (h || []).length; k += 2) { try { ent.push(Object.assign({ u: h[k] }, JSON.parse(h[k + 1]))) } catch (e) {} }
@@ -468,8 +468,9 @@ module.exports = async (req, res) => {
       if (ga === 'mainLihat') { const t = String(q0.get('u') || '').toLowerCase().slice(0, 40); if (!t) return send(res, 200, { ok: false });
         const [st, lk] = await redis([['GET', 'main:' + t], ['SCARD', 'lahanlike:' + t]]); let o = null; try { o = st ? JSON.parse(st) : null } catch (e) {}
         if (!o || !Array.isArray(o.tiles)) return send(res, 200, { ok: false });
-        const tiles = o.tiles.map(T => ({ t: T.t || '', til: T.til ? 1 : 0, wet: T.wet ? 1 : 0, c: T.c && typeof T.c.k === 'string' ? { k: T.c.k, age: +T.c.age || 0, ripe: T.c.ripe ? 1 : 0 } : null }));
-        res.setHeader('Cache-Control', 'public, max-age=30'); return send(res, 200, { ok: true, u: t, tiles, seni: o.seni || '', rumah: o.rumah || 1, likes: +lk || 0 }) }
+        const tiles = o.tiles.map(T => ({ t: T.t || '', hp: +T.hp || 0, til: T.til ? 1 : 0, wet: T.wet ? 1 : 0, c: T.c && typeof T.c.k === 'string' ? { k: T.c.k, age: +T.c.age || 0, ripe: T.c.ripe ? 1 : 0, w: +T.c.w || 0 } : null }));
+        const str = (a, n) => (Array.isArray(a) ? a : []).filter(x => typeof x === 'string' && /^[a-z0-9_]{1,24}$/.test(x)).slice(0, n);
+        res.setHeader('Cache-Control', 'public, max-age=30'); return send(res, 200, { ok: true, u: t, tiles, seni: o.seni || '', rumah: o.rumah || 1, likes: +lk || 0, kandang: o.kandang ? 1 : 0, ayam: Math.min(12, +o.ayam || 0), telur: Math.min(99, +o.telurSiap || 0), perabot: str(o.perabot, 20), pajang: str(o.pajang, 9), day: +o.day || 1 }) }
       if (ga === 'mainSukaLahan') { const b = body0(), u = auth(b), t = String(b.t || '').toLowerCase().slice(0, 40); if (!u || !t || t === u) return send(res, 200, { ok: false });
         const [ad] = await redis([['SADD', 'lahanlike:' + t, u]]); return send(res, 200, { ok: true, baru: +ad === 1 }) }
       // ----- 👥 jumlah warga (follower IG + TikTok) buat Panggung Festival, diisi admin -----
