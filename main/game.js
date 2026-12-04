@@ -44,7 +44,7 @@ const FW=16,FD=12;// lahan 16×12 petak, x 0..16, z 0..12
 const HOUSE={x:4,z:-3.2,w:5,d:4};const DOOR=[4,-1.0];const BOXP=[8.2,-0.7];
 const SHOP={studio:{x:27.6,z:-3,w:4.4,d:4,door:[27.6,-0.8],nm:'STUDIO',c:'#EDE4F7',roof:'#6A4C93',open:[7,22]},benih:{x:33,z:-3,w:5,d:4,door:[33,-0.8],nm:'TOKO BENIH',c:'#EAD9B8',roof:'#3E8E41',open:[9,17]},roti:{x:41,z:-3,w:5,d:4,door:[41,-0.8],nm:'TOKO ROTI',c:'#F6E3C4',roof:'#E53935',open:[8,20]}};
 const PLAZA=[37,8];
-const PAPAN={proyek:[34.2,3.6,'PROYEK KOTA','#E9C46A'],pameran:[37,3.6,'PAMERAN','#F4A6C8'],pasar:[39.8,3.6,'PASAR WARGA','#A8DADC'],kota:[42.6,3.6,'PAPAN KOTA','#FFB74D']};const PANGGUNG={x:44.2,z:9.2,w:3.6,d:2.6};
+const PAPAN={proyek:[34.2,3.6,'PROYEK KOTA','#E9C46A'],pameran:[37,3.6,'PAMERAN','#F4A6C8'],pasar:[39.8,3.6,'PASAR WARGA','#A8DADC'],kota:[42.6,3.6,'PAPAN KOTA','#FFB74D']};const PANGGUNG={x:44.2,z:8.9,w:4,d:2.8};
 // area yang bisa dilewati: lahan, halaman, jalan, alun-alun, toko, studio, kompleks (di luar ini dibatasi pagar tanaman)
 const WALK=[[.25,15.75,.25,11.75],[2.6,5.4,-.7,.4],[.4,15.75,-2.0,.4],[17.3,32.2,3.3,7.2],[31.5,34,3.3,7.2],[33.4,40.6,4.8,11.2],[29.6,44.6,.2,4.9],[26.6,28.6,-1.0,3.4],[22.8,25.2,7,62],[40.4,46.6,5.8,11.2]];
 const inWalk=(x,z)=>WALK.some(r=>x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3]);
@@ -393,8 +393,7 @@ function pagarKota(){dbgWalk();for(const [x0,z0,x1,z1] of PAGAR){const L=Math.hy
  for(const s2 of [-1,1])bx(24+s2*1.25,0,7.7,.2,2.4,.2,'#8E5A3B');bx(24,2.4,7.7,2.9,.18,.22,'#8E5A3B');D(G.box,M.chain(M.T(24,2.05,7.76),M.S(2.3,.42,.04)),'#FFFFFF',{tex:sign('KOMPLEKS WARGA','#D7DDF5'),em:.4,cast:false})}
 function papan(t){pagarKota();pamTopGfx();kucingGfx(t);danauGfx(t);pedagangGfx(t);tuguDraw(t);seniKotaDraw(t);kotakGitar(t);for(const [x,z,nm,c] of Object.values(PAPAN)){for(const s of [-1,1])bx(x+s*.62,0,z,.1,1.5,.1,'#5B3A1E');bx(x,.75,z,1.5,.75,.08,'#7A4B22');
   D(G.box,M.chain(M.T(x,1.12,z+.05),M.S(1.36,.4,.02)),'#FFFFFF',{tex:sign(nm,c),em:.4,cast:false});bx(x,.8,z+.05,1.3,.28,.02,'#FFF6E0',{em:.25,cast:false})}
- proyekGfx(t);if(PRO.done){const g=PANGGUNG;bx(g.x,0,g.z,g.w,.5,g.d,'#8E5A3B');bx(g.x,.5,g.z,g.w-.1,.05,g.d-.1,'#C08A52');for(const s of [-1,1])bx(g.x+s*(g.w/2-.1),0,g.z-g.d/2+.1,.12,2.4,.12,'#5B3A1E');
-  bx(g.x,2.3,g.z-g.d/2+.1,g.w,.12,.12,'#5B3A1E');D(G.box,M.chain(M.T(g.x,2.05,g.z-g.d/2+.12),M.S(2.6,.4,.03)),'#FFFFFF',{tex:sign('PANGGUNG KOTA','#FFD23F'),em:.5,cast:false})}
+ proyekGfx(t);panggungFestival(t);
  if(festNow()){const C=['#FF5FA2','#FFD23F','#5DADE2','#7CC36A','#B388FF'];for(const [x,z] of [[33.6,5.1],[40.4,5.1],[33.6,10.9],[40.4,10.9]]){bx(x,0,z,.1,2.6,.1,'#5B3A1E');D(G.sph,M.chain(M.T(x,2.7,z),M.S(.22,.28,.22)),'#FFB74D',{em:1,cast:false})}
   for(let i=0;i<28;i++){const u=i/27,x=33.6+u*6.8,y=2.4-Math.sin(u*Math.PI)*.35;D(G.sph,M.chain(M.T(x,y,5.1),M.S(.09,.09,.09)),C[i%5],{em:1,cast:false});D(G.sph,M.chain(M.T(x,y,10.9),M.S(.09,.09,.09)),C[(i+2)%5],{em:1,cast:false})}
   for(let i=0;i<24;i++){const q=(t*.35+i*.137)%1;D(G.box,M.chain(M.T(34+((i*7.3)%6),3.2-q*3.2,5.5+((i*3.1)%5)),M.RY(t*3+i),M.S(.08,.02,.05)),C[i%5],{em:.6,cast:false})}}}
@@ -495,7 +494,7 @@ function gerakBadan(g,a){const o={y:0,ry:0,rx:0,rz:0,f:0};if(!g||g==='diam')retu
  return o}
 let PAYUNG=false;function payungGfx(x,z,c){D(G.cyl16,M.chain(M.T(x+.16,1.05,z),M.S(.025,.95,.025)),'#3A3A3A',{cast:false});D(G.sphHi,M.chain(M.T(x+.16,2.02,z),M.S(.78,.26,.78)),c,{cast:false});D(G.sph,M.chain(M.T(x+.16,2.27,z),M.S(.05,.06,.05)),'#3A3A3A',{cast:false})}
 function person(r,x,z,yaw,t,mv,o){o=o||{};if(PAYUNG&&!o.lie){let h=0;for(const ch of String(r.u||'x'))h=(h*31+ch.charCodeAt(0))|0;payungGfx(x,z,['#E53935','#2E86DE','#FFD23F','#8E44AD','#2E9E6E','#FF8FB1'][Math.abs(h)%6])}r.__hold=o.hold||null;const GB=gerakBadan(mv?null:o.ges,o.ga||0);r.__ges=ARMG[o.ges]||o.ges||'diam';r.__ex=o.ex||null;r.__nohm=1;r.__ha=1;r.__hs=6;r.__gc=null;
- const bend=o.bend||0;const bob=mv?Math.abs(Math.sin(t*10+(r.ph||0)))*.06:0;const B=o.lie?M.chain(M.T(x,.64,z),M.RX(-Math.PI/2+Math.sin(t*1.6)*.015),M.S(.6,.6,.6)):M.chain(M.T(x+Math.sin(yaw)*GB.f,bob+GB.y,z+Math.cos(yaw)*GB.f),M.RY(yaw+GB.ry),M.RX(bend+GB.rx),M.RZ(GB.rz),M.S(.6,.6,.6));const Wm=m=>M.mul(B,m);
+ const bend=o.bend||0;const bob=mv?Math.abs(Math.sin(t*10+(r.ph||0)))*.06:0;const B=o.lie?M.chain(M.T(x,.64,z),M.RX(-Math.PI/2+Math.sin(t*1.6)*.015),M.S(.6,.6,.6)):M.chain(M.T(x+Math.sin(yaw)*GB.f,bob+GB.y+(o.y||0),z+Math.cos(yaw)*GB.f),M.RY(yaw+GB.ry),M.RX(bend+GB.rx),M.RZ(GB.rz),M.S(.6,.6,.6));const Wm=m=>M.mul(B,m);
  const L=AVA.body3D(r,Wm,t,true,mv);if(r.aks===undefined)AVA.acc3D(r,Wm,t,true,L);else aksesori(r,Wm);
  if(r.tas){const c=r.tas,dk=shade(c,.72);D(G.box,Wm(M.chain(M.T(0,.7,-.34),M.S(.44,.5,.2))),c);D(G.box,Wm(M.chain(M.T(0,.94,-.34),M.S(.47,.09,.23))),dk,{cast:false});
   D(G.box,Wm(M.chain(M.T(0,.56,-.46),M.S(.3,.2,.05))),dk,{cast:false});D(G.box,Wm(M.chain(M.T(0,.64,-.49),M.S(.05,.05,.02))),'#E0B341',{em:.3,cast:false});
@@ -879,7 +878,7 @@ function cekFestival(){if(!festNow()||!inKota()||Math.hypot(P.x-PLAZA[0],P.z-PLA
  say(['Selamat datang di FESTIVAL Kota Seni! Ini hadiah datang: 💰150.','Ikutin karya terbaik lo di papan PAMERAN. Yang paling banyak ❤️ diangkat jadi reel @viralindongid!'])}
 // proyek kota (dikerjain bareng semua warga)
 let PRO={done:false,selesai:[],ada:{},butuh:{},top:[],nama:'Panggung Kota',total:5};
-const PROYEKINFO={panggung:['🎤','Panggung buat Festival Sabtu di timur alun-alun'],taman:['🌷','Bunga warna-warni ngelilingin alun-alun'],lampion:['🏮','Lampion nyala di atas alun-alun tiap malam'],gapura:['⛩️','Gapura besar "KOTA SENI" di pintu masuk kota'],galeri:['🖼️','Dinding galeri karya warga di selatan alun-alun']};
+const PROYEKINFO={panggung:['🎤','Panggung Festival di timur alun-alun, bohlamnya nyala sesuai jumlah warga'],taman:['🌷','Bunga warna-warni ngelilingin alun-alun'],lampion:['🏮','Lampion nyala di atas alun-alun tiap malam'],gapura:['⛩️','Gapura besar "KOTA SENI" di pintu masuk kota'],galeri:['🖼️','Dinding galeri karya warga di selatan alun-alun']};
 const proSelesai=id=>(PRO.selesai||[]).includes(id);
 async function loadProyek(){try{const j=await api('mainProyek');if(j.ok){PRO=Object.assign(PRO,j);PRO.done=proSelesai('panggung');if(S&&ME.tok&&(j.selesai||[]).length)klaimProyek()}}catch(e){}}
 let klaimJalan=0;async function klaimProyek(){const sudah=(S.proyekLihat||[]);if(klaimJalan||(PRO.selesai||[]).every(id=>sudah.includes(id)))return;klaimJalan=1;const j=await api('mainProyekKlaim',{u:ME.u,tok:ME.tok});klaimJalan=0;S.proyekLihat=PRO.selesai.slice();save();if(!j.ok||!j.klaim||!j.klaim.length)return;
@@ -1099,6 +1098,44 @@ function proyekGfx(t){const mlm=hourNow()>=18||hourNow()<6;
  if(proSelesai('galeri')){const z=14.6;for(const [cx,w] of [[33.05,4.5],[40.55,5.7]]){bx(cx,0,z,w,1.9,.35,'#EFE6D6');bx(cx,1.9,z,w+.3,.14,.5,'#B5523B')}const L=PAMTOP.length?PAMTOP:[];const ks=['lukisan','gerabah','ilustrasi','gitar','fotokota','patung'];
   for(let i=0;i<6;i++){const x=[31.6,33.4,34.6,38.6,40.5,42.4][i],e=L[i%Math.max(1,L.length)],k=e&&L.length>i?e.k:ks[i];bx(x,.6,z-.2,1.3,1.0,.06,'#8E5A3B');D(G.box,M.chain(M.T(x,1.1,z-.24),M.RY(Math.PI),M.S(1.14,.84,.02)),'#FFFFFF',{tex:sign(ITEM[k]?ITEM[k].ic:'🖼️','#FFF6E0'),em:.35,cast:false})}
   bx(36.5,2.3,z,2.4,.3,.3,'#B5523B');D(G.box,M.chain(M.T(36.5,2.6,z-.2),M.RY(Math.PI),M.S(3,.4,.03)),'#FFFFFF',{tex:sign('🖼️ GALERI KOTA SENI','#FFF6E0'),em:.5,cast:false})}}
+// 🎤 PANGGUNG FESTIVAL (sesuai konten IG): bohlam nyala sesuai jumlah warga (follower IG + TikTok) menuju 10.000
+let WKOTA={ig:549,tt:183,ts:0};async function muatWarga(){WKOTA.ts=Date.now();try{const j=await api('mainWarga');if(j&&j.ok){WKOTA.ig=j.ig|0;WKOTA.tt=j.tt|0}}catch(e){}}
+const wargaTot=()=>WKOTA.ig+WKOTA.tt,BOHLAM=[20,10],TARGETW=10000;
+const urutBohlam=(()=>{const n=BOHLAM[0]*BOHLAM[1],a=[...Array(n).keys()],r=rngDari('bohlam');for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const o=new Array(n);a.forEach((v,i)=>o[v]=i);return o})();
+const BAND1=[['_williamwjya','DRUM',null,42.8,7.95],['edenhilsonnnn','PIANO',null,44.2,7.95],['2030moveindifferent','DRUM',null,45.6,7.95],['_muh.attal27','BASS','gitar',42.65,8.85],['_inizell','BASS','gitar',43.6,8.9],['damnyonnn','BASS','gitar',44.75,8.9],['rafz_x13','GITAR','gitar',45.75,8.85],['nafis_saja','VOKAL','mic',43.6,9.75],['dvnc.l_','VOKAL','mic',44.8,9.75]];
+const SENI1=[['naadhifasy','TARI'],['elala.alalala','TARI'],['iits.alip','TARI'],['2809_2404','HADROH'],['alyapurple_12.4','LUKIS']];
+const BANDP=BAND1.map(b=>({u:b[0],tas:null,aks:0,ph:Math.random()*6}));
+let texWarga=null,texWargaK='',texBand=null;
+function papanTex(baris,w,h,bg){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle=bg||'#1E2A44';x.fillRect(0,0,w,h);x.strokeStyle='#FFD23F';x.lineWidth=10;x.strokeRect(5,5,w-10,h-10);x.textAlign='center';x.textBaseline='middle';
+ for(const [t,y,sz,c,mw] of baris){x.font='900 '+sz+'px Inter, sans-serif';x.fillStyle=c||'#FFFFFF';x.fillText(t,w/2,y,mw||w-40)}return cv}
+function panggungFestival(t){const g=PANGGUNG,x0=g.x-g.w/2,z0=g.z-g.d/2,mlm=hourNow()>=18||hourNow()<6;if(Date.now()-WKOTA.ts>300000)muatWarga();
+ // lantai & tangga
+ bx(g.x,0,g.z,g.w,.55,g.d,'#3A2A4A');bx(g.x,.55,g.z,g.w-.12,.04,g.d-.12,'#5B4570');bx(g.x,0,g.z+g.d/2+.25,1.4,.28,.5,'#5B4570');
+ // dinding bohlam
+ const bz=z0-.12,bw=g.w+.4,bh=3.6;bx(g.x,0,bz,bw,bh+.2,.25,'#141428');const tot=wargaTot(),n=BOHLAM[0]*BOHLAM[1],nyala=Math.max(tot>0?1:0,Math.round(n*Math.min(1,tot/TARGETW)));
+ for(let i=0;i<BOHLAM[0];i++)for(let j=0;j<BOHLAM[1];j++){const id=j*BOHLAM[0]+i,on=urutBohlam[id]<nyala,kd=on&&Math.sin(t*3+id)>.97;const lx=x0-.05+(i+.5)*(bw/BOHLAM[0]),ly=.75+(j+.5)*((bh-.4)/BOHLAM[1]);
+  D(G.sph,M.chain(M.T(lx,ly,bz+.14),M.S(.065,.065,.04)),on?(kd?'#FFFFFF':'#FFE27A'):'#3A3A48',{em:on?1.6:0,cast:false})}
+ // tiang truss + speaker
+ for(const s of [-1,1]){const tx=g.x+s*(g.w/2+.35);for(const dz of [-.15,.15])bx(tx+dz,0,z0+.2,.07,4.4,.07,'#8A8A96');for(let k=0;k<9;k++)bx(tx,.4+k*.45,z0+.2,.32,.04,.04,'#8A8A96');bx(tx,0,z0+.9,.6,1.2,.55,'#1E1E22');for(const sy of [.35,.85])D(G.cyl16,M.chain(M.T(tx,sy,z0+1.18),M.RX(Math.PI/2),M.S(.18,.03,.18)),'#4A4A52',{cast:false})}
+ bx(g.x,4.3,z0+.2,g.w+1.2,.18,.18,'#8A8A96');
+ // judul & hitungan warga
+ D(G.box,M.chain(M.T(g.x,4.75,bz+.05),M.S(3.8,.55,.04)),'#FFFFFF',{tex:sign('🎤 PANGGUNG FESTIVAL','#FFD23F','#1E2A44'),em:.8,cast:false});
+ D(G.box,M.chain(M.T(g.x,5.35,bz+.05),M.S(2.9,.5,.04)),'#FFFFFF',{tex:sign('👥 '+tot.toLocaleString('id-ID')+' / 10.000','#1E2A44','#FFE27A'),em:1,cast:false});
+ // lampu sorot (malam / festival)
+ if(mlm||(typeof FEST!=='undefined'&&FEST&&FEST.now))for(const s of [-1,1]){const a=Math.sin(t*.8+s)*.25;D(G.cyl16,M.chain(M.T(g.x+s*1.2,4.25,z0+.4),M.RX(-2.5),M.RZ(a),M.S(.5,4,.5)),'#FFF6C4',{em:.5,alpha:.12,cast:false})}
+ // band pertama (kalau nggak ada yang lagi tampil Festival)
+ const tampil=typeof FEST!=='undefined'&&FEST&&FEST.now;if(!tampil&&!LITE){for(const [i,b] of BAND1.entries()){const [u,peran,hold,px,pz]=b,r=BANDP[i];
+   if(peran==='DRUM'){bx(px,.59,pz+.1,.7,.08,.5,'#2B2B30');D(G.cyl16,M.chain(M.T(px,.6,pz+.45),M.RX(Math.PI/2),M.S(.28,.22,.28)),'#E53935',{cast:false});for(const q of [-.25,.25])D(G.cyl16,M.chain(M.T(px+q,.95,pz+.35),M.S(.14,.06,.14)),'#C9B458',{cast:false})}
+   if(peran==='PIANO'){bx(px,.59,pz+.35,.9,.55,.32,'#1E1E22');bx(px,1.14,pz+.32,.86,.03,.2,'#FFFFFF')}
+   person(r,px,pz,0,t,false,{y:.55,hold,ges:hold==='gitar'?'gitar':peran==='VOKAL'?(Math.sin(t*.9+i)>0?'tunjuk':'diam'):'diam',ga:t+i,ex:'senyum'});
+   tag('band'+i,{VOKAL:'🎤',GITAR:'🎸',BASS:'🎸',DRUM:'🥁',PIANO:'🎹'}[peran]+' @'+u+' · '+peran,Math.hypot(P.x-px,P.z-pz)<3.2&&zonaNow()==='kota'&&!TOKO&&!INSIDE?[px,2.05,pz]:null,'band')}}
+ else for(let i=0;i<BAND1.length;i++)tag('band'+i,'',null);
+ // papan warga (kiri depan panggung)
+ const k0=WKOTA.ig+':'+WKOTA.tt;if(k0!==texWargaK){texWargaK=k0;texWarga=texFromCanvas(papanTex([['WARGA KOTA SENI',52,40,'#FFD23F'],['Instagram  '+WKOTA.ig.toLocaleString('id-ID'),118,38],['TikTok  '+WKOTA.tt.toLocaleString('id-ID'),172,38],['TOTAL '+tot.toLocaleString('id-ID')+' / 10.000',236,42,'#FFE27A'],['1 bohlam = 50 warga · target FESTIVAL BESAR',292,24,'#BFD3FF']],512,330))}
+ const px=41.3,pz=10.6;for(const q of [-.8,.8])bx(px+q,0,pz,.08,1.1,.08,'#5B3A1E');D(G.box,M.chain(M.T(px,1.55,pz),M.S(1.9,1.25,.05)),'#FFFFFF',{tex:texWarga,em:.55,cast:false});
+ // papan personel band #1 (kanan depan)
+ if(!texBand)texBand=texFromCanvas(papanTex([['BAND PERTAMA KOTA SENI',40,30,'#FFD23F'],...BAND1.map((b,i)=>[b[1]+' · @'+b[0],80+i*30,22]),['TARI · HADROH · LUKIS',360,24,'#FFD23F'],[SENI1.map(x=>'@'+x[0]).slice(0,3).join('  '),392,18],[SENI1.map(x=>'@'+x[0]).slice(3).join('  '),420,18],['Cari nama lo! Komen seni lo di IG @viralindongid',462,18,'#BFD3FF']],512,490,'#2A1E44'));
+ const bx2=46.1,bz2=10.75;for(const q of [-.55,.55])bx(bx2+q,0,bz2,.08,1.2,.08,'#5B3A1E');D(G.box,M.chain(M.T(bx2,1.6,bz2),M.S(1.3,1.25,.05)),'#FFFFFF',{tex:texBand,em:.5,cast:false})}
 // 🏆 karya paling disukai minggu ini dipajang di alun-alun (sebelah papan PAMERAN)
 let PAMTOP=[],PAMT=0;async function muatPamTop(){PAMT=Date.now();const j=await api('mainPameran');if(j&&j.karya)PAMTOP=j.karya.filter(e=>ITEM[e.k]).slice(0,3)}
 function pamTopGfx(){if(Date.now()-PAMT>300000)muatPamTop();if(S&&S.tut>=99&&bisaLempar()){const t=performance.now()/1000;D(G.box,M.chain(M.T(PLAZA[0],2.5+Math.sin(t*2)*.1,PLAZA[1]),M.RY(t*.7),M.S(1.6,.42,.03)),'#FFFFFF',{tex:sign('🪙 Lempar koin harapan','#FFD23F'),em:.7,cast:false})}const X=[35.6,38.4,41.2],md=['🥇','🥈','🥉'],t=performance.now()/1000;
@@ -1641,7 +1678,7 @@ function panduKartu(el){const L=panduKini(),tot=panduList().length,sdh=panduList
  el.classList.remove('hide');$('bAksi').classList.remove('ajak')}
 // ---------- 📍 TUJUAN (pilih dari peta, panah nuntun) ----------
 let WAY=null;
-const TUJUAN=[['🌱','Toko Benih',()=>SHOP.benih.door],['🥐','Toko Roti',()=>SHOP.roti.door],['🎨','Studio',()=>SHOP.studio.door],['⛲','Alun-alun',()=>PLAZA],['🎤','Panggung',()=>[PANGGUNG.x,PANGGUNG.z+1.6]],['🖼️','Pameran',()=>[PAPAN.pameran[0],PAPAN.pameran[1]+.8]],['🛍️','Pasar',()=>[PAPAN.pasar[0],PAPAN.pasar[1]+.8]],['💛','Tugu Donatur',()=>[TUGU[0],TUGU[1]-.9]],['🏘️','Kompleks warga',()=>[GERBANGK[0],GERBANGK[1]-.4]],['🚌','Halte bus',()=>HALTEK],['🏠','Rumah gue',()=>{const h=myHouse();return [h.x,h.z+1.7]}],['🌾','Lahan gue',()=>[8,6]],['🎣','Danau Kota',()=>[36.5,17.2]]];
+const TUJUAN=[['🌱','Toko Benih',()=>SHOP.benih.door],['🥐','Toko Roti',()=>SHOP.roti.door],['🎨','Studio',()=>SHOP.studio.door],['⛲','Alun-alun',()=>PLAZA],['🎤','Panggung Festival',()=>[PANGGUNG.x,PANGGUNG.z+2.0]],['🖼️','Pameran',()=>[PAPAN.pameran[0],PAPAN.pameran[1]+.8]],['🛍️','Pasar',()=>[PAPAN.pasar[0],PAPAN.pasar[1]+.8]],['💛','Tugu Donatur',()=>[TUGU[0],TUGU[1]-.9]],['🏘️','Kompleks warga',()=>[GERBANGK[0],GERBANGK[1]-.4]],['🚌','Halte bus',()=>HALTEK],['🏠','Rumah gue',()=>{const h=myHouse();return [h.x,h.z+1.7]}],['🌾','Lahan gue',()=>[8,6]],['🎣','Danau Kota',()=>[36.5,17.2]]];
 function setWay(i){const q=TUJUAN[i];WAY={ic:q[0],nm:q[1],p:q[2]()};toast('📍 Tujuan: '+q[1]+'. Ikutin panah kuning!');sfx('pop')}
 function wayStep(){if(!WAY||!S)return;const p=WAY.p,lahan=p[0]<16.4,disini=lahan?zonaNow()==='rumah'&&!INSIDE:zonaNow()==='kota'&&!INSIDE&&!TOKO;if(disini&&Math.hypot(p[0]-P.x,p[1]-P.z)<1.8){toast(WAY.pandu?'📍 Sampai! '+(panduKini()?panduKini().d:''):'📍 Sampai di '+WAY.nm+'!');WAY=null;sfx('koin')}}
 
