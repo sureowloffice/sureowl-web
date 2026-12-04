@@ -489,3 +489,36 @@ body.ovr #aktivBar,body.ovr #tutCard,body.ovr #visitBar,body.ovr #seniBar,body.o
 @keyframes gKota{from{transform:scale(1)}to{transform:scale(1.07) translateY(-6px)}}
 @media (orientation:landscape){#gate{align-items:center;justify-content:flex-end;padding-right:6vw}#gate::before{background:url(kota-lebar.jpg?v=1) center/cover no-repeat;transform-origin:35% 50%}#gate::after{background:linear-gradient(90deg,rgba(255,255,255,0) 45%,rgba(244,233,210,.5) 100%)}#gBox{max-height:calc(100% - 32px)}}
 @media (prefers-reduced-motion:reduce){#gate::before{animation:none}}
+/* 🎤 naik panggung */
+body.show #hud,body.show #kanan,body.show #tutCard,body.show #aktivBar,body.show #miniBox,body.show #chatLog,body.show #hotbar,body.show #babCard,body.show #tags .tag:not(.vilsay){visibility:hidden}
+#umum{position:fixed;left:50%;top:18%;transform:translate(-50%,0);z-index:70;font:900 24px Inter,sans-serif;color:#FFF;text-shadow:0 3px 0 #2B1D0E,0 0 18px #FF4FA3;white-space:nowrap;pointer-events:none;opacity:0}
+#umum.go{animation:umum 2.4s ease-out}
+@keyframes umum{0%{opacity:0;transform:translate(-50%,20px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.08)}75%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-14px) scale(1)}}
+#konserUI{position:fixed;left:0;right:0;bottom:0;height:48vh;z-index:65;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(20,10,40,0),rgba(20,10,40,.82) 30%);padding:8px 12px calc(12px + env(safe-area-inset-bottom));touch-action:none;user-select:none}
+#konserUI .kTop{display:flex;align-items:center;gap:8px;color:#FFF;font:900 13px Inter,sans-serif}
+#konserUI .kBar{flex:1;height:12px;border:2px solid #FFF;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.15)}
+#konserUI .kBar s{display:block;height:100%;width:15%;background:linear-gradient(90deg,#FFD23F,#FF4FA3);transition:width .15s}
+#konserUI .kTop em{min-width:42px;text-align:right;color:#FFD23F;font-style:normal}
+#konserUI .kLane{position:relative;flex:1;display:flex;margin:6px 0}
+#konserUI .kL{flex:1;border-left:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--c) 18%,transparent))}
+#konserUI .kHit{position:absolute;left:0;right:0;top:80%;height:4px;background:#FFF;box-shadow:0 0 12px #FFF;border-radius:2px}
+#konserUI #kNotes{position:absolute;inset:0;pointer-events:none}
+#konserUI #kNotes i{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:var(--c);border:3px solid #FFF;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;box-shadow:0 0 14px var(--c)}
+#konserUI #kJudg{position:absolute;left:50%;top:42%;transform:translateX(-50%);font:900 26px Inter,sans-serif;text-shadow:0 2px 0 #000;opacity:0;pointer-events:none}
+#konserUI #kJudg.go{animation:kj .45s ease-out}
+@keyframes kj{0%{opacity:1;transform:translateX(-50%) scale(1.3)}100%{opacity:0;transform:translateX(-50%) translateY(-18px) scale(1)}}
+#konserUI .kBtns{display:flex;gap:10px}
+#konserUI .kBtns button{flex:1;height:64px;border-radius:16px;border:3px solid #FFF;background:var(--c);font-size:28px;box-shadow:0 5px 0 rgba(0,0,0,.4)}
+#konserUI .kBtns button.on{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.4);filter:brightness(1.25)}
+.tag.vilsay{background:#EDE4FF;border:2px solid #6C2BFF;max-width:220px;white-space:normal;font-weight:700}
+/* 🎣 mancing */
+#reelUI{position:fixed;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:65;background:rgba(255,248,231,.97);border:3px solid var(--ink);border-radius:18px;padding:12px;box-shadow:0 5px 0 var(--ink);touch-action:none;user-select:none}
+#reelUI .rTop b{font:900 16px Inter,sans-serif}#reelUI .rTop small{display:block;font:600 11px Inter,sans-serif;opacity:.75;margin:2px 0 8px}
+#reelUI .rBar{position:relative;height:22px;border:2px solid var(--ink);border-radius:11px;background:#F1C9C9;overflow:hidden}
+#reelUI .rOk{position:absolute;left:28%;width:50%;top:0;bottom:0;background:#9BD17A}#reelUI .rBad{position:absolute;left:92%;right:0;top:0;bottom:0;background:#E53935}
+#reelUI #rJar{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:var(--ink);border-radius:3px;transition:left .06s}#reelUI #rJar.bahaya{background:#C62828}
+#reelUI .rProg{height:10px;margin:8px 0;border-radius:6px;background:#DDE6EE;overflow:hidden}#reelUI .rProg s{display:block;height:100%;width:0;background:linear-gradient(90deg,#4FA3D9,#7FE3FF)}
+#reelUI #rGul{width:100%;height:62px;border:3px solid var(--ink);border-radius:14px;background:var(--emas);font:900 20px Inter,sans-serif;box-shadow:0 4px 0 var(--ink)}#reelUI #rGul:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#ikanCard{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:66;display:flex;gap:10px;align-items:center;background:var(--krem);border:3px solid var(--ink);border-radius:16px;padding:10px 16px;box-shadow:0 4px 0 var(--ink);opacity:0;pointer-events:none}
+#ikanCard>b{font-size:40px}#ikanCard strong{display:block;font:900 15px Inter,sans-serif}#ikanCard small{font:700 12px Inter,sans-serif;opacity:.8}
+#ikanCard.go{animation:ikc 3.2s ease-out}@keyframes ikc{0%{opacity:0;transform:translateX(-50%) scale(.6)}10%{opacity:1;transform:translateX(-50%) scale(1.06)}80%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0}}
