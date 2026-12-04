@@ -465,3 +465,5 @@ body.baru #bKam,body.baru #miniBox,body.baru #bEmo,body.baru #bTas,body.baru #bP
 .mgR{display:flex;justify-content:center;gap:14px;margin:12px 0;font-size:26px}.mgR span{width:40px}
 #mgTap{width:100%;padding:16px;border:3px solid #2B1D0E;border-radius:16px;background:var(--c,#FFD23F);color:#fff;font:400 28px Bangers;letter-spacing:2px;box-shadow:0 4px 0 #2B1D0E;margin-bottom:6px;touch-action:manipulation}
 #mgTap:active{transform:translateY(3px);box-shadow:0 1px 0 #2B1D0E}
+body.pandu #babCard{display:none!important}#tutCard .tcGo{font:800 10px Inter;color:#6A4C93;margin-top:4px}#tutCard{cursor:pointer}
+#tutCard{pointer-events:auto!important}
