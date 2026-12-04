@@ -477,7 +477,7 @@ module.exports = async (req, res) => {
       // ----- 📣 aktivitas warga (biar kota kerasa rame) -----
       if (ga === 'mainAktiv' && req.method === 'GET') { const [L, n] = await redis([['LRANGE', 'aktiv', '0', '19'], ['SCARD', 'main:aktif:' + tglJkt()]]); const out = []; for (const x of L || []) { try { out.push(JSON.parse(x)) } catch (e) {} }
         res.setHeader('Cache-Control', 'public, max-age=15'); return send(res, 200, { ok: true, L: out, hariIni: +n || 0 }) }
-      if (ga === 'mainAktiv') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false }); const T = ['karya', 'pesan', 'ikan', 'level', 'harta', 'rumah', 'pajang', 'setor', 'gelar', 'koleksi'];
+      if (ga === 'mainAktiv') { const b = body0(), u = auth(b); if (!u) return send(res, 200, { ok: false }); const T = ['karya', 'pesan', 'ikan', 'level', 'harta', 'rumah', 'pajang', 'setor', 'gelar', 'koleksi', 'tampil'];
         const ty = String(b.t || ''); if (!T.includes(ty)) return send(res, 200, { ok: false }); const [rl] = await redis([['SET', 'aktivrl:' + u, '1', 'NX', 'EX', '20']]); if (rl !== 'OK') return send(res, 200, { ok: true, skip: 1 });
         const x = saring(b.x, 40); await redis([['LPUSH', 'aktiv', JSON.stringify({ u, t: ty, x, ts: Date.now() })], ['LTRIM', 'aktiv', '0', '29']]); return send(res, 200, { ok: true }) }
       // ----- 🎟️ kode rahasia dari Instagram -----
