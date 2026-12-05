@@ -4,7 +4,7 @@
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');const {spawn}=require('child_process');
 const REPO=process.env.REPO||path.join(__dirname,'..');
 const LIVE=fs.existsSync(path.join(__dirname,'data/live.json'))?JSON.parse(fs.readFileSync(path.join(__dirname,'data/live.json'))):{};
-const W=360,H=640,DPR=2,FPS=30;
+const W=360,H=640,DPR=+(process.env.DPR||2),FPS=30;
 // ---- titik penting kota (koordinat dunia) ----
 // distrik seni (v32): kiri x=-48, kanan x=48; Distrik Musik = blok Gedung Musik; umum/rumah = Blok Rumah Gratis
 const KAW={rupa:[-48,-24],film:[-48,-48],sastra:[-48,-72],tari:[48,-24],kriya:[48,-48],tradisi:[48,-72],musik:[24,24],umum:[0,-48],rumah:[0,-48]};
@@ -892,6 +892,10 @@ SHOTS['distrik-musik']={f:u=>({yaw:.45+L(-.1,.1,u),pitch:.5,dist:L(32,24,E(u)),t
  T0('h19-lahan',u=>({yaw:L(-.1,.1,u),pitch:L(.48,.4,u),dist:L(24,20,sm(u)),tx:SX,ty:1,tz:SZ+16}),{props:GR.concat(LIT(1)),ppl:CR.concat(WALK)},OFF,NIGHT);
  // 15 President: komen band atau tari
  T0('h19-cta',u=>({yaw:L(-.2,-.08,u),pitch:.06,dist:L(2.4,2.0,sm(u)),tx:SX-1.0,ty:1.25,tz:SZ+5.0}),{props:GR.concat(LIT(1)),ppl:BAND().concat(CR.slice(10,20))},PRT('h19-cta',[[0,SX-1.0,SZ+5.0,0,0]],{ex:[[0,'semangat'],[1.8,'senyum']],ges:[[0,'tunjuk'],[1.8,'angkat']]}),NIGHT);
+ // COVER: latar hijau buat dipotong (chroma key)
+ const CVX=SX,CVZ=SZ+40;const GREEN=[{type:'layar',x:CVX,z:CVZ-2.2,w:40,h:25,d:.2},{type:'layar',x:CVX,z:CVZ-2,w:40,h:.02,d:30}];
+ T0('h19-cov-bas',u=>({yaw:.0,pitch:-.04,dist:3.7,tx:CVX-.15,ty:.92,tz:CVZ}),{props:GREEN,ppl:[Object.assign(MP('b1',CVX-.62,CVZ-.35,{ex:'groove'}),{y:0,yaw:.3}),Object.assign(MP('b2',CVX,CVZ+.45,{ex:'groove'}),{y:0}),Object.assign(MP('b3',CVX+.62,CVZ-.35,{ex:'groove'}),{y:0,yaw:-.3})]},OFF,{jam:12.5,ruin:null});
+ T0('h19-cov-pres',u=>({yaw:.0,pitch:.02,dist:1.55,tx:CVX,ty:1.3,tz:CVZ}),{props:GREEN},PR('h19-cov-pres',[[0,CVX,CVZ,0,0]],{ex:[[0,'kaget']],ges:[[0,'angkat']]}),{jam:12.5,ruin:null});
  // 16 penutup: 3 bassist main bareng
  T0('h19-tutup',u=>({yaw:L(.18,-.12,u),pitch:.07,dist:L(3.6,3.0,sm(u)),tx:SX,ty:1.62,tz:BZ}),{props:GR.concat(LIT(1)),ppl:[MP('b1',SX-.95,BZ),MP('b2',SX,BZ),MP('b3',SX+.95,BZ)].concat(CR.slice(0,10))},OFF,NIGHT);
  }
@@ -917,6 +921,7 @@ module.exports={SHOTS};
 if(require.main!==module)return;
 const [name,dur,out]=[process.argv[2],+process.argv[3],process.argv[4]];const S=SHOTS[name];if(!S){console.error('shot tidak ada: '+name+'\nPilihan: '+Object.keys(SHOTS).join(', '));process.exit(1)}
 let patched=fs.readFileSync(path.join(REPO,'kota.js'),'utf8').replace('  const cp=[cam.tx+Math.sin(cam.yaw)','  if(window.__CAM)Object.assign(cam,window.__CAM);\n  const cp=[cam.tx+Math.sin(cam.yaw)');
+if(process.env.DPR){const D0='devicePixelRatio||1,TOUCH?1.5:2)';if(patched.includes(D0))patched=patched.replace(D0,'devicePixelRatio||1,9)')}
 if(S.talk){const V0="mascot([p[0],p[1],p[2]],yaw,t,{squash:";if(!patched.includes(V0))throw new Error('patch talk gagal');
   patched=patched.replace(V0,"const TK=window.__TALK;if(TK){const m=TK.m,ti=TK.T;const CALM=!!window.__CALM;if(!CALM){p[1]+=m*.12+Math.abs(Math.sin(ti*5.5))*m*.08}mascot([p[0],p[1],p[2]],yaw+Math.sin(ti*2.1)*(CALM?.04:.18),t,{squash:CALM?m*.03:m*.14,look:[.05+Math.sin(ti*1.3)*(CALM?.03:.08),.08],wave:CALM?0:Math.max(0,Math.sin(ti*2.4))*Math.min(1,m*1.6),point:CALM?0:(Math.max(0,-Math.sin(ti*2.4))*Math.min(1,m*1.6)),mouth:m,tilt:Math.sin(ti*3.1)*(CALM?.02:.07)*(.4+m)});return}"+V0)}
 let engineP=null;if(S.talk){engineP=fs.readFileSync(path.join(REPO,'engine.js'),'utf8');const M0="const base=M.chain(M.T(pos[0],by,pos[2]),M.RY(yaw));",SM="D(G.sph,W(M.chain(M.T(0,ey-.33,.7),M.S(.12,.05,.05))),C.ink);";

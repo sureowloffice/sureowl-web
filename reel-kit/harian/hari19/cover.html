@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+const W=1080,H=1920,c=document.getElementById('c'),x=c.getContext('2d');
+const ld=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
+function tint(im,w,h,col){const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.drawImage(im,0,0,w,h);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,w,h);return o}
+function sticker(im,X,Y,w,rot,ow){const h=w*im.height/im.width;const wt=tint(im,w,h,'#fff'),bk=tint(im,w,h,'#111');x.save();x.translate(X,Y);x.rotate(rot||0);
+ for(let k=0;k<24;k++){const a=k/24*6.283;x.drawImage(bk,-w/2+Math.cos(a)*(ow+8)+10,-h/2+Math.sin(a)*(ow+8)+16,w,h)}
+ for(let k=0;k<24;k++){const a=k/24*6.283;x.drawImage(wt,-w/2+Math.cos(a)*ow,-h/2+Math.sin(a)*ow,w,h)}x.drawImage(im,-w/2,-h/2,w,h);x.restore()}
+function txt(s,X,Y,size,fill,stroke,lw,rot,ext){x.save();x.translate(X,Y);x.rotate(rot||0);x.font=size+'px Bangers';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+ if(ext){for(let k=ext;k>0;k-=2){x.fillStyle='#7A0D0D';x.fillText(s,k*.7,k)}}
+ x.lineWidth=lw;x.strokeStyle=stroke;x.strokeText(s,0,0);x.fillStyle=fill;x.fillText(s,0,0);x.restore()}
+(async()=>{await document.fonts.load('100px Bangers');await document.fonts.load('900 40px Inter');const bas=await ld('bas.png'),pres=await ld('pres.png');
+ // latar: sunburst merah-oranye
+ const g=x.createRadialGradient(540,1050,80,540,1050,1300);g.addColorStop(0,'#FFB21A');g.addColorStop(.45,'#FF5A1F');g.addColorStop(1,'#B3122B');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.save();x.translate(540,1050);for(let k=0;k<28;k++){x.rotate(Math.PI*2/28);if(k%2)continue;x.fillStyle='rgba(255,236,160,.22)';x.beginPath();x.moveTo(0,0);x.lineTo(1600,-150);x.lineTo(1600,150);x.fill()}x.restore();
+ // halftone
+ for(let yy=0;yy<H;yy+=26)for(let xx=(yy/26)%2?13:0;xx<W;xx+=26){const d=Math.hypot(xx-540,yy-1050)/1200;const r=Math.max(0,d*6-1.2);if(r>0){x.fillStyle='rgba(120,0,20,.28)';x.beginPath();x.arc(xx,yy,Math.min(9,r),0,7);x.fill()}}
+ // garis kecepatan tipis
+ x.save();x.translate(540,1050);for(let k=0;k<70;k++){const a=k*2.399;const r0=700+((k*97)%300);x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=3+(k%3)*2;x.beginPath();x.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);x.lineTo(Math.cos(a)*1500,Math.sin(a)*1500);x.stroke()}x.restore();
+ // judul atas
+ x.save();x.translate(540,330);x.rotate(-.03);x.font='900 44px Inter';const tw=x.measureText('HARI 19 · KOTA SENI').width+70;x.fillStyle='#111';x.beginPath();x.roundRect(-tw/2+8,-38,tw,84,42);x.fill();x.fillStyle='#FFD23F';x.beginPath();x.roundRect(-tw/2,-46,tw,84,42);x.fill();x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';x.fillText('HARI 19 · KOTA SENI',0,-2);x.restore();
+ txt('BAND PERTAMA:',540,470,140,'#fff','#111',22,-.04);
+ txt('BASSIST-NYA',540,625,170,'#FFD23F','#111',24,-.04,14);
+ // angka 3 raksasa
+ txt('3?!',760,935,400,'#FFD23F','#111',34,.06,26);
+ // reaksi President (lingkaran)
+ x.save();x.translate(235,890);x.rotate(-.06);x.fillStyle='#111';x.beginPath();x.arc(10,14,165,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(0,0,165,0,7);x.fill();x.beginPath();x.arc(0,0,149,0,7);x.clip();x.fillStyle='#3A2E7A';x.fillRect(-200,-200,400,400);
+ const pw=430,ph=pw*pres.height/pres.width;x.drawImage(pres,-pw/2+20,-190,pw,ph);x.restore();
+ txt('!!',395,745,100,'#fff','#111',16,.2);
+ // tiga bassist (stiker)
+ sticker(bas,540,1395,1000,-.02,14);
+ // label bawah
+ x.save();x.translate(540,1610);x.rotate(.02);x.font='72px Bangers';const lw=x.measureText('KOK BISA REBUTAN?').width+90;x.fillStyle='#111';x.beginPath();x.roundRect(-lw/2+10,-50,lw,116,24);x.fill();x.fillStyle='#E53935';x.beginPath();x.roundRect(-lw/2,-60,lw,116,24);x.fill();x.lineWidth=6;x.strokeStyle='#111';x.stroke();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText('KOK BISA REBUTAN?',0,0);x.restore();
+ window.__done=1})();
+</script></body></html>
