@@ -815,6 +815,86 @@ SHOTS['distrik-musik']={f:u=>({yaw:.45+L(-.1,.1,u),pitch:.5,dist:L(32,24,E(u)),t
  T0('g1-kamar',u=>({yaw:L(-.15,-.3,u),pitch:L(.28,.18,u),dist:L(3.4,1.6,sm(u)),tx:-61.45,ty:L(.75,.7,u),tz:-61.6}),{props:KM},OFFK,{jam:22.5});
  T0('g1-kamar2',u=>({yaw:L(-.3,-.15,u),pitch:L(.16,.26,u),dist:L(1.5,3.2,sm(u)),tx:-61.45,ty:.7,tz:-61.6}),{props:KM},OFFK,{jam:22.5});
  }
+ {// ===== HARI 19: BAND PERTAMA (kota sudah jadi, tanpa reruntuhan) =====
+ const sm=q=>{q=Math.max(0,Math.min(1,q));return q*q*(3-2*q)};const ez=q=>1-Math.pow(1-Math.max(0,Math.min(1,q)),3);
+ const SX=-96,SZ=-27;const PI=Math.PI;
+ const GR=[{type:'blok',x:SX,z:SZ+4,w:70,h:.02,d:56,c:'#3F6E3C'},{type:'blok',x:SX,z:SZ+8,w:14,h:.03,d:12,c:'#B9A98C'},{type:'blok',x:SX,z:SZ+20,w:4,h:.03,d:14,c:'#B9A98C'},
+  {type:'blok',x:SX,z:SZ+14.6,w:40,h:.032,d:3,c:'#5B5F66'},
+  {type:'pohon',x:SX-6.8,z:SZ+1.5,c:'#43A047'},{type:'pohon',x:SX+6.8,z:SZ+1.5,c:'#66BB6A'},{type:'pohon',x:SX-17,z:SZ+3,c:'#FF8FB1'},{type:'pohon',x:SX+17,z:SZ+3.5,c:'#FFB74D'},{type:'pohon',x:SX-16,z:SZ+12,c:'#43A047'},{type:'pohon',x:SX+16,z:SZ+12,c:'#66BB6A'},
+  {type:'bangku',x:SX-5.2,z:SZ+11.5,ry:0},{type:'bangku',x:SX+5.2,z:SZ+11.5,ry:0},
+  {type:'ruko',x:SX-12.5,z:SZ-1,w:5,d:4,h:7.6,c:'#D9C3A5',rf:'#6B3E2E',label:'STUDIO MUSIK',seed:1},
+  {type:'ruko',x:SX+12.5,z:SZ-1,w:5,d:4,h:6.4,c:'#C9D6E3',rf:'#34495E',label:'GALERI SENI',aw:'#1E88E5',seed:2},
+  {type:'ruko',x:SX-7.5,z:SZ-7,w:5,d:4,h:10,c:'#B8B0C8',rf:'#4A3C70',seed:3},{type:'ruko',x:SX+7.5,z:SZ-7,w:5,d:4,h:9,c:'#D7C9B0',rf:'#5D4037',seed:4},
+  {type:'ruko',x:SX-9.8,z:SZ+6,ry:PI/2,w:4.2,d:3.2,h:4.6,c:'#F2D7B6',rf:'#B5462E',label:'TOKO ROTI',aw:'#E53935',seed:5},
+  {type:'ruko',x:SX-9.8,z:SZ+11,ry:PI/2,w:4.2,d:3.2,h:3.9,c:'#DDEBD3',rf:'#2E7D32',label:'SENI MART',aw:'#18C77A',sb:'#14321A',seed:6},
+  {type:'ruko',x:SX+9.8,z:SZ+6,ry:-PI/2,w:4.2,d:3.2,h:4.2,c:'#F7E3C8',rf:'#8E24AA',label:'WARUNG',aw:'#FF9800',seed:7},
+  {type:'ruko',x:SX+9.8,z:SZ+11,ry:-PI/2,w:4.2,d:3.2,h:5.2,c:'#E3D7F0',rf:'#5E35B1',label:'STUDIO FOTO',aw:'#7E4BE0',seed:8},
+  {type:'rumah',x:SX-14.5,z:SZ+7,ry:PI/2,c:'#F3E1C7',rf:'#C0392B'},{type:'rumah',x:SX+14.5,z:SZ+7,ry:-PI/2,c:'#E8F0F7',rf:'#1E6091'},{type:'rumah',x:SX-10.5,z:SZ+18,ry:PI,c:'#FFF1D6',rf:'#D35400'},{type:'rumah',x:SX+10.5,z:SZ+18,ry:PI,c:'#EDE7F6',rf:'#6A1B9A'},
+  {type:'lampu',x:SX-6.2,z:SZ+4},{type:'lampu',x:SX+6.2,z:SZ+4},{type:'lampu',x:SX-6.2,z:SZ+9},{type:'lampu',x:SX+6.2,z:SZ+9},{type:'lampu',x:SX-6.2,z:SZ+13.5},{type:'lampu',x:SX+6.2,z:SZ+13.5},
+  {type:'bunting',a:[SX-4.75,6.3,SZ+1.9],b:[SX-6.2,3.3,SZ+9],n:14,sag:.4},{type:'bunting',a:[SX+4.75,6.3,SZ+1.9],b:[SX+6.2,3.3,SZ+9],n:14,sag:.4},
+  {type:'bunting',a:[SX-6.2,3.3,SZ+9],b:[SX+6.2,3.3,SZ+9],n:18,sag:.7},{type:'bunting',a:[SX-6.2,3.3,SZ+4],b:[SX+6.2,3.3,SZ+4],n:18,sag:.6},{type:'bunting',a:[SX-6.2,3.3,SZ+13.5],b:[SX+6.2,3.3,SZ+13.5],n:18,sag:.7}];
+ const STG=o=>Object.assign({type:'panggungfest',x:SX,z:SZ,ry:0,lit:.4,glow:1},o||{});
+ const OFF=PR('x',[[0,-95,-60,0,0]]);
+ const NIGHT={jam:20.4,ruin:null};
+ const W=(i,x,z,yaw,hold,o)=>Object.assign({i,x,z,yaw,hold,ges:'diam',ex:'senyum',bb:null},o||{});
+ const BX=[SX-1.15,SX,SX+1.15],BZ=SZ+.9,BY=.54,BC=['#E53935','#1E88E5','#18C77A'],GCOL=['#1B1B1F','#C62828','#F2EEE6'];
+ const BAS=(o)=>BX.map((bx,k)=>W(800+k,bx,BZ,0,'bass',Object.assign({y:BY,col:BC[k],gc:GCOL[k],ges:'bass0',gv:100},typeof o=='function'?o(k):(o||{}))));
+ const HD=['mic','kamera','biola','kuas','selendang','stik','gitar',null];
+ const CR=[];for(let k=0;k<30;k++){const row=Math.floor(k/10),col=k%10;CR.push(W(830+k,SX-5.4+col*1.2+(row%2)*.6,SZ+5.4+row*1.5,PI+((col-4.5)*.04),HD[k%8],{ges:k%3?'tepuk':'angkat',ex:'semangat',hop:k%2}))}
+ const WALK=[];for(let k=0;k<10;k++){const dir=k%2?1:-1;WALK.push(W(880+k,SX-dir*18,SZ+14.2+(k%3)*.5,dir>0?PI/2:-PI/2,HD[(k+3)%8],{to:[SX+dir*18,SZ+14.2+(k%3)*.5],tw:-k*1.3,dw:14,ex:'senyum'}))}
+ GR.push({type:'lahankosong',x:SX-5.6,z:SZ+21.5,w:5,d:4,label:'STUDIO BAND?'},{type:'lahankosong',x:SX+5.6,z:SZ+21.5,w:5,d:4,label:'SANGGAR TARI?'});
+ const TJ=n=>{try{return JSON.parse(fs.readFileSync(path.join(__dirname,'data/talk_'+n+'.json'),'utf8'))}catch(e){return null}};
+ const PRT=(n,k,o)=>Object.assign(PR(n,k,o),{talk:TJ(n)});
+ const LIT=v=>[STG({lit:v})];
+ // personel (nama asli dari komen)
+ const M9={v1:{i:900,col:'#FF5FA2',hold:'mic',ges:'mic',ex:'nyanyi'},v2:{i:901,col:'#FF9800',hold:'mic',ges:'mic',ex:'nyanyi'},g:{i:902,col:'#7E4BE0',hold:'gitarE',gc:'#E53935',ges:'bass',ex:'groove'},
+  k:{i:903,col:'#00ACC1',hold:null,ges:'kibor',ex:'groove'},d1:{i:904,col:'#FDD835',hold:null,ges:'drumkit',gc:'#7E4BE0',ex:'semangat'},d2:{i:905,col:'#26A69A',hold:null,ges:'drumkit',gc:'#E53935',ex:'semangat'},
+  b1:{i:800,col:BC[0],hold:'bass',gc:GCOL[0],ges:'bass',ex:'groove'},b2:{i:801,col:BC[1],hold:'bass',gc:GCOL[1],ges:'bass',ex:'groove'},b3:{i:802,col:BC[2],hold:'bass',gc:GCOL[2],ges:'bass',ex:'groove'}};
+ const MP=(id,x,z,o)=>{const m=M9[id];const idle=m.ges=='mic'?'diam':m.ges+'0';return Object.assign({i:m.i,x,z,yaw:0,y:BY,col:m.col,hold:m.hold,gc:m.gc,ges:m.ges,ex:m.ex,gv:100,bb:null},o&&o.at!=null?{gk:[[0,idle],[o.at,m.ges]],ek:[[0,'bingung'],[o.at,m.ex]]}:{},o||{})};
+ const FZ=SZ+1.2,BKZ=SZ-1.0;
+ const BAND=(o)=>[MP('v1',SX-3.5,FZ,o),MP('g',SX-2.35,FZ,o),MP('b1',SX-1.15,FZ,o),MP('b2',SX,FZ,o),MP('b3',SX+1.15,FZ,o),MP('v2',SX+2.4,FZ,o),MP('d1',SX-1.7,BKZ,o),MP('d2',SX+1.7,BKZ,o),MP('k',SX+3.5,SZ-.6,o)];
+ const CRW=(n,o)=>CR.slice(0,n).map(p=>Object.assign({},p,o||{}));
+ // 1 pembuka
+ T0('h19-judul',u=>({yaw:L(.2,.08,u),pitch:L(.2,.15,u),dist:L(15,12.5,sm(u)),tx:SX,ty:L(3.2,2.8,u),tz:SZ+5}),{props:GR.concat(LIT(.45)),ppl:BAS({ex:'bingung'}).concat(CR,WALK)},OFF,NIGHT);
+ // 2 President: janji
+ T0('h19-janji',u=>({yaw:L(.28,.12,u),pitch:.06,dist:L(2.7,2.0,sm(u)),tx:SX-1.0,ty:1.25,tz:SZ+5.0}),{props:GR.concat(LIT(.6)),ppl:BAS({ex:'senyum'}).concat(CR.slice(10,20))},PRT('h19-janji',[[0,SX-1.0,SZ+5.0,0,0]],{ex:[[0,'senyum'],[1.5,'semangat']],ges:[[0,'tunjuk'],[1.5,'dada']]}),NIGHT);
+ // 3 warga berdatangan ke panggung
+ const STRM=[];for(let k=0;k<34;k++){const lane=(k%5)-2;STRM.push(W(940+k,SX+lane*1.1+((k*37)%7-3)*.12,SZ+22+(k%4)*.7,PI,HD[k%8],{to:[SX+lane*1.25+((k*53)%9-4)*.2,SZ+5.6+Math.floor(k/5)*1.1],tw:k*.06,dw:2.3,ex:'semangat',hop:k%2}))}
+ T0('h19-dateng',u=>({yaw:L(PI+.25,PI+.1,u),pitch:L(.24,.3,u),dist:L(8.5,10,sm(u)),tx:SX,ty:1.4,tz:SZ+12.5}),{props:GR.concat(LIT(.6)),ppl:STRM.concat(WALK)},OFF,NIGHT);
+ // 4 musisi satu-satu (kamera geser)
+ const MX=[SX-3.0,SX-1.2,SX+.4,SX+2.85],MT=[[0,1.2],[1.45,2.25],[2.5,3.1],[3.35,9]];
+ const mx=T=>{for(let k=0;k<4;k++){if(T<MT[k][1]||k==3)return T<MT[k][0]&&k>0?MX[k-1]+(MX[k]-MX[k-1])*sm((T-MT[k-1][1])/(MT[k][0]-MT[k-1][1])):MX[k]}};
+ const MUS=[MP('v1',SX-3.45,SZ+1.0,{at:.26}),MP('v2',SX-2.55,SZ+1.0,{at:.4}),MP('g',SX-1.2,SZ+1.0,{at:1.43}),MP('k',SX+.4,SZ+.3,{at:2.48}),MP('d1',SX+2.2,SZ-.5,{at:3.33}),MP('d2',SX+3.5,SZ-.5,{at:3.45})];
+ T0('h19-musisi',u=>{const TT=u*4.1;return {yaw:.22,pitch:.06,dist:3.25,tx:mx(TT),ty:1.75,tz:SZ+.6}},{props:GR.concat([STG({lit:[[0,.5],[1.4,.5],[1.45,.65],[2.45,.65],[2.5,.8],[3.3,.8],[3.35,.9]]})]),ppl:MUS.concat(CR.slice(0,10))},OFF,NIGHT);
+ // 5 tiga bassist (sedang), mulai main satu-satu
+ const B3=(o)=>[MP('b1',SX-1.15,BZ,{at:1.27}),MP('b2',SX,BZ,{at:1.98}),MP('b3',SX+1.15,BZ,{at:2.76})];
+ T0('h19-bas3',u=>({yaw:L(.1,.03,u),pitch:.09,dist:L(7.0,6.2,sm(u)),tx:SX,ty:1.72,tz:BZ}),{props:GR.concat([STG({lit:[[0,.45],[1.25,.45],[1.3,.6],[1.95,.6],[2.0,.8],[2.7,.8],[2.76,1]]})]),ppl:B3().concat(CR.slice(0,10))},OFF,NIGHT);
+ // 6 President kaget
+ T0('h19-kaget',u=>({yaw:L(.16,.05,u),pitch:.06,dist:L(2.9,1.65,ez(u*2.2)),tx:SX-1.0,ty:1.25,tz:SZ+5.0}),{props:GR.concat(LIT(1)),ppl:BAS({ges:'bass',ex:'groove'}).concat(CR.slice(10,20))},PRT('h19-kaget',[[0,SX-1.0,SZ+5.0,0,0]],{ex:[[0,'kaget'],[1.6,'bengong']],ges:[[0,'angkat'],[1.6,'garuk']]}),NIGHT);
+ // 7 rebutan: 3 bassist dempet
+ T0('h19-rebutan',u=>({yaw:L(-.15,.12,u),pitch:.06,dist:L(3.1,2.7,sm(u)),tx:SX,ty:1.62,tz:BZ}),{props:GR.concat(LIT(1)),ppl:[MP('b1',SX-.72,BZ,{ex:'marah',hop:1}),MP('b2',SX,BZ+.15,{ex:'groove'}),MP('b3',SX+.72,BZ,{ex:'teriak',hop:1})]},OFF,NIGHT);
+ // 8 semua masuk: band lengkap, lampu nyala bertahap
+ T0('h19-masuk',u=>({yaw:L(.3,-.05,u),pitch:L(.14,.17,u),dist:L(14,11.5,sm(u)),tx:SX,ty:L(3.0,2.7,u),tz:SZ+4.5}),{props:GR.concat([STG({lit:[[0,.5],[.6,.5],[.65,.75],[1.4,.75],[1.45,1]],fw:[2.9,3.4,3.8]})]),ppl:BAND().concat(CR,WALK)},OFF,NIGHT);
+ // 9 papan nama (latar pelan)
+ T0('h19-papan',u=>({yaw:L(-.05,-.15,u),pitch:.2,dist:L(16,17,u),tx:SX,ty:3,tz:SZ+5}),{props:GR.concat(LIT(1)),ppl:BAND().concat(CR,WALK)},OFF,NIGHT);
+ // 10 hitungan: band siap
+ T0('h19-hitung',u=>({yaw:L(.12,.04,u),pitch:.1,dist:L(10.5,9.4,sm(u)),tx:SX,ty:2.1,tz:SZ+.4}),{props:GR.concat(LIT(1)),ppl:BAND({at:1.85})},OFF,NIGHT);
+ // 11 gempa: dentuman, lampu kedip, warga jatuh
+ const FL=[[0,1],[.2,1],[.24,.08],[.3,1],[.36,.15],[.44,1],[.5,.2],[.6,1],[2.6,1],[2.64,.1],[2.7,1],[2.78,.2],[2.9,1]];
+ const STAND=CR.map(p=>Object.assign({},p,{t1:.35,ex:'semangat'})),FALL=CR.map((p,k)=>k%3==2?Object.assign({},p,{t0:.35,ex:'kaget',ges:'angkat',hop:1}):Object.assign({},p,{t0:.35,lie:1,ex:'sakit',ges:'diam',hop:0}));
+ T0('h19-gempa',u=>({yaw:L(.22,.1,u),pitch:L(.12,.16,u),dist:L(12,10.5,sm(u)),tx:SX,ty:2.6,tz:SZ+5}),{props:GR.concat([STG({lit:FL})]),ppl:BAND({ex:'teriak'}).concat(STAND,FALL,WALK)},OFF,NIGHT);
+ // 12 Auzan + Bima
+ T0('h19-auzan',u=>({yaw:L(.3,.15,u),pitch:.05,dist:L(3.4,2.8,sm(u)),tx:SX+1.6,ty:1.0,tz:SZ+4.3}),{props:GR.concat(LIT(.6)),ppl:[W(960,SX+1.1,SZ+4.3,.15,null,{col:'#5C6BC0',ges:'garuk',ex:'bingung'}),W(210,SX+2.1,SZ+4.1,-.1,'gitarE',{col:'#3F7CC4',gc:'#8F8B85',ges:'bass0',ex:'sedih'})].concat(CR.slice(20,26))},OFF,NIGHT);
+ // 13 tim tari di pinggir jalan depan toko roti
+ const PASS=[W(975,SX-7.0,SZ+2.6,0,null,{to:[SX-7.0,SZ+9.5],tw:0,dw:2.6,ex:'senyum'}),W(976,SX-6.7,SZ+9.8,PI,'kamera',{to:[SX-6.7,SZ+6.3],tw:.2,dw:1.6,ex:'kaget',t1:1.85}),W(976,SX-6.5,SZ+6.2,PI,'kamera',{t0:1.85,lie:1,ex:'sakit'})];
+ T0('h19-tari',u=>({yaw:L(PI/2+.25,PI/2+.1,u),pitch:.1,dist:L(5.6,4.8,sm(u)),tx:SX-7.6,ty:1.1,tz:SZ+6}),{props:GR.concat(LIT(.6)),ppl:[W(970,SX-7.6,SZ+5.0,PI/2,'selendang',{col:'#FF5FA2',ges:'tari',ex:'semangat',hop:1}),W(971,SX-7.6,SZ+6.1,PI/2,null,{col:'#FFB74D',ges:'tari',ex:'ketawa',hop:1}),W(972,SX-7.6,SZ+7.2,PI/2,'selendang',{col:'#7E4BE0',ges:'tari',ex:'semangat',hop:1})].concat(PASS)},OFF,NIGHT);
+ // 14 lahan kosong: studio band? sanggar tari?
+ T0('h19-lahan',u=>({yaw:L(-.1,.1,u),pitch:L(.48,.4,u),dist:L(24,20,sm(u)),tx:SX,ty:1,tz:SZ+16}),{props:GR.concat(LIT(1)),ppl:CR.concat(WALK)},OFF,NIGHT);
+ // 15 President: komen band atau tari
+ T0('h19-cta',u=>({yaw:L(-.2,-.08,u),pitch:.06,dist:L(2.4,2.0,sm(u)),tx:SX-1.0,ty:1.25,tz:SZ+5.0}),{props:GR.concat(LIT(1)),ppl:BAND().concat(CR.slice(10,20))},PRT('h19-cta',[[0,SX-1.0,SZ+5.0,0,0]],{ex:[[0,'semangat'],[1.8,'senyum']],ges:[[0,'tunjuk'],[1.8,'angkat']]}),NIGHT);
+ // 16 penutup: 3 bassist main bareng
+ T0('h19-tutup',u=>({yaw:L(.18,-.12,u),pitch:.07,dist:L(3.6,3.0,sm(u)),tx:SX,ty:1.62,tz:BZ}),{props:GR.concat(LIT(1)),ppl:[MP('b1',SX-.95,BZ),MP('b2',SX,BZ),MP('b3',SX+.95,BZ)].concat(CR.slice(0,10))},OFF,NIGHT);
+ }
   T0('s2-jejak',u=>({yaw:.2,pitch:L(.55,.42,u),dist:L(3.4,4.6,E(u)),tx:-75,ty:0,tz:L(-70.5,-71.5,u)}),{night:1,props:[{type:'tepung',x:-75,z:-70,ry:.3,n:12}],ppl:[{owl:1,x:-76.5,z:-75.6,to:[-77.4,-77.8],tw:1.0,dw:1.6,yaw:-2.8,sc:.38}]},null,{jam:22});
   T0('t-bungkuk',u=>({yaw:1.9,pitch:.08,dist:4.2,tx:-83.8,ty:.5,tz:-41.4}),K3(60,{ppl:[0,1,2,3].map(k=>({i:120+k,x:-85.2+k*.8,z:-41.4,yaw:.3,bend:.3,ges:'pinggang',ex:'sakit'}))}));
   T0('t-saklar',u=>({yaw:1.25,pitch:.04,dist:L(2.2,1.8,u),tx:-69.95,ty:.72,tz:-62.25}),{props:[{type:'saklar',x:-70,z:-62.6}]},PR('x',[[0,-69.95,-61.95,HS,0]],{ges:[[0,'pencet']],ex:[[0,'bingung']]}));

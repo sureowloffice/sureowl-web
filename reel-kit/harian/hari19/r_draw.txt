@@ -1,0 +1,9 @@
+window.draw=async(f,t)=>{const FX=window.FX;
+  const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src='bg/'+String(f+1).padStart(5,'0')+'.jpg'});
+  const S=window.P.S;const IN=n=>!!S[n]&&t>=S[n][0]&&t<S[n][1];const A=n=>S[n][0],B=n=>S[n][1];
+  let pz=1;for(const p of FX.punch){const d=t-p;if(d>=0&&d<.6)pz=Math.max(pz,1+.09*(d<.06?d/.06:Math.exp(-(d-.06)*6)))}
+  let sx=0,sy=0;for(const s0 of FX.shake){const d=t-s0;if(d>=0&&d<.5){const a=30*Math.exp(-d*7);sx+=Math.sin(d*93)*a;sy+=Math.cos(d*71)*a}}
+  x.save();x.translate(W/2+sx,H/2+sy);x.scale(pz*1.04,pz*1.04);x.translate(-W/2,-H/2);__trans(im,t);x.restore();
+  x.save();x.globalCompositeOperation='screen';x.globalAlpha=.14;x.filter='blur(30px)';x.drawImage(c,0,0);x.restore();x.filter='none';
+  cine(im,t);vignette();
+  for(const n in S){const d=t-S[n][0];if(S[n][0]>0&&d>=0&&d<.08){x.fillStyle='rgba(255,255,255,'+(.15*(1-d/.08))+')';x.fillRect(0,0,W,H)}}
