@@ -34,5 +34,5 @@
   // ---- 12 nama band ----
   if(IN('nama')){stamp(t,A('nama')+.2,'NAMA BAND: ???',330,'#E53935','#fff',-.05);if(t>E.p32)bigButton(t,E.p32,'KOMEN NAMA BAND-NYA',540,'#E53935');if(t>E.p33)sticker(t,E.p33,B('nama'),'LIKE TERBANYAK DIPAKAI BESOK',690,.03,'#fff','#111')}
   // ---- 13 tutup ----
-  if(IN('tutup')){bigButton(t,E.p34,'FOLLOW = JADI WARGA',330,'#18C77A');if(t>E.p35)sticker(t,E.p35,B('tutup')+1,'KIRIM KE TEMEN LO YANG NGAKU DRUMMER',500,.03,'#1E88E5','#fff')}
+  if(IN('tutup')){bigButton(t,E.p34,'FOLLOW = JADI WARGA',330,'#18C77A');if(t>E.p35)sticker(t,E.p35,B('tutup')+1,'KIRIM KE TEMEN DRUMMER LO',500,.03,'#1E88E5','#fff')}
   pres(t);

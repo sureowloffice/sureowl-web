@@ -83,6 +83,10 @@ function __talempong(r,L,Wm,t,play){const NC={cast:false};const bt=t*(r.__gv||10
  b(0,.0,.45,.05,.55,.05,'#6B4226');b(0,.55,.45,.8,.06,.24,'#8D5A2B');const G5=[];for(let k=0;k<5;k++){const gx=-.32+k*.16;G5.push([gx,.65,.45]);D(G.sphHi,Wm(M.chain(M.T(gx,.64,.45),M.S(.07,.04,.07))),'#E3B341',{em:.35,cast:false});D(G.sph,Wm(M.chain(M.T(gx,.68,.45),M.S(.025,.02,.025))),'#C99A2E',NC)}
  const iR=play?(Math.floor(bt*2)%3)+2:3,iL=play?(Math.floor(bt*2+1)%2):1;const uR=play?.12*((bt*2)%1):.08,uL=play?.12*(((bt*2)+.5)%1):.08;
  for(const [s2,g,u] of [[1,G5[iR],uR],[-1,G5[iL],uL]]){const H=[g[0],g[1]+.12+u,g[2]-.2];const h=__armTo(r,L,Wm,s2,H,[s2,-.7,-.4]);const dd=[g[0]-h[0],g[1]-h[1],g[2]-h[2]];const n=Math.hypot(...dd);D(G.sph,Wm(__seg(h,[h[0]+dd[0]/n*.3,h[1]+dd[1]/n*.3,h[2]+dd[2]/n*.3],.016,.52)),'#E8C27A',NC)}}
+// pukul drum milik orang lain (rebutan): target lokal r.__ht
+function __hit(r,L,Wm,t){const NC={cast:false};const bt=t*(r.__gv||100)/60+(r.ph||0)*.13;const T0=r.__ht||[.3,.7,.45],T1=r.__ht2||T0;
+ for(const [s2,tg,ph] of [[1,T0,0],[-1,T1,.5]]){const q=((bt*2+ph)%1);const up=q<.15?(1-q/.15)*.02:Math.min(1,(q-.15)/.55)*.2;const H=[tg[0]-s2*.06,tg[1]+.06+up,tg[2]-.24];const h=__armTo(r,L,Wm,s2,H,[s2,-.6,-.4]);
+  const dd=[tg[0]-h[0],tg[1]+.02-h[1],tg[2]-h[2]];const n=Math.hypot(...dd);D(G.sph,Wm(__seg(h,[h[0]+dd[0]/n*.42,h[1]+dd[1]/n*.42,h[2]+dd[2]/n*.42],.018,.52)),'#E8C27A',NC)}}
 // keyboard di stand + tangan main
 function __kibor(r,L,Wm,t,play){const NC={cast:false};const bpm=r.__gv||100,bt=t*bpm/60+(r.ph||0)*.05;const b=(x,y,z,sx,sy,sz,c,o)=>D(G.box,Wm(M.chain(M.T(x,y,z),M.S(sx,sy,sz))),c,o||NC);
  const KY=.6,KZ=.46;b(0,KY,KZ,1.0,.07,.26,'#1B1B1F');b(0,KY+.07,KZ+.02,.92,.012,.14,'#F4F4F4');for(let k=0;k<15;k++)if([1,2,4,5,6].includes(k%7))b(-.42+k*.06+.03,KY+.075,KZ-.02,.03,.02,.07,'#111');
@@ -119,7 +123,7 @@ function __bassDraw(r,L,Wm,t,play){const NC={cast:false};const bpm=r.__gv||100,b
  for(const [s,Tg,pole] of [[1,TR,[1,-.6,-.6]],[-1,TL,[-.3,-1,-.3]]]){const S=[s*.36,.88,0];const R0=__ik(S,Tg,.27,.31,pole);const E=R0.E,T2=R0.T;
   D(G.sph,Wm(__seg(S,E,.09)),L.arm,NC);D(G.sph,Wm(M.chain(M.T(E[0],E[1],E[2]),M.S(.08,.08,.08))),L.arm,NC);D(G.sph,Wm(__seg(E,T2,.08)),L.arm,NC);D(G.sph,Wm(M.chain(M.T(T2[0],T2[1],T2[2]),M.S(.075,.08,.07))),L.skin,NC)}}
 
-function __arms(r,L,Wm,t,sw){const H=window.__HERO,me=H&&r.u&&r.u.toLowerCase()===H.u,TT=me?(H.T||0):t;const NC={cast:false};if(!me&&r.__ges&&/^(bass|kibor|drumkit|rebana|talempong)0?$/.test(r.__ges)){const pl=!r.__ges.endsWith('0');if(r.__ges.startsWith('rebana'))__rebana(r,L,Wm,t,pl);else if(r.__ges.startsWith('talempong'))__talempong(r,L,Wm,t,pl);else if(r.__ges.startsWith('kibor'))__kibor(r,L,Wm,t,pl);else if(r.__ges.startsWith('drumkit'))__drumkit(r,L,Wm,t,pl);else if(r.__hold==='gitarE')__gitarE(r,L,Wm,t,pl);else __bassDraw(r,L,Wm,t,pl);return}
+function __arms(r,L,Wm,t,sw){const H=window.__HERO,me=H&&r.u&&r.u.toLowerCase()===H.u,TT=me?(H.T||0):t;const NC={cast:false};if(!me&&r.__ges==='hit'){__hit(r,L,Wm,t);return}if(!me&&r.__ges&&/^(bass|kibor|drumkit|rebana|talempong)0?$/.test(r.__ges)){const pl=!r.__ges.endsWith('0');if(r.__ges.startsWith('rebana'))__rebana(r,L,Wm,t,pl);else if(r.__ges.startsWith('talempong'))__talempong(r,L,Wm,t,pl);else if(r.__ges.startsWith('kibor'))__kibor(r,L,Wm,t,pl);else if(r.__ges.startsWith('drumkit'))__drumkit(r,L,Wm,t,pl);else if(r.__hold==='gitarE')__gitarE(r,L,Wm,t,pl);else __bassDraw(r,L,Wm,t,pl);return}
  let A=__GS.diam,B=__GS.diam,f=1;if((!me||!H.ges)&&r.__ges){A=B=__GS[r.__ges]||__GS.diam}
  const K3=window.__K3;if(!me&&!r.__ges&&K3&&K3.crowd&&K3.crowd.argue&&sw===0&&r.u&&r.u.startsWith('warga')){const i=Math.round((r.ph||0)/1.7);const g=['semangat','tunjuk','pinggang','tunjuk'][(i+Math.floor(t*1.2+i*.4))%4];A=B=__GS[g];r.__ex=i%2?'marah':'teriak';
   const P0=Wm(M.T(0,2.55,0));const sl=K3.say||[];
@@ -213,7 +217,7 @@ function __bb(px,py,pz,txt,sz,bg){const c=window.__CAMO;const yw=c?c.yaw:0;const
 // orang yang diatur satu per satu: {i,x,z,yaw,ges,ex,role,hold,lama,mv,y,bb,bbz,bbc,t0,t1}
 function __pplF(K,T,t,man,REC){for(const p of K.ppl){if(p.t0!=null&&T<p.t0)continue;if(p.t1!=null&&T>p.t1)continue;if(p.owl){__owlSil(p,T,t);continue}const R=REC(p.i);
  if(p.lama&&!R.__lm){R.col=['#8C8577','#7E7466','#958A78','#6F6A60'][p.i%4];R.__lm=1;R._Lk=null}if(p.col&&R.col!==p.col){R.col=p.col;R._Lk=null}
- if(p.pres&&!R.own){R.own=1;R.u=(window.__HERO||{}).u;R._Lk=null}R.__ges=p.ges||'diam';R.__ex=p.ex||null;R.__role=p.role||null;R.__hold=p.hold||null;const KV=(A,d)=>{if(A==null)return d;if(typeof A=='number')return A;if(T<=A[0][0])return A[0][1];for(let k=1;k<A.length;k++)if(T<A[k][0]){const f=(T-A[k-1][0])/(A[k][0]-A[k-1][0]);return A[k-1][1]+(A[k][1]-A[k-1][1])*f}return A[A.length-1][1]};R.__ha=KV(p.ha,1);R.__hs=p.hs?KV(p.hs,6):6;R.__gc=p.gc||null;R.__gv=p.gv||0;if(p.gck){let g=p.gck[0][1];for(const q of p.gck)if(T>=q[0])g=q[1];R.__gc=g}if(p.gk){let g=p.gk[0][1];for(const q of p.gk)if(T>=q[0])g=q[1];R.__ges=g}if(p.hk){let g=p.hk[0][1];for(const q of p.hk)if(T>=q[0])g=q[1];R.__hold=g}if(p.ek){let g=p.ek[0][1];for(const q of p.ek)if(T>=q[0])g=q[1];R.__ex=g}
+ if(p.pres&&!R.own){R.own=1;R.u=(window.__HERO||{}).u;R._Lk=null}R.__ges=p.ges||'diam';R.__ex=p.ex||null;R.__role=p.role||null;R.__hold=p.hold||null;const KV=(A,d)=>{if(A==null)return d;if(typeof A=='number')return A;if(T<=A[0][0])return A[0][1];for(let k=1;k<A.length;k++)if(T<A[k][0]){const f=(T-A[k-1][0])/(A[k][0]-A[k-1][0]);return A[k-1][1]+(A[k][1]-A[k-1][1])*f}return A[A.length-1][1]};R.__ha=KV(p.ha,1);R.__hs=p.hs?KV(p.hs,6):6;R.__gc=p.gc||null;R.__gv=p.gv||0;R.__ht=p.ht||null;R.__ht2=p.ht2||null;if(p.gck){let g=p.gck[0][1];for(const q of p.gck)if(T>=q[0])g=q[1];R.__gc=g}if(p.gk){let g=p.gk[0][1];for(const q of p.gk)if(T>=q[0])g=q[1];R.__ges=g}if(p.hk){let g=p.hk[0][1];for(const q of p.hk)if(T>=q[0])g=q[1];R.__hold=g}if(p.ek){let g=p.ek[0][1];for(const q of p.ek)if(T>=q[0])g=q[1];R.__ex=g}
  let x=p.x,z=p.z;let P=p;if(p.orb){const o=p.orb,tt=Math.min(T,o.t1),an=o.a0+o.w*tt,ox=o.cx+o.r*Math.sin(an),oz=o.cz+o.r*Math.cos(an);
   if(T<o.t1){x=ox;z=oz;P=Object.assign({},p,{yaw:an+Math.PI/2*Math.sign(o.w),hop:0});p.__mv=true}
   else{const u=Math.min(1,(T-o.t1)/(p.dw||.35));const tg=p.to||[ox,oz];x=ox+(tg[0]-ox)*u;z=oz+(tg[1]-oz)*u;p.__mv=u<1;P=u<1?Object.assign({},p,{yaw:Math.atan2(tg[0]-ox,tg[1]-oz)}):Object.assign({},p,p.end||{})}
@@ -265,9 +269,9 @@ function __propsF(K,T,t,man,REC){const NC={cast:false};const bx=(x,y,z,sx,sy,sz,
    const st=KV(p.st,1),l2=KV(p.l2,0),w=p.w||5,d=p.d||4,h=p.h||3.2;const cl=q=>Math.max(0,Math.min(1,q));const WC='#3B3466',TR='#FFD23F';
    b(0,0,0,w+.8,.04,d+.8,'#8A6A48',NC);
    const f1=cl((st-.04)/.14);if(f1>0)b(0,0,0,w,.25*f1,d,'#A7A9AC',{});
-   const f2=cl((st-.2)/.25);if(f2>0){const hh=h*f2;b(0,.25,-d/2+.12,w,hh,.24,WC,{});for(const sx of [-1,1])b(sx*(w/2-.12),.25,0,.24,hh,d,WC,{});for(const sx of [-1,1])b(sx*(w/2-.3),.25,d/2-.15,.6,hh,.3,WC,{});
+   const f2=cl((st-.2)/.25);if(f2>0){const hh=h*f2;b(0,.25,-d/2+.12,w,hh,.24,WC,NC);for(const sx of [-1,1])b(sx*(w/2-.12),.25,0,.24,hh,d,WC,NC);for(const sx of [-1,1])b(sx*(w/2-.3),.25,d/2-.15,.6,hh,.3,WC,NC);
     if(f2<1)for(const sx of [-1,1])for(const sz of [-1,1])b(sx*(w/2+.35),0,sz*(d/2+.35),.07,h+.4,.07,'#C9A27A',NC)}
-   const f3=cl((st-.45)/.1);if(f3>0){b(0,h+.25,0,(w+.4)*(.6+.4*f3),.22,(d+.4)*(.6+.4*f3),'#2A2547',{});b(0,h+.47,d/2+.05,w+.4,.12,.12,TR,{em:.5,cast:false})}
+   const f3=cl((st-.45)/.1);if(f3>0){b(0,h+.25,0,(w+.4)*(.6+.4*f3),.22,(d+.4)*(.6+.4*f3),'#2A2547',NC);b(0,h+.47,d/2+.05,w+.4,.12,.12,TR,{em:.5,cast:false})}
    const f4=cl((st-.6)/.15);if(f4>0){const C=['#E53935','#FFD23F','#1E88E5','#18C77A','#FF5FA2','#7E4BE0'];let n=0;const N=Math.floor(f4*18);for(let r=0;r<3;r++)for(let c=0;c<6;c++){if(n++>=N)break;b(-w/2+.55+c*((w-1.1)/5),.6+r*.85,-d/2+.26,.62,.62,.08,C[(r*2+c)%6],{})}
     for(let r=0;r<2;r++)for(const sx of [-1,1]){if(n++>=N+2)break;b(sx*(w/2-.26),.9+r*1.0,-.3,.08,.7,1.4,C[(r+3)%6],{})}}
    b(0,.25,0,w-.5,.02,d-.5,'#5B3A2E',NC);

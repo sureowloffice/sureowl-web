@@ -921,7 +921,8 @@ SHOTS['distrik-musik']={f:u=>({yaw:.45+L(-.1,.1,u),pitch:.5,dist:L(32,24,E(u)),t
  T0('h20-bass4',u=>({yaw:L(PI+.12,PI-.08,u),pitch:.07,dist:L(4.2,3.7,sm(u)),tx:STX,ty:1.15,tz:STZ-.6}),{props:GR20.concat([STUDIO()]),ppl:[Object.assign(MP('b1',STX+1.3,STZ-.5),{y:IN_Y,yaw:PI}),Object.assign(MP('b2',STX+.45,STZ-.6),{y:IN_Y,yaw:PI}),Object.assign(MP('b3',STX-.45,STZ-.6),{y:IN_Y,yaw:PI}),Pn(1020,STX-1.3,STZ-.9,PI,'bass',{y:IN_Y,col:'#FF7043',gc:'#1E88E5',ges:'bass',ex:'groove',hop:1})]},OFF,NIGHT);
  // 7 drummer lima
  const AIR=(i,x,z,col,ex)=>Pn(i,x,z,PI,'stik',{y:IN_Y,col,ges:'drum',ex,hop:1});
- T0('h20-drum5',u=>({yaw:L(PI-.15,PI+.1,u),pitch:.1,dist:L(5.2,4.5,sm(u)),tx:STX,ty:1.2,tz:STZ+.2}),{props:GR20.concat([STUDIO()]),ppl:[Object.assign(MP('d1',STX+1.25,STZ+1.3),{y:IN_Y,yaw:PI}),Object.assign(MP('d2',STX-1.25,STZ+1.3),{y:IN_Y,yaw:PI}),AIR(1030,STX,STZ-.9,'#5C6BC0','teriak'),AIR(1031,STX+.9,STZ-.5,'#26A69A','marah'),AIR(1032,STX-.9,STZ-.5,'#FFCA28','semangat')]},OFF,NIGHT);
+ const TRIO=(cx,cz,yy,yaw)=>[Pn(1030,cx,cz,yaw,null,{y:yy,col:'#5C6BC0',gc:'#7E4BE0',ges:'drumkit',ex:'teriak'}),Pn(1031,cx-.95*Math.cos(yaw-PI),cz,yaw,null,{y:yy,col:'#26A69A',ges:'hit',ht:[-.5,.48,.35],ht2:[-.45,1.02,.62],ex:'marah',hop:1}),Pn(1032,cx+.85*Math.cos(yaw-PI),cz,yaw,null,{y:yy,col:'#FFCA28',ges:'hit',ht:[.53,.8,.38],ht2:[.45,.8,.45],ex:'ketawa',hop:1})];
+ T0('h20-drum5',u=>({yaw:L(PI-.15,PI+.1,u),pitch:.1,dist:L(5.2,4.5,sm(u)),tx:STX,ty:1.2,tz:STZ+.2}),{props:GR20.concat([STUDIO()]),ppl:[Object.assign(MP('d1',STX+1.25,STZ+1.3),{y:IN_Y,yaw:PI}),Object.assign(MP('d2',STX-1.25,STZ+1.3),{y:IN_Y,yaw:PI}),].concat(TRIO(STX,STZ-.9,IN_Y,PI))},OFF,NIGHT);
  // 8 warga baru (kamera geser)
  const NX=[SX-3.2,SX-.4,SX+2.4],NT=[[0,2.75],[2.95,4.25],[4.45,9]];
  const nx=T=>{for(let k=0;k<3;k++){if(T<NT[k][1]||k==2)return T<NT[k][0]&&k>0?NX[k-1]+(NX[k]-NX[k-1])*sm((T-NT[k-1][1])/(NT[k][0]-NT[k-1][1])):NX[k]}};
@@ -938,11 +939,11 @@ SHOTS['distrik-musik']={f:u=>({yaw:.45+L(-.1,.1,u),pitch:.5,dist:L(32,24,E(u)),t
  // 12 band butuh nama
  T0('h20-nama',u=>({yaw:L(PI-.2,PI+.1,u),pitch:.1,dist:L(7,5.8,sm(u)),tx:STX,ty:2.0,tz:STZ}),{props:GR20.concat([STUDIO({band:'???'})]),ppl:INSIDE().concat(CR.slice(0,8).map((p,k)=>Object.assign({},p,{x:STX-2.6+k*.75,z:STZ-4.8-(k%2)*.7,yaw:0})))},OFF,NIGHT);
  // 13 penutup: drummer rebutan
- T0('h20-tutup',u=>({yaw:L(PI+.15,PI-.1,u),pitch:.06,dist:L(3.4,2.9,sm(u)),tx:STX,ty:1.0,tz:STZ-.7}),{props:GR20.concat([STUDIO()]),ppl:[AIR(1030,STX,STZ-.9,'#5C6BC0','teriak'),AIR(1031,STX+.75,STZ-.6,'#26A69A','marah'),AIR(1032,STX-.75,STZ-.6,'#FFCA28','ketawa')]},OFF,NIGHT);
+ T0('h20-tutup',u=>({yaw:L(PI+.15,PI-.1,u),pitch:.1,dist:L(4.7,4.1,sm(u)),tx:STX,ty:1.0,tz:STZ-.6}),{props:GR20.concat([STUDIO()]),ppl:TRIO(STX,STZ-.9,IN_Y,PI)},OFF,NIGHT);
  // COVER: latar hijau buat dipotong (chroma key)
  const CVX=SX,CVZ=SZ+40;const GREEN=[{type:'layar',x:CVX,z:CVZ-2.2,w:40,h:25,d:.2},{type:'layar',x:CVX,z:CVZ-2,w:40,h:.02,d:30}];
  T0('h19-cov-bas',u=>({yaw:.0,pitch:-.04,dist:3.7,tx:CVX-.15,ty:.92,tz:CVZ}),{props:GREEN,ppl:[Object.assign(MP('b1',CVX-.62,CVZ-.35,{ex:'groove'}),{y:0,yaw:.3}),Object.assign(MP('b2',CVX,CVZ+.45,{ex:'groove'}),{y:0}),Object.assign(MP('b3',CVX+.62,CVZ-.35,{ex:'groove'}),{y:0,yaw:-.3})]},OFF,{jam:12.5,ruin:null});
- T0('h20-cov-drum',u=>({yaw:.0,pitch:-.03,dist:3.9,tx:CVX,ty:.95,tz:CVZ}),{props:GREEN,ppl:[Object.assign(MP('d1',CVX-.95,CVZ-.9,{ex:'semangat'}),{y:0}),Object.assign(MP('d2',CVX+.95,CVZ-.9,{ex:'semangat'}),{y:0}),Pn(1030,CVX,CVZ+.55,0,'stik',{col:'#5C6BC0',ges:'drum',ex:'teriak'}),Pn(1031,CVX-.75,CVZ+.2,.25,'stik',{col:'#26A69A',ges:'drum',ex:'marah'}),Pn(1032,CVX+.75,CVZ+.2,-.25,'stik',{col:'#FFCA28',ges:'drum',ex:'ketawa'})]},OFF,{jam:12.5,ruin:null});
+ T0('h20-cov-drum',u=>({yaw:.0,pitch:.04,dist:3.6,tx:CVX,ty:.85,tz:CVZ+.3}),{props:GREEN,ppl:TRIO(CVX,CVZ,0,0)},OFF,{jam:12.5,ruin:null});
  T0('h19-cov-pres',u=>({yaw:.0,pitch:.02,dist:1.55,tx:CVX,ty:1.3,tz:CVZ}),{props:GREEN},PR('h19-cov-pres',[[0,CVX,CVZ,0,0]],{ex:[[0,'kaget']],ges:[[0,'angkat']]}),{jam:12.5,ruin:null});
  // 16 penutup: 3 bassist main bareng
  T0('h19-tutup',u=>({yaw:L(.18,-.12,u),pitch:.07,dist:L(3.6,3.0,sm(u)),tx:SX,ty:1.62,tz:BZ}),{props:GR.concat(LIT(1)),ppl:[MP('b1',SX-.95,BZ),MP('b2',SX,BZ),MP('b3',SX+.95,BZ)].concat(CR.slice(0,10))},OFF,NIGHT);
