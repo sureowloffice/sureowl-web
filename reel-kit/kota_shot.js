@@ -944,6 +944,61 @@ SHOTS['distrik-musik']={f:u=>({yaw:.45+L(-.1,.1,u),pitch:.5,dist:L(32,24,E(u)),t
  const CVX=SX,CVZ=SZ+40;const GREEN=[{type:'layar',x:CVX,z:CVZ-2.2,w:40,h:25,d:.2},{type:'layar',x:CVX,z:CVZ-2,w:40,h:.02,d:30}];
  T0('h19-cov-bas',u=>({yaw:.0,pitch:-.04,dist:3.7,tx:CVX-.15,ty:.92,tz:CVZ}),{props:GREEN,ppl:[Object.assign(MP('b1',CVX-.62,CVZ-.35,{ex:'groove'}),{y:0,yaw:.3}),Object.assign(MP('b2',CVX,CVZ+.45,{ex:'groove'}),{y:0}),Object.assign(MP('b3',CVX+.62,CVZ-.35,{ex:'groove'}),{y:0,yaw:-.3})]},OFF,{jam:12.5,ruin:null});
  T0('h20-cov-drum',u=>({yaw:.0,pitch:.04,dist:3.6,tx:CVX,ty:.85,tz:CVZ+.3}),{props:GREEN,ppl:TRIO(CVX,CVZ,0,0)},OFF,{jam:12.5,ruin:null});
+ // ===================== HARI 21: NAMA BAND SERI =====================
+ const DU21=(()=>{try{return JSON.parse(fs.readFileSync(path.join(__dirname,'data/h21_dur.json'),'utf8'))}catch(e){return {}}})();const d21=(n,v)=>DU21[n]||v;
+ const NIGHT2={jam:21.6,ruin:null,cine:{fov:.87,noruin:1}};
+ const PKn='#FF2FD0',CYn='#3FE0FF';
+ const NEON=(on)=>{const z=SZ-1.9;return [
+  {type:'neon',a:[SX-4.55,6.02,SZ+1.95],b:[SX+4.55,6.02,SZ+1.95],c:PKn,on:on,fl:9},
+  {type:'neon',a:[SX-4.75,1.1,SZ+2.12],b:[SX-4.75,5.85,SZ+2.12],c:CYn,on:on+.15,fl:7},
+  {type:'neon',a:[SX+4.75,1.1,SZ+2.12],b:[SX+4.75,5.85,SZ+2.12],c:CYn,on:on+.15,fl:7,ph:1},
+  {type:'neon',a:[SX-4.6,1.08,SZ+2.4],b:[SX+4.6,1.08,SZ+2.4],c:CYn,on:on+.3},
+  {type:'neon',pts:[[SX-3.6,5.1,z],[SX-1.7,3.1,z],[SX-.6,4.4,z],[SX+1.4,2.3,z],[SX+3.6,4.7,z]],c:PKn,w:.12,on:on+.45,fl:11},
+  {type:'neon',pts:[[SX-3.6,4.5,z],[SX-1.7,2.5,z],[SX-.6,3.8,z],[SX+1.4,1.7,z],[SX+3.6,4.1,z]],c:CYn,w:.08,on:on+.6,fl:13,ph:2}]};
+ const STN=(lit)=>STG({lit:lit,glow:1,nm:'NEON RUINS',sty:'neon',scr:['#2A0A3A','#0A1A3A','#3A0A2A','#140A3A'],beam:[PKn,CYn,PKn,CYn]});
+ const STS=(lit)=>STG({lit:lit,glow:1,nm:'SWARA ANTARIKSA',sty:'space',scr:['#0B1440','#1A0F4A','#0A2050','#150D40'],beam:['#9FC5FF','#C9A8FF','#FFFFFF','#7FE0FF']});
+ const STB=(lit)=>STG({lit:lit,glow:1,nm:'SYMPHONY OF NUSANTARA',sty:'batik',scr:['#8E2A12','#B8860B','#5A1E0E','#C0392B'],beam:['#FFB74D','#FFD23F','#FF7043','#FFE27A']});
+ const SKY=[{type:'langit',x:SX,z:SZ-6,r:48,n:200,y0:6,spread:2.4,ss:1.25,sh:[.3,1.9],pl:[{p:[SX+7,20,SZ-30],r:3.6,c:'#F4B860',band:'#D9843E',ring:'#FFE2A8'},{p:[SX-9,16,SZ-26],r:2.2,c:'#4FA3FF',g:'#7FC8FF'},{p:[SX-1,23.5,SZ-36],r:1.2,c:'#E0B3FF'}]},
+  {type:'langit',x:SX,z:SZ,n:90,ss:.55,box:[SX-4.0,SX+4.0,1.4,5.6,SZ-1.95],pl:[{p:[SX+2.6,4.5,SZ-1.9],r:.55,c:'#F4B860',ring:'#FFE2A8',em:.8},{p:[SX-2.9,3.0,SZ-1.9],r:.35,c:'#4FA3FF',em:.8}]}];
+ const UMB=[[-5.6,2.7],[-6.4,3.3],[5.6,2.7],[6.4,3.3],[-6.6,6.6],[6.6,6.6],[-6.6,11.2],[6.6,11.2]].map(([dx,dz],k)=>({type:'umbul',x:SX+dx,z:SZ+dz,h:k<4?7:5.6,c:[['#E53935','#FFFFFF','#FFD23F'],['#18C77A','#FFD23F','#E53935'],['#FF9800','#8E24AA','#FFD23F'],['#1E88E5','#FFFFFF','#E53935']][k%4],ph:k*1.3}));
+ const ROCK=()=>BAND().map(p=>Object.assign(p,{ex:p.ex==='nyanyi'?'teriak':(p.i===902?'teriak':p.ex),hop:p.i===902||p.i===800||p.i===802?1:0}));
+ const TRAD=[Pn(1041,SX-3.4,SZ+3.7,.15,null,{col:'#D84315',ges:'talempong',ex:'semangat'}),Pn(1042,SX-2.35,SZ+3.7,.08,null,{col:'#2E7D32',ges:'rebana',ex:'semangat',hop:1}),Pn(1046,SX+2.35,SZ+3.7,-.08,null,{col:'#6D4C41',ges:'rebana',ex:'ketawa',hop:1}),Pn(1040,SX+3.4,SZ+3.7,-.15,'biola',{col:'#8E24AA',ges:'biola',ex:'groove'})];
+ const CRF=(n,o)=>CR.slice(0,n).map((p,k)=>Object.assign({},p,{ges:k%3?'angkat':'tepuk',ex:'semangat',hop:1},o||{}));
+ // 1 judul: Studio Band, papan nama ???
+ T0('h21-judul',u=>({yaw:L(PI-.38,PI-.18,u),pitch:L(.16,.1,u),dist:L(11,7.2,sm(u)),tx:STX,ty:2.1,tz:STZ}),{props:GR20.concat([STUDIO({band:'???'})]),ppl:INSIDE().concat(CR.slice(0,10).map((p,k)=>Object.assign({},p,{x:STX-2.7+k*.6,z:STZ-4.8-(k%2)*.7,yaw:0,ges:'garuk',ex:'bingung',hop:0})))},OFF,NIGHT);
+ // 2 empat pengusul (kamera geser)
+ const DE=d21('h21-empat',3.4);const PRP=[Pn(960,STX-2.4,STZ-3.5,PI,null,{col:'#5C6BC0',ges:'angkat',ex:'semangat'}),Pn(1070,STX-.8,STZ-3.5,PI,null,{col:'#FF5FA2',ges:'dada',ex:'senyum'}),Pn(1050,STX+.8,STZ-3.5,PI,null,{col:'#E65100',ges:'angkat',ex:'semangat'}),Pn(1071,STX+2.4,STZ-3.5,PI,'gitarE',{col:'#455A64',gc:'#E53935',ges:'bass0',ex:'senyum'})];
+ T0('h21-empat',u=>({yaw:PI+.1,pitch:.07,dist:4.6,tx:L(STX-2.3,STX+2.3,sm(u)),ty:1.15,tz:STZ-3.5}),{props:GR20.concat([STUDIO({band:'???'})]),ppl:PRP},OFF,NIGHT);
+ // 3 gugur: President bingung, aldoo sedih
+ T0('h21-gugur',u=>({yaw:L(.3,.14,u),pitch:.06,dist:L(2.8,2.1,sm(u)),tx:SX-1.0,ty:1.25,tz:SZ+5.0}),{props:GR20.concat(LIT(.6)),ppl:BAND({ex:'bingung'}).concat([Pn(1071,SX+.5,SZ+5.9,-.3,'gitarE',{col:'#455A64',gc:'#E53935',ges:'bass0',ex:'sedih'})],CR.slice(12,18))},PRT('h21-gugur',[[0,SX-1.0,SZ+5.0,0,0]],{ex:[[0,'senyum'],[1.0,'bingung'],[d21('h21-gugur-k',2.8),'sedih']],ges:[[0,'garuk'],[d21('h21-gugur-k',2.8),'dagu']]}),NIGHT);
+ // 4 audisi: President dari belakang nunjuk panggung, lampu nyala
+ const AU=d21('h21-audisi-k',1.6);
+ T0('h21-audisi',u=>({yaw:L(.32,.2,u),pitch:L(.12,.15,u),dist:L(9.5,8.6,sm(u)),tx:SX+.4,ty:2.3,tz:SZ+5}),{props:GR20.concat([STG({lit:[[0,.3],[AU,.3],[AU+.05,.65],[AU+.5,.65],[AU+.55,1]],glow:1})]),ppl:BAND({at:AU+.5}).concat(CR.slice(0,20).map(p=>Object.assign({},p,{ges:'diam',ex:'semangat',hop:0})))},PR('h21-audisi',[[0,SX+1.3,SZ+9.6,PI+.2,0]],{ex:[[0,'semangat']],ges:[[0,'diam'],[.5,'tunjuk']]}),NIGHT);
+ // 5 NEON RUINS
+ const NO1=d21('h21-neon-k',.35);
+ T0('h21-neon',u=>({yaw:L(-.2,-.06,u),pitch:L(.12,.09,u),dist:L(12.5,10.5,sm(u)),tx:SX,ty:3.1,tz:SZ+2}),{props:GR20.concat([STN([[0,.25],[NO1+.6,.25],[NO1+.65,1]])],NEON(NO1)),ppl:ROCK().concat(CRF(30))},OFF,NIGHT2);
+ T0('h21-neon2',u=>({yaw:L(.38,.24,u),pitch:.13,dist:L(3.9,3.4,sm(u)),tx:SX-1.6,ty:1.95,tz:FZ-.2}),{props:GR20.concat([STN(1)],NEON(-5)),ppl:ROCK()},OFF,NIGHT2);
+ // 6 SWARA ANTARIKSA
+ T0('h21-antariksa',u=>({yaw:L(.1,-.06,u),pitch:L(-.04,-.09,u),dist:L(13.5,12.5,sm(u)),tx:SX,ty:L(4.6,5.6,sm(u)),tz:SZ+2}),{props:GR20.concat([STS(1)],SKY),ppl:BAND().concat(CRF(30,{ges:'angkat',ex:'haru',hop:0}))},OFF,NIGHT2);
+ T0('h21-antariksa2',u=>({yaw:L(-.16,-.04,u),pitch:-.1,dist:L(3.5,3.0,sm(u)),tx:SX,ty:2.05,tz:FZ+.4}),{props:GR20.concat([STS(1)],SKY),ppl:[MP('v1',SX-.55,FZ+.4),MP('v2',SX+.55,FZ+.4),MP('b2',SX,BKZ+.3),MP('d1',SX-1.7,BKZ),MP('d2',SX+1.7,BKZ),MP('g',SX-2.3,FZ),MP('k',SX+2.5,SZ-.4)]},OFF,NIGHT2);
+ // 7 SYMPHONY OF NUSANTARA
+ T0('h21-nusa',u=>({yaw:L(.32,.16,u),pitch:L(.13,.11,u),dist:L(12,10.2,sm(u)),tx:SX,ty:2.7,tz:SZ+3}),{props:GR20.concat([STB(1)],UMB),ppl:BAND().concat(TRAD,CRF(30,{ges:'tepuk'}))},OFF,NIGHT);
+ T0('h21-nusa2',u=>({yaw:L(.22,.06,u),pitch:.05,dist:L(3.3,2.8,sm(u)),tx:L(SX-3.1,SX-2.7,u),ty:1.0,tz:SZ+3.7}),{props:GR20.concat([STB(1)],UMB),ppl:BAND().concat(TRAD)},OFF,NIGHT);
+ // 8 personel baru (kamera geser): rhythm, melodi, pianis + temennya
+ const DP=d21('h21-personel',5.6),PK=DU21['h21-personel-k']||[DP*.24,DP*.5];
+ const PXs=[STX-1.8,STX,STX+2.0],PT=[[0,PK[0]],[PK[0]+.3,PK[1]],[PK[1]+.3,99]];
+ const px=T=>{for(let k=0;k<3;k++){if(T<PT[k][1]||k==2)return T<PT[k][0]&&k>0?PXs[k-1]+(PXs[k]-PXs[k-1])*sm((T-PT[k-1][1])/(PT[k][0]-PT[k-1][1])):PXs[k]}};
+ const NEWP=[Pn(1080,STX-1.8,STZ-3.4,PI,'gitarE',{col:'#00897B',gc:'#F2EEE6',ges:'bass',ex:'groove',gv:100}),Pn(1071,STX,STZ-3.4,PI,'gitarE',{col:'#455A64',gc:'#E53935',ges:'bass',ex:'teriak',hop:1}),Pn(1082,STX+2.0,STZ-3.4,PI,null,{col:'#3949AB',ges:'kibor',ex:'groove'}),Pn(1083,STX+2.95,STZ-2.9,PI+.7,null,{col:'#F4511E',ges:'tunjuk',ex:'ketawa'})];
+ T0('h21-personel',u=>{const TT=u*DP;return {yaw:PI+.14,pitch:.07,dist:3.6,tx:px(TT)+.25,ty:1.05,tz:STZ-3.3}},{props:GR20.concat([STUDIO({band:'???'})]),ppl:NEWP},OFF,NIGHT);
+ // 9 lantai 2: hologram hampir penuh
+ T0('h21-lantai2',u=>({yaw:L(PI-.48,PI-.3,u),pitch:L(.1,.27,u),dist:L(11,13,sm(u)),tx:STX,ty:L(2.4,3.7,u),tz:STZ}),{props:GR20.concat([STUDIO({band:'???',l2:[[0,.3],[2.4,.956]]})]),ppl:[Pn(1060,STX-2.2,STZ-4,0,'selendang',{col:'#FF5FA2',ges:'tari',ex:'semangat',hop:1}),Pn(1061,STX-1.4,STZ-4.3,0,null,{col:'#FFB74D',ges:'angkat',ex:'semangat',hop:1}),Pn(1062,STX-.6,STZ-4,0,'selendang',{col:'#7E4BE0',ges:'tari',ex:'ketawa',hop:1})].concat(VOTERS.map(p=>Object.assign({},p,{ges:'tepuk',yaw:0})),INSIDE())},OFF,NIGHT);
+ // 10 pilih: President depan studio
+ T0('h21-pilih',u=>({yaw:L(PI+.24,PI+.1,u),pitch:.06,dist:L(2.7,2.05,sm(u)),tx:STX+.4,ty:1.25,tz:STZ-4.2}),{props:GR20.concat([STUDIO({band:'???'})]),ppl:INSIDE().concat(CR.slice(0,6).map((p,k)=>Object.assign({},p,{x:STX-2.6+k*.5,z:STZ-6.4,yaw:0,ges:'angkat',ex:'semangat'})))},PRT('h21-pilih',[[0,STX+.4,STZ-4.2,PI,0]],{ex:[[0,'semangat'],[d21('h21-pilih-k',2.4),'senyum']],ges:[[0,'angkat'],[d21('h21-pilih-k',2.4),'tunjuk']]}),NIGHT);
+ // 11 tutup: band jam, kembang api
+ T0('h21-tutup',u=>({yaw:L(.26,-.08,u),pitch:L(.15,.13,u),dist:L(13.5,11.5,sm(u)),tx:SX,ty:3.0,tz:SZ+4.5}),{props:GR20.concat([STG({lit:1,glow:1,fw:[.4,1.1,1.9]})]),ppl:BAND().concat(CRF(30))},OFF,NIGHT);
+ // COVER HARI 21: band + President di layar hijau
+ T0('h21-cov-band',u=>({yaw:.0,pitch:-.02,dist:3.9,tx:CVX,ty:.95,tz:CVZ}),{props:GREEN,ppl:[Object.assign(MP('v1',CVX,CVZ+.5,{ex:'teriak'}),{y:0}),Object.assign(MP('g',CVX-.75,CVZ-.2,{ex:'teriak'}),{y:0,yaw:.3}),Object.assign(MP('b2',CVX+.75,CVZ-.2,{ex:'groove'}),{y:0,yaw:-.3})]},OFF,{jam:12.5,ruin:null});
+ T0('h21-cov-pres',u=>({yaw:.0,pitch:.02,dist:1.55,tx:CVX,ty:1.3,tz:CVZ}),{props:GREEN},PR('h21-cov-pres',[[0,CVX,CVZ,0,0]],{ex:[[0,'bingung']],ges:[[0,'garuk']]}),{jam:12.5,ruin:null});
  T0('h19-cov-pres',u=>({yaw:.0,pitch:.02,dist:1.55,tx:CVX,ty:1.3,tz:CVZ}),{props:GREEN},PR('h19-cov-pres',[[0,CVX,CVZ,0,0]],{ex:[[0,'kaget']],ges:[[0,'angkat']]}),{jam:12.5,ruin:null});
  // 16 penutup: 3 bassist main bareng
  T0('h19-tutup',u=>({yaw:L(.18,-.12,u),pitch:.07,dist:L(3.6,3.0,sm(u)),tx:SX,ty:1.62,tz:BZ}),{props:GR.concat(LIT(1)),ppl:[MP('b1',SX-.95,BZ),MP('b2',SX,BZ),MP('b3',SX+.95,BZ)].concat(CR.slice(0,10))},OFF,NIGHT);

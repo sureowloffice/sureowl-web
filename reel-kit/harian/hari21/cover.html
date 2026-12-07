@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+const W=1080,H=1920,c=document.getElementById('c'),x=c.getContext('2d');
+const ld=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
+function txt(s,X,Y,size,fill,stroke,lw,rot,ext,ec){x.save();x.translate(X,Y);x.rotate(rot||0);x.font=size+'px Bangers';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+ if(ext){for(let k=ext;k>0;k-=2){x.fillStyle=ec||'#111';x.fillText(s,k*.7,k)}}x.lineWidth=lw;x.strokeStyle=stroke;x.strokeText(s,0,0);x.fillStyle=fill;x.fillText(s,0,0);x.restore()}
+(async()=>{await document.fonts.load('100px Bangers');await document.fonts.load('900 40px Inter');
+ const P=[await ld('p1.jpg'),await ld('p2.jpg'),await ld('p3.jpg')];
+ // latar oranye-ungu sunburst
+ const g=x.createRadialGradient(W/2,700,50,W/2,700,1300);g.addColorStop(0,'#FFB13B');g.addColorStop(1,'#E0461E');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.save();x.translate(W/2,620);for(let k=0;k<28;k++){x.rotate(Math.PI*2/28);x.fillStyle=k%2?'rgba(255,240,180,.25)':'rgba(120,20,60,.12)';x.beginPath();x.moveTo(0,0);x.lineTo(1600,-170);x.lineTo(1600,170);x.fill()}x.restore();
+ for(let yy=0;yy<H;yy+=26)for(let xx=(yy/26%2)*13;xx<W;xx+=26){x.fillStyle='rgba(0,0,0,.06)';x.beginPath();x.arc(xx,yy,5,0,7);x.fill()}
+ // 3 panel miring
+ const N=[['1','NEON RUINS','#FF2FD0'],['2','SWARA ANTARIKSA','#3F7CC4'],['3','SYMPHONY OF NUSANTARA','#B5651D']];
+ for(let i=0;i<3;i++){const X0=40+i*340,Yp=760;x.save();x.translate(X0+165,Yp+420);x.rotate([-.05,.02,-.03][i]);
+  x.fillStyle='#111';x.fillRect(-160+12,-400+14,320,800);x.fillStyle='#fff';x.fillRect(-170,-410,340,820);
+  const im=P[i];const s=Math.max(320/im.width,780/im.height);const w=im.width*s,h=im.height*s;x.save();x.beginPath();x.rect(-160,-400,320,780);x.clip();x.drawImage(im,-w/2,-400-(h-780)/2,w,h);x.restore();
+  x.fillStyle=N[i][2];x.beginPath();x.arc(-120,-350,52,0,7);x.fill();x.lineWidth=8;x.strokeStyle='#fff';x.stroke();txt(N[i][0],-120,-345,80,'#fff','#111',1);
+  x.restore()}
+ // judul
+ txt('NAMA BAND',W/2,250,150,'#fff','#111',22,-.04,18,'#5A0E2A');
+ txt('SERI?!',W/2,500,330,'#FFE24A','#111',30,-.04,26,'#5A0E2A');
+ // label bawah
+ x.save();x.translate(W/2,1700);x.rotate(-.02);x.fillStyle='#111';x.fillRect(-470+12,-80+12,940,160);x.fillStyle='#E53935';x.fillRect(-470,-80,940,160);txt('KOMEN 1, 2, ATAU 3',0,4,100,'#fff','#111',14);x.restore();
+ x.save();x.translate(140,140);x.rotate(-.1);x.fillStyle='#FFE24A';x.fillRect(-100,-44,200,88);x.lineWidth=6;x.strokeStyle='#111';x.strokeRect(-100,-44,200,88);txt('HARI 21',0,4,60,'#111','#111',1);x.restore();
+ window.__done=1})();
+</script></body></html>
