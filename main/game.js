@@ -122,7 +122,7 @@ const LSONG=[{bpm:104,up:1,ch:[[48,52,55,59,64],[43,50,55,59,62],[45,52,57,60,64
  {bpm:96,up:1,ch:[[43,55,59,62,66],[40,52,55,59,64],[36,52,55,60,64],[38,50,54,57,62]],sc:[71,74,76,79,81,83],pat:[[0],[0],[0],[0]]},
  {bpm:68,ch:[[41,52,57,60,64],[40,50,55,59,62],[38,53,57,60,64],[36,52,55,59,62]],sc:[60,62,64,67,69,72],pat:[[0],[0,10],[0,8],[0,12]]},
  {bpm:72,ch:[[45,52,55,60,64],[41,52,55,57,60],[48,52,55,59,62],[43,50,53,57,59]],sc:[57,60,62,64,67,69,72],pat:[[0,8],[0,6,12],[0,10],[0,3,11]]}];
-const mt=(type,f,t0,dur,g,a,out)=>{const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.setValueAtTime(f*(1+(Math.random()-.5)*.004),t0);v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g,t0+(a||.015));v.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(v);v.connect(LOFI.lp);if(out)for(const [n,q] of out){const s2=AC.createGain();s2.gain.value=q;v.connect(s2);s2.connect(n)}o.start(t0);o.stop(t0+dur+.05);return o};
+const mt=(type,f,t0,dur,g,a,out)=>{const o=AC.createOscillator();if(!isFinite(f)||!isFinite(t0)||!isFinite(g)||!isFinite(dur))return o;const v=AC.createGain();o.type=type;o.frequency.setValueAtTime(f*(1+(Math.random()-.5)*.004),t0);v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g,t0+(a||.015));v.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(v);v.connect(LOFI.lp);if(out)for(const [n,q] of out){const s2=AC.createGain();s2.gain.value=q;v.connect(s2);s2.connect(n)}o.start(t0);o.stop(t0+dur+.05);return o};
 const mn=(t0,dur,g,ft,ff,out)=>{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),v=AC.createGain();s.buffer=NOISE;f.type=ft;f.frequency.value=ff;v.gain.setValueAtTime(g,t0);v.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(f);f.connect(v);v.connect(LOFI.lp);if(out){const s2=AC.createGain();s2.gain.value=out;v.connect(s2);s2.connect(LOFI.cv)}s.start(t0,Math.random()*.5);s.stop(t0+dur+.05)};
 const midi=n=>440*Math.pow(2,(n-69)/12);
 function rhodes(n,t,dur,g){const f=midi(n),RV=[[LOFI.cv,.35]];mt('sine',f,t,dur,g,.008,RV);mt('sine',f*2.001,t,dur*.35,g*.32,.004,RV);mt('triangle',f*.999,t,dur*.8,g*.25,.02)}
@@ -135,7 +135,7 @@ function music(){if(!AC||MUTE||!S||AC.state!=='running')return;lofiOn();const h=
   if(st===0){M.loop++;if(want!==M.song&&M.loop>1){M.song=want;M.loop=0;M.mot=null;M.mots=null}const S2=LSONG[M.song];if(!M.mot){const r2=seedRand('mot'+M.song+S.day);if(S2.up){let j=Math.floor(r2()*3);M.mot=[...Array(32)].map((_,i)=>{const q=i%16;if(q===14||q===15)return 0;if(i%2===0?r2()<.72:r2()<.18){j=Math.max(0,Math.min(S2.sc.length-1,j+[-2,-1,1,1,2][Math.floor(r2()*5)]));return S2.sc[j]}return 0});M.mot[30]=S2.sc[0]}else M.mot=[...Array(16)].map((_,i)=>i%2===0&&r2()<.55?S2.sc[Math.floor(r2()*S2.sc.length)]:0)}}
   const SGc=LSONG[M.song];let ch=SGc.ch[bar],drop=M.loop%4===1&&bar===0,dr=!drop;
   if(SGc.up&&!INSIDE&&!TOKO){
-   const AR='IAABBCAADDBBCCAA',sec=AR[(M.loop-1+16)%16],tr=[0,2,-3,5][Math.floor((M.loop-1)/16)%4];
+   const AR='IAABBCAADDBBCCAA',sec=AR[(M.loop-1+16)%16],tr=[0,2,-3,5][Math.floor(Math.max(0,M.loop-1)/16)%4];
    ch=SGc.ch[sec==='B'?(bar+2)%4:sec==='C'?3-bar:bar].map(n=>n+tr);drop=sec==='I'&&bar<2||sec==='D';
    if(!M.mots)M.mots={};const mk=sec+tr;if(!M.mots[mk]){const r2=seedRand('mot'+M.song+mk+S.day);let j=Math.floor(r2()*3);const sc=SGc.sc.map(n=>n+tr+(sec==='C'?-12:0));M.mots[mk]=[...Array(32)].map((_,i)=>{const q=i%16;if(q===14||q===15)return 0;if(i%2===0?r2()<(sec==='B'?.6:.72):r2()<(sec==='C'?.3:.15)){j=Math.max(0,Math.min(sc.length-1,j+[-2,-1,1,1,2,0][Math.floor(r2()*6)]));return sc[j]}return 0});M.mots[mk][30]=sc[0]}
    M.mot=sec==='I'?[...Array(32)].fill(0):sec==='D'?M.mots['A'+tr]&&M.mots['A'+tr].map((n,i)=>i%4===0?n:0)||M.mots[mk]:M.mots[mk];
@@ -730,7 +730,7 @@ const CAMNM={dekat:'Dekat',lebar:'Lebar',belakang:'Belakang'};
 const camBelakang=()=>CAMM==='belakang'&&!INSIDE&&!SPIN&&!INTRO&&S;
 const CAMURUT=['dekat','lebar','belakang'],CAMIC={dekat:'🔍',lebar:'🗺️',belakang:'🎥'};function gantiCam(){const i=CAMURUT.indexOf(CAMM);setCam(CAMURUT[(i+1)%3])}
 function setCam(m){if($('bKam'))$('bKam').textContent=CAMIC[m]||'🎥';CAMM=m;document.querySelectorAll('#camBar button').forEach(b=>b.classList.toggle('on',b.dataset.c===m));try{localStorage.setItem('ks_cam',m)}catch(e){}if(m!=='belakang')cam.yaw=-.18;else cam.yaw=P.yaw+Math.PI;cam.dist=m==='lebar'?(TOUCH?30:26):(TOUCH?19:17);toast('🎥 Kamera: '+CAMNM[m])}
-function project(p){const x=VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12],y=VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13],w=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15];if(w<=.05)return [-9999,-9999];return [(x/w*.5+.5)*innerWidth,(1-(y/w*.5+.5))*innerHeight]}
+function project(p){if(!VP)return [-9999,-9999];const x=VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12],y=VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13],w=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15];if(w<=.05)return [-9999,-9999];return [(x/w*.5+.5)*innerWidth,(1-(y/w*.5+.5))*innerHeight]}
 function render(t){
  DL=[];
  const VZ=OVR?'semua':INTRO?(INTRO.x>16.4?'kota':'rumah'):zonaNow(),ZR=VZ!=='kota',ZK=VZ!=='rumah';
