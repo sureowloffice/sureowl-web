@@ -321,7 +321,7 @@ module.exports = async (req, res) => {
           const koin = Math.max(0, Math.min(5000, b.koin | 0)), k = String(b.k || '').replace(/[^a-z_]/g, '').slice(0, 20), n = Math.max(0, Math.min(50, b.n | 0)), maks = Math.max(1, Math.min(100000, b.maks | 0 || 100)), hari = Math.max(1, Math.min(60, b.hari | 0 || 3));
           if (!koin && !(k && n)) return send(res, 200, { ok: false, msg: 'Isi hadiahnya (koin atau barang).' });
           await redis([['HSET', 'kodeig', kode, JSON.stringify({ koin, k, n, maks, sampai: Date.now() + hari * 864e5, ts: Date.now() })]]); return send(res, 200, { ok: true, kode }) }
-        if (d === 'warga') { const ig = Math.max(0, Math.min(10000000, b.ig | 0)), tt = Math.max(0, Math.min(10000000, b.tt | 0)); await redis([['HSET', 'wargakota', 'ig', String(ig), 'tt', String(tt)]]); return send(res, 200, { ok: true }) }
+        if (d === 'warga') { const ig = Math.max(0, Math.min(10000000, b.ig | 0)), tt = Math.max(0, Math.min(10000000, b.tt | 0)); const bn = saring(String(b.band || ''), 30); await redis([['HSET', 'wargakota', 'ig', String(ig), 'tt', String(tt), 'band', bn]]); return send(res, 200, { ok: true }) }
         if (d === 'kodelist') { const [h] = await redis([['HGETALL', 'kodeig']]); const L = []; for (let i = 0; i < (h || []).length; i += 2) { try { L.push(Object.assign({ kode: h[i] }, JSON.parse(h[i + 1]))) } catch (e) { } }
           const c = L.length ? await redis(L.map(o => ['SCARD', 'kodepakai:' + o.kode])) : []; L.forEach((o, i) => o.dipakai = +c[i] || 0); L.sort((x, y) => y.ts - x.ts); return send(res, 200, { ok: true, kode: L }) }
         if (d === 'kodehapus') { const kode = String(b.kode || '').toUpperCase().slice(0, 20); await redis([['HDEL', 'kodeig', kode]]); return send(res, 200, { ok: true }) }
@@ -474,7 +474,7 @@ module.exports = async (req, res) => {
       if (ga === 'mainSukaLahan') { const b = body0(), u = auth(b), t = String(b.t || '').toLowerCase().slice(0, 40); if (!u || !t || t === u) return send(res, 200, { ok: false });
         const [ad] = await redis([['SADD', 'lahanlike:' + t, u]]); return send(res, 200, { ok: true, baru: +ad === 1 }) }
       // ----- 👥 jumlah warga (follower IG + TikTok) buat Panggung Festival, diisi admin -----
-      if (ga === 'mainWarga') { const [h] = await redis([['HGETALL', 'wargakota']]); const o = {}; for (let i = 0; i < (h || []).length; i += 2) o[h[i]] = +h[i + 1]; res.setHeader('Cache-Control', 'public, max-age=60'); return send(res, 200, { ok: true, ig: o.ig || 549, tt: o.tt || 183 }) }
+      if (ga === 'mainWarga') { const [h] = await redis([['HGETALL', 'wargakota']]); const o = {}; for (let i = 0; i < (h || []).length; i += 2) o[h[i]] = h[i + 1]; res.setHeader('Cache-Control', 'public, max-age=60'); return send(res, 200, { ok: true, ig: +o.ig || 549, tt: +o.tt || 183, band: o.band || '' }) }
       // ----- 📣 aktivitas warga (biar kota kerasa rame) -----
       if (ga === 'mainAktiv' && req.method === 'GET') { const [L, n] = await redis([['LRANGE', 'aktiv', '0', '19'], ['SCARD', 'main:aktif:' + tglJkt()]]); const out = []; for (const x of L || []) { try { out.push(JSON.parse(x)) } catch (e) {} }
         res.setHeader('Cache-Control', 'public, max-age=15'); return send(res, 200, { ok: true, L: out, hariIni: +n || 0 }) }

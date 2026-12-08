@@ -522,3 +522,14 @@ body.show #hud,body.show #kanan,body.show #tutCard,body.show #aktivBar,body.show
 #ikanCard{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:66;display:flex;gap:10px;align-items:center;background:var(--krem);border:3px solid var(--ink);border-radius:16px;padding:10px 16px;box-shadow:0 4px 0 var(--ink);opacity:0;pointer-events:none}
 #ikanCard>b{font-size:40px}#ikanCard strong{display:block;font:900 15px Inter,sans-serif}#ikanCard small{font:700 12px Inter,sans-serif;opacity:.8}
 #ikanCard.go{animation:ikc 3.2s ease-out}@keyframes ikc{0%{opacity:0;transform:translateX(-50%) scale(.6)}10%{opacity:1;transform:translateX(-50%) scale(1.06)}80%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0}}
+#ctl #bLompat{position:absolute;right:112px;bottom:70px;left:auto;top:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+/* 🎶 jam session */
+#jamUI{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:65;background:rgba(26,20,48,.94);border:3px solid #FFF;border-radius:18px;padding:10px;color:#FFF;touch-action:none;user-select:none}
+#jamUI .jTop{display:flex;align-items:center;gap:8px;margin-bottom:8px}#jamUI .jTop b{font:900 16px Inter,sans-serif}#jamUI .jTop small{flex:1;font:600 11px Inter,sans-serif;opacity:.8}
+#jamUI #jX{width:36px;height:36px;border-radius:10px;border:2px solid #FFF;background:transparent;color:#FFF;font-size:16px}
+#jamUI .jPad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#jamUI .jPad button{height:62px;border-radius:14px;border:3px solid #FFF;background:var(--c);font:900 14px Inter,sans-serif;color:#1A1430;box-shadow:0 4px 0 rgba(0,0,0,.4)}
+#jamUI .jPad button.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4);filter:brightness(1.3)}
+/* 📋 pembeli */
+.row.ord .tx small span{display:inline-block;margin:2px 4px 0 0;padding:1px 6px;border-radius:8px;font-weight:800}
+.row.ord .cuk{background:#C8EBC0}.row.ord .krg{background:#F6D3D3}
