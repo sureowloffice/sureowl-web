@@ -734,12 +734,12 @@ function project(p){const x=VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12],y=VP[1]*p[0]
 function render(t){
  DL=[];
  const VZ=OVR?'semua':INTRO?(INTRO.x>16.4?'kota':'rumah'):zonaNow(),ZR=VZ!=='kota',ZK=VZ!=='rumah';
- if(INSIDE)room(t);else if(TOKO)tokoRoom(t);else{
+ try{if(INSIDE)room(t);else if(TOKO)tokoRoom(t);else{
  D(G.box,M.chain(M.T(OVR?60:26,-.5,OVR?30:22),M.S(OVR?260:100,.5,OVR?190:92)),'#6FB556',{cast:false});
- if(ZR){lapakDraw(VISIT?VISIT.u:ME.u);if(!VISIT){tandaTut();hartaGfx(t)}lahanDetail(t);orderGfx(t);kebunHias(.5,20.6,13.4,27.2,3,1);fence();house();gerbangDraw();trees();for(const [x,z] of [[19,1],[19.5,5.2],[19,9.5],[21.5,3],[21.5,7.5]])D(G.sphHi,M.chain(M.T(x,1.6,z),M.S(1.3,1.2,1.3)),'#4CAF50',{})}if(ZK){path();building(SHOP.studio,t);building(SHOP.benih,t);building(SHOP.roti,t);if(!ZR)trees();plaza(t);wargaHouses();balaiKota(t);papan(t);}
- if(ZR){const TT=VISIT?VISIT.tiles:S.tiles;for(let x=0;x<FW;x++)for(let z=0;z<FD;z++)tileDraw(x,z,TT[x*FD+z]||{},t)}
- forage(t,ZR&&!ZK?'rumah':'kota');if(VZ==='semua')forage(t,'rumah');fxDraw();if(ZR&&(VISIT?VISIT.kandang:S.kandang))kandangDraw(t);
- cuacaFx(t,ZK?'kota':'rumah');if(S.cuaca==='hujan')for(let i=0;i<80;i++){const x=cam.tx+((i*7.13)%26)-13,z=cam.tz+((i*3.71)%22)-11,y=6-((t*9+i*1.37)%6.5);D(G.box,M.chain(M.T(x,y,z),M.S(.025,.4,.025)),'#9FD8FF',{em:.4,alpha:.55,cast:false})}}
+ try{if(ZR){lapakDraw(VISIT?VISIT.u:ME.u);if(!VISIT){tandaTut();hartaGfx(t)}lahanDetail(t);orderGfx(t);kebunHias(.5,20.6,13.4,27.2,3,1);fence();house();gerbangDraw();trees();for(const [x,z] of [[19,1],[19.5,5.2],[19,9.5],[21.5,3],[21.5,7.5]])D(G.sphHi,M.chain(M.T(x,1.6,z),M.S(1.3,1.2,1.3)),'#4CAF50',{})}if(ZK){path();building(SHOP.studio,t);building(SHOP.benih,t);building(SHOP.roti,t);if(!ZR)trees();plaza(t);wargaHouses();balaiKota(t);papan(t);}}catch(e){lapErr(e,"rnd5")}
+ try{if(ZR){const TT=VISIT?VISIT.tiles:S.tiles;for(let x=0;x<FW;x++)for(let z=0;z<FD;z++){try{tileDraw(x,z,TT[x*FD+z]||{},t)}catch(e){lapErr(e,'tile')}}}}catch(e){lapErr(e,"rnd6")}
+ try{forage(t,ZR&&!ZK?'rumah':'kota');if(VZ==='semua')forage(t,'rumah');fxDraw();if(ZR&&(VISIT?VISIT.kandang:S.kandang))kandangDraw(t);}catch(e){lapErr(e,"rnd7")}
+ try{cuacaFx(t,ZK?'kota':'rumah');if(S.cuaca==='hujan')for(let i=0;i<80;i++){const x=cam.tx+((i*7.13)%26)-13,z=cam.tz+((i*3.71)%22)-11,y=6-((t*9+i*1.37)%6.5);D(G.box,M.chain(M.T(x,y,z),M.S(.025,.4,.025)),'#9FD8FF',{em:.4,alpha:.55,cast:false})}}catch(e){lapErr(e,"rnd8")}}
  // petak sasaran
  if(!UI.busy&&!INSIDE&&!(VISIT&&P.x<16.4)){const tg=target();if(tg&&ti(tg[0],tg[1]))D(G.box,M.chain(M.T(tg[0]+.5,.07,tg[1]+.5),M.S(1.0,.02,1.0)),'#FFFFFF',{em:1,alpha:.35,cast:false});if(CHG&&CHG.on){const pc=casP();for(const [ax,az] of petakArea(CHG.c.al))if(ti(ax,az))D(G.box,M.chain(M.T(ax+.5,.08,az+.5),M.S(.96,.025,.96)),pc>=1?'#FFD23F':'#FFFFFF',{em:1,alpha:.25+pc*.35,cast:false})}}
  // pemain
@@ -749,7 +749,7 @@ function render(t){
  if(!INSIDE){if(PNPC.show&&(VZ==='semua'||(PNPC.x<16.4)===(VZ==='rumah')))person(PRES,PNPC.x,PNPC.z,PNPC.yaw,t,Math.hypot(PNPC.tx-PNPC.x,PNPC.tz-PNPC.z)>.05,{ges:UI.talking=='pres'?'tunjuk':'diam',ex:'senyum'});
  if(ZK){for(const n of NPCS)if(!n.toko&&!n.vil)person(n,n.x,n.z,n.yaw,t,false,{ex:'senyum',ges:n.ges});
  for(const r of OTH.values()){if(!isFinite(r.yaw))r.yaw=0;if(!isFinite(r.x)||!isFinite(r.z)){r.x=r.tx||37;r.z=r.tz||6}try{person(r,r.x,r.z,r.yaw,t,r.mv,{hold:(r.g==='gitar'||r.g==='kamera')&&(Date.now()-SKEW-(r.gt||0))<4000?r.g:null,ex:r.g==='kena'?'kaget':'senyum',ges:r.g&&(Date.now()-SKEW-(r.gt||0))<(r.g==='tari'?6000:r.g==='gitar'||r.g==='kamera'?4000:2500)?r.g:'diam',ga:(Date.now()-SKEW-(r.gt||0))/1000});r.drawT=t}catch(e){lapErr(e,'oth')}}
- for(const w of JALAN.filter((w,i)=>i<jalanAktif()&&(!LITE||i<3||w.nonton)))if(OVR||Math.abs(w.x-cam.tx)<16&&Math.abs(w.z-cam.tz)<16)person(w,w.x,w.z,w.yaw,t,w.mv&&!(w.gT>t),{ex:w.g==='kena'&&w.gT>t?'kaget':'senyum',ges:w.gT>t?w.g:'diam',ga:t-(w.gS||0)})}}
+ for(const w of JALAN.filter((w,i)=>i<jalanAktif()&&(!LITE||i<3||w.nonton)))if(OVR||Math.abs(w.x-cam.tx)<16&&Math.abs(w.z-cam.tz)<16)person(w,w.x,w.z,w.yaw,t,w.mv&&!(w.gT>t),{ex:w.g==='kena'&&w.gT>t?'kaget':'senyum',ges:w.gT>t?w.g:'diam',ga:t-(w.gS||0)})}}}catch(e){lapErr(e,"scene")}
  // ---- GL ----
  const hr=INSIDE?12.5:hourNow();const L=light(hr);if(!INSIDE&&S.cuaca&&S.cuaca!=='cerah'){const f=S.cuaca==='hujan'?.68:.86;for(const k of ['top','hor','sunC','sky','gnd'])L[k]=L[k].map(v=>v*f)}
  const sunA=clamp((hr-6)/13);const sun=norm([-.6+sunA*1.2,.95,.7]);
@@ -765,7 +765,7 @@ function render(t){
  const u=P_MAIN.u;gl.useProgram(P_MAIN.p);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniformMatrix4fv(u.uLVP,false,LVP);gl.uniform3fv(u.uSun,sun);gl.uniform3fv(u.uSunC,L.sunC);
  gl.uniform3fv(u.uSky,L.sky);gl.uniform3fv(u.uGnd,L.gnd);gl.uniform3fv(u.uFog,L.fog);gl.uniform1f(u.uFogN,140);gl.uniform1f(u.uFogF,300);gl.uniform3fv(u.uCam,cp);gl.uniform1f(u.uShRes,SHS);
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shTex);gl.uniform1i(u.uSh,0);gl.uniform1i(u.uTex,1);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
- for(const d of [...DL.filter(d=>d.alpha>=1),...DL.filter(d=>d.alpha<1)]){bindGeo(d.g);gl.uniformMatrix4fv(u.uM,false,d.m);gl.uniformMatrix3fv(u.uNM,false,M.normal(d.m));gl.uniform3fv(u.uC,d.c);gl.uniform1f(u.uEm,d.em);gl.uniform1f(u.uAlpha,d.alpha);
+ for(const d of [...DL.filter(d=>d.alpha>=1),...DL.filter(d=>d.alpha<1)]){if(!d.g||!d.m||!d.c||d.c.length<3||!isFinite(d.c[0]))continue;bindGeo(d.g);gl.uniformMatrix4fv(u.uM,false,d.m);gl.uniformMatrix3fv(u.uNM,false,M.normal(d.m));gl.uniform3fv(u.uC,d.c);gl.uniform1f(u.uEm,d.em);gl.uniform1f(u.uAlpha,d.alpha);
   gl.uniform1f(u.uShOn,d.em>=1?0:1);gl.uniform1f(u.uNoFog,d.nofog||0);if(d.tex){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,d.tex);gl.uniform1f(u.uTexOn,1)}else gl.uniform1f(u.uTexOn,0);gl.depthMask(d.alpha>=1);gl.drawArrays(gl.TRIANGLES,0,d.g.n)}
  gl.depthMask(true);
  tags(t)}
@@ -2242,7 +2242,7 @@ function taruhAyam(paksa){const a=HELD;if(!a)return;let x=P.x+Math.sin(P.yaw)*.7
 function ciap(){if(!AC||MUTE)return;const t=AC.currentTime;for(let k=0;k<3;k++){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(900+k*80,t+k*.09);o.frequency.exponentialRampToValueAtTime(600,t+k*.09+.07);g.gain.setValueAtTime(.0001,t+k*.09);g.gain.exponentialRampToValueAtTime(.05,t+k*.09+.01);g.gain.exponentialRampToValueAtTime(.0001,t+k*.09+.08);o.connect(g);g.connect(AC.destination);o.start(t+k*.09);o.stop(t+k*.09+.1)}}
 
 // ---------- 🛟 pengaman: error nggak bikin game macet + lapor otomatis ----------
-let ERRN=0,ERRK={};function lapErr(e,w){try{console.error(w,e);const m=String(e&&e.message||e).slice(0,160),k=w+m;if(ERRK[k]||ERRN>=4)return;ERRK[k]=1;ERRN++;api('mainBug',{u:ME&&ME.u||'tamu',t:'[OTOMATIS '+w+'] '+m+'\n'+String(e&&e.stack||'').slice(0,600),info:infoHP()+' | v'+(window.__V||''),gambar:''}).catch(()=>{})}catch(_){}}
+let ERRN=0,ERRK={};function lapErr(e,w){try{const m=String(e&&e.message||e).slice(0,160),k=w+m;if(ERRK[k]||ERRN>=4)return;console.error(w,e);try{if(w!=='step')errLayar(e,w)}catch(_){}ERRK[k]=1;ERRN++;api('mainBug',{u:ME&&ME.u||'tamu',t:'[OTOMATIS '+w+'] '+m+'\n'+String(e&&e.stack||'').slice(0,600),info:infoHP()+' | v'+(window.__V||''),gambar:''}).catch(()=>{})}catch(_){}}
 window.addEventListener('error',e=>lapErr(e.error||e.message,'window'));window.addEventListener('unhandledrejection',e=>lapErr(e.reason,'promise'));
 // layar biru/abu kosong = grafis HP 'hilang' (biasanya HP kehabisan memori / app ditinggal). Simpan, terus muat ulang otomatis.
 let CTXL=0;function grafisHilang(w){if(CTXL)return;CTXL=1;try{saveLocal()}catch(_){}let n=0;try{n=+(sessionStorage.getItem('ks_ctx')||0)+1;sessionStorage.setItem('ks_ctx',n);if(n>=2)localStorage.setItem('ks_lite','1')}catch(_){}lapErr('grafis hilang ('+w+') ke-'+n,'ctx');try{toast('🔄 Grafis dimuat ulang…')}catch(_){}setTimeout(()=>location.reload(),900)}
@@ -2550,7 +2550,9 @@ function kirimEmo(e){MY.e=e;MY.eAt=Date.now();if(inKota())misiEv('emote');sfx('p
 let misiT=0,kolT=0;let perfN=0,perfT=0,perfDone=false;
 function setLite(v){LITE=v;try{localStorage.setItem('ks_lite',v?'1':'0')}catch(e){}size()}
 let last=performance.now();let saveT=0;let pay5=false;let stepT=0;
-function step(now){try{stepIsi(now)}catch(e){lapErr(e,'step');last=now;requestAnimationFrame(step)}}
+function step(now){try{stepIsi(now)}catch(e){lapErr(e,'step');errLayar(e,'step');last=now;try{render(now/1000)}catch(e2){errLayar(e2,'render')}requestAnimationFrame(step)}}
+// kalau ada error, tampilin kode kecil di pojok bawah biar bisa di-screenshot
+var ERRL=0;function errLayar(e,w){if(ERRL>3)return;ERRL++;let b=$('errKecil');if(!b){b=document.createElement('div');b.id='errKecil';b.style.cssText='position:fixed;left:6px;bottom:4px;z-index:9999;font:10px monospace;color:#7a1010;background:rgba(255,255,255,.75);padding:2px 5px;border-radius:4px;max-width:92vw;pointer-events:none';document.body.appendChild(b)}b.textContent+=' ['+w+'] '+String(e&&e.message||e).slice(0,90)+' '+String(e&&e.stack||'').split('\n')[1]?.trim().slice(-40)}
 function stepIsi(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;jagaBusy(dt);
  if(S&&!UI.busy){
   // gerak
@@ -2575,7 +2577,7 @@ function stepIsi(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=no
  if(S&&!perfDone&&!UI.busy&&!document.hidden){perfN++;perfT+=dt;if(perfT>8){const lb=perfT/perfN;if(!LITE&&lb>1/26){setLite(true);toast('HP lo agak berat, mode ringan dinyalain biar lancar')}else if(LITE&&!LOWRES&&lb>1/20){LOWRES=true;size();perfDone=true;toast('Grafis dikecilin dikit lagi biar lancar')}else perfDone=true;perfN=0;perfT=0}}
  if(S&&SPIN)P.yaw+=dt*1.1;
  fxStep(dt);if(SHAKE>.01){cam.tx+=(Math.random()-.5)*SHAKE;cam.tz+=(Math.random()-.5)*SHAKE;SHAKE*=.82}
- if(S){festStep(dt);tombolSeni();portalStep();zonaStep();miniStep(dt);bubbleStep();hotbarStep();logStep(dt);evStep(dt);ngamenStep(dt,performance.now()/1000);busStep(dt);burungStep(dt);panduStep(dt);aktivStep(dt);ambStep(dt);idleStep(dt);fishStep(dt);petStep(dt);if(TOKO==='kandang')ayamStep(dt);casStep();tidurJaga(dt);lompatStep(dt);lombaStep(dt);tandaPanen();ovrStep();vilStep(dt);showStep(dt);lukisStep();bidikStep(dt);dengarNgamen(dt);hintStep(dt);if(AJAK.length&&!UI.busy)tampilAjak();netStep(dt);cekFestival();cekVisit();babStep(dt);jalanStep(dt);misiT+=dt;if(misiT>30){misiT=0;cekMisi()}kolT+=dt;if(kolT>120){kolT=0;koleksi()}}
+ if(S){try{festStep(dt)}catch(e){lapErr(e,"st")}try{tombolSeni()}catch(e){lapErr(e,"st")}try{portalStep()}catch(e){lapErr(e,"st")}try{zonaStep()}catch(e){lapErr(e,"st")}try{miniStep(dt)}catch(e){lapErr(e,"st")}try{bubbleStep()}catch(e){lapErr(e,"st")}try{hotbarStep()}catch(e){lapErr(e,"st")}try{logStep(dt)}catch(e){lapErr(e,"st")}try{evStep(dt)}catch(e){lapErr(e,"st")}try{ngamenStep(dt,performance.now()/1000)}catch(e){lapErr(e,"st")}try{busStep(dt)}catch(e){lapErr(e,"st")}try{burungStep(dt)}catch(e){lapErr(e,"st")}try{panduStep(dt)}catch(e){lapErr(e,"st")}try{aktivStep(dt)}catch(e){lapErr(e,"st")}try{ambStep(dt)}catch(e){lapErr(e,"st")}try{idleStep(dt)}catch(e){lapErr(e,"st")}try{fishStep(dt)}catch(e){lapErr(e,"st")}try{petStep(dt)}catch(e){lapErr(e,"st")}try{if(TOKO==='kandang')ayamStep(dt)}catch(e){lapErr(e,"st")}try{casStep()}catch(e){lapErr(e,"st")}try{tidurJaga(dt)}catch(e){lapErr(e,"st")}try{lompatStep(dt)}catch(e){lapErr(e,"st")}try{lombaStep(dt)}catch(e){lapErr(e,"st")}try{tandaPanen()}catch(e){lapErr(e,"st")}try{ovrStep()}catch(e){lapErr(e,"st")}try{vilStep(dt)}catch(e){lapErr(e,"st")}try{showStep(dt)}catch(e){lapErr(e,"st")}try{lukisStep()}catch(e){lapErr(e,"st")}try{bidikStep(dt)}catch(e){lapErr(e,"st")}try{dengarNgamen(dt)}catch(e){lapErr(e,"st")}try{hintStep(dt)}catch(e){lapErr(e,"st")}try{if(AJAK.length&&!UI.busy)tampilAjak()}catch(e){lapErr(e,"st")}try{netStep(dt)}catch(e){lapErr(e,"st")}try{cekFestival()}catch(e){lapErr(e,"st")}try{cekVisit()}catch(e){lapErr(e,"st")}try{babStep(dt)}catch(e){lapErr(e,"st")}try{jalanStep(dt)}catch(e){lapErr(e,"st")}try{misiT+=dt}catch(e){lapErr(e,"st")}try{if(misiT>30){misiT=0;cekMisi()}kolT+=dt}catch(e){lapErr(e,"st")}try{if(kolT>120){kolT=0;koleksi()}}catch(e){lapErr(e,"st")}}
  if(camBelakang()&&Math.hypot(P.vx,P.vz)>.1){let d=(P.yaw+Math.PI)-cam.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));cam.yaw+=d*(1-Math.exp(-dt*2.6))}
  if(S){const k=BUS?1:1-Math.exp(-dt*(INTRO?(INTRO.k||1.2):6));const fx=INTRO?INTRO.x:P.x,fz=INTRO?INTRO.z:P.z+.4;cam.tx+=(fx-cam.tx)*k;cam.tz+=(fz-cam.tz)*k;render(t)}
  music(t);
