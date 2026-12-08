@@ -581,3 +581,27 @@ body.show #hud,body.show #kanan,body.show #tutCard,body.show #aktivBar,body.show
 #panel.sheet>*{max-height:64vh!important;border-radius:22px!important;margin:0 8px;width:calc(100% - 16px)!important}
 .kjRow{padding:6px 8px;margin:5px 0;grid-template-areas:'ic tx go' 'q q go' 'c c go'}
 .kjCepat button{height:24px}
+/* 🎮 tombol kanan bawah dirapihin: bulatan lebih kecil, Pergi & Tas di baris bawah */
+#ctl .sm{width:50px!important;height:50px!important;font-size:21px!important}
+#ctl .sm small{font-size:9px!important;margin-top:0}
+#ctl #bAksi{width:96px!important;height:96px!important;right:0!important;bottom:0!important}
+#ctl #bEmo{right:104px!important;bottom:52px!important}
+#ctl #bLompat{right:104px!important;bottom:108px!important}
+#ctl #bTas{right:104px!important;bottom:-4px!important}
+#ctl #bPergi{right:160px!important;bottom:-4px!important;border-width:3px}
+#ctl #bBenih{right:160px!important;bottom:52px!important}
+#ctl #bPergi.nyala{animation:pergiNyala 2.4s ease-in-out infinite}
+/* kotak jual tanpa scroll: atur jumlah di atas, pilih barang di grid */
+.kjAtur{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:7px 8px;margin:4px 0 6px}
+.kjInfo{display:flex;align-items:baseline;gap:8px;font:800 13px Inter}.kjInfo small{font:600 11px Inter;opacity:.7}
+.kjAtur .kjQ{display:flex;align-items:center;gap:6px;margin:4px 0}.kjAtur .kjCepat{display:flex;gap:6px}
+.kjAtur .kjGo{flex:1.4;height:32px;border:2px solid var(--ink);border-radius:10px;background:#7CC36A;font:900 12px Inter;padding:0 6px}
+.kjAtur .kjCepat button{height:32px}
+.kjGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.kjGrid button{position:relative;border:2px solid var(--ink);border-radius:10px;background:#FFFDF6;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center}
+.kjGrid button.on{background:#FFD23F;box-shadow:0 0 0 2px #FF5FA2}
+.kjGrid b{font-size:22px;line-height:1.1}.kjGrid i{position:absolute;right:2px;top:1px;font:900 9px Inter;font-style:normal;background:#2B1D0E;color:#fff;border-radius:6px;padding:0 3px}
+.kjGrid span{font:700 8.5px Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.kjBin{margin-top:6px;font:700 11px Inter;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.kjBin button{border:2px solid var(--ink);border-radius:8px;background:#fff;font:700 11px Inter;padding:2px 6px}
+.tag.lmk{background:rgba(255,246,224,.93);border:2px solid #2B1D0E;border-radius:12px;font:600 10px/1.25 Inter;padding:3px 8px 4px;white-space:pre;text-align:center;box-shadow:0 2px 0 #2B1D0E;opacity:.92}
+.tag.lmk::first-line{font-size:12px;font-weight:900}
