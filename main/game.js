@@ -1130,8 +1130,8 @@ let babT=0;function babStep(dt){babT+=dt;if(babT<1)return;babT=0;pinBadge();tutS
   const N=BAB[S.bab];say(['📖 Bab '+(S.bab)+' "'+B.nm+'" selesai! Hadiah 💰'+B.hadiah+'.',N?'Lanjut Bab '+(S.bab+1)+': '+N.nm+'. Liat tujuannya di kanan atas.':'Cerita lo nyusul di update berikutnya. Pantengin @viralindongid ya!']);return}
  el.classList.remove('hide');const ms=S.misi&&S.misi.list?S.misi.list.filter(m=>m.done).length+'/'+S.misi.list.length:'';const isi=`🎯 ${next[0]} <b>${Math.min(Math.floor(next[1]()),next[2])}/${next[2]}</b>`;if(el.innerHTML!==isi)el.innerHTML=isi}
 // ---------- warga jalan-jalan di kota (nama follower asli) ----------
-const WP=[[44,8],[47.5,10.5],[49.5,8.2],[45,12.5],[48.5,2.4],[52.5,2.6],[19,5.3],[24,5.3],[29,5.3],[33,5.6],[37,6.5],[39.5,9.6],[35,9.8],[33,2],[37.4,2.2],[40.5,2],[24,10],[24,15.6],[24,18.9],[24,22.2],[24,25.5],[24,28.8],[24,32.1],[33,15.6],[36,18.9],[31,22.2],[31,25.5],[37,28.8],[34,32.1]];
-const WE=[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,6],[3,7],[7,8],[8,9],[1,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[11,17],[12,18],[13,19],[14,20],[15,21],[16,22]];
+const WP=[[19,5.3],[24,5.3],[29,5.3],[33,5.6],[37,6.5],[39.5,9.6],[35,9.8],[33,2],[37.4,2.2],[40.5,2],[24,10],[24,15.6],[24,18.9],[24,22.2],[24,25.5],[24,28.8],[24,32.1],[33,15.6],[36,18.9],[31,22.2],[31,25.5],[37,28.8],[34,32.1],[44,8],[47.5,10.5],[49.5,8.2],[45,12.5],[48.5,2.4],[52.5,2.6]];
+const WE=[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,6],[3,7],[7,8],[8,9],[1,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[11,17],[12,18],[13,19],[14,20],[15,21],[16,22],[5,23],[23,24],[24,25],[23,25],[24,26],[9,27],[27,28]];
 const WN=WP.map((_,i)=>WE.filter(e=>e[0]===i||e[1]===i).map(e=>e[0]===i?e[1]:e[0]));
 const JALAN=[];
 function siapJalan(){if(JALAN.length||!WARGA.length)return;const R=seedRand('jalan'+tglNyata());const skip=new Set(['immanuelragil','alvaro.alifiandra',ME.u]);
@@ -1140,7 +1140,7 @@ function siapJalan(){if(JALAN.length||!WARGA.length)return;const R=seedRand('jal
 const OBROL=['Halo! Gue lagi jalan-jalan ke Studio.','Festival Sabtu malem dateng ya!','Lahan lo udah pulih berapa persen?','Gue pengen jadi ilustrator nih.','Pasar Warga lagi rame. Cek deh!','Panggung Kota kapan jadi ya? Ayo setor kayu!','Kopi enak di toko roti. Eh, rotinya maksud gue.','Udah main ke lahan tetangga belum?'];
 function jalanAktif(){const h=hourNow();return h<5.5||h>=23?2:h<7||h>=20?3:h<9?4:6}
 function jalanStep(dt){siapJalan();kucingStep(dt);const nA=jalanAktif(),h=hourNow();for(const [wi,w] of JALAN.entries()){if(wi>=nA)continue;if(w.wait>0){w.wait-=dt;w.mv=false;continue}const dx=w.tx-w.x,dz=w.tz-w.z,d=Math.hypot(dx,dz);
- if(d<.1){w.wait=1+Math.random()*4;if(h>=12&&h<15&&Math.hypot(w.x-PLAZA[0],w.z-PLAZA[1])<5)w.wait=6+Math.random()*10;const nb=WN[w.wi];w.wi=(h>=16&&h<19.5&&Math.random()<.6)?nb.reduce((a,b)=>Math.hypot(WP[a][0]-PLAZA[0],WP[a][1]-PLAZA[1])<Math.hypot(WP[b][0]-PLAZA[0],WP[b][1]-PLAZA[1])?a:b):nb[Math.floor(Math.random()*nb.length)];const n=WP[w.wi];w.tx=n[0];w.tz=n[1];continue}
+ if(d<.1){w.wait=1+Math.random()*4;if(h>=12&&h<15&&Math.hypot(w.x-PLAZA[0],w.z-PLAZA[1])<5)w.wait=6+Math.random()*10;const nb=WN[w.wi]&&WN[w.wi].length?WN[w.wi]:[1];w.wi=(h>=16&&h<19.5&&Math.random()<.6)?nb.reduce((a,b)=>Math.hypot(WP[a][0]-PLAZA[0],WP[a][1]-PLAZA[1])<Math.hypot(WP[b][0]-PLAZA[0],WP[b][1]-PLAZA[1])?a:b):nb[Math.floor(Math.random()*nb.length)];const n=WP[w.wi];w.tx=n[0];w.tz=n[1];continue}
  const st=Math.min(d,1.3*dt);w.x+=dx/d*st;w.z+=dz/d*st;w.yaw=Math.atan2(dx,dz);w.mv=true}}
 // ---------- 🌦️ suasana: partikel musim, genangan, kupu-kupu, burung, asap, kucing ----------
 function cuacaFx(t,VZ){if(INSIDE||TOKO||LITE&&Math.random()<.5&&false)return;const m=tgl(S.day).m,hj=S.cuaca==='hujan',h=hourNow(),siang=h>=6.5&&h<17.5,cx=cam.tx,cz=cam.tz,N=LITE?.5:1;
