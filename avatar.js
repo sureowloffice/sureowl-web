@@ -31,6 +31,7 @@ function mkLook(r){
 
 // ================= 3D =================
 // Wm: matriks lokal warga (sudah termasuk posisi, arah, skala). near=false → versi ringan untuk warga jauh.
+function shadeA(h,f){const c=h.replace('#','');const v=[0,2,4].map(i=>Math.round(parseInt(c.substr(i,2),16)*f));return '#'+v.map(x=>Math.max(0,Math.min(255,x)).toString(16).padStart(2,'0')).join('')}
 function body3D(r,Wm,t,near,mv){const L=look(r);const VF=!near&&!mv&&!!window.KOTA_VF;const ph=t*10+(r.ph||0);const sw=mv?Math.sin(ph)*.55:0;const NC={cast:false};
   // kaki + sepatu (warga jauh yang diam: satu potong saja)
   if(!near&&!mv)D(G.box,Wm(M.chain(M.T(0,0,0),M.S(.36,.42,.15))),L.pants,NC);
@@ -66,7 +67,8 @@ function body3D(r,Wm,t,near,mv){const L=look(r);const VF=!near&&!mv&&!!window.KO
   // rambut
   if(L.hair==='cepak')D(G.sphHi,Wm(M.chain(M.T(0,1.56,-.05),M.S(.51,.3,.47))),L.hc,NC);
   else D(G.sphHi,Wm(M.chain(M.T(0,1.52,-.06),M.S(.53,.36,.47))),L.hc,NC);
-  if(near){if(L.hair==='keriting')for(const [x,y,z] of [[-.34,1.62,0],[.34,1.62,0],[-.18,1.8,.12],[.18,1.8,.12],[0,1.84,-.1],[-.3,1.5,-.25],[.3,1.5,-.25]])D(G.sph,Wm(M.chain(M.T(x,y,z),M.S(.17,.17,.17))),L.hc,NC);
+  if(L.hair==='keriting'){/* keriting: gumpalan ikal kecil-kecil nutupin kepala */const n=near?1:0,R=[[1.9,0,1,.13],[1.78,.45,6,.14],[1.6,.8,9,.15],[1.4,1.05,10,.14],[1.2,1.2,8,.13]];const topi=r.aks==1||r.aks==2;for(const [y,rr,k,sz] of (near?R:R.slice(0,3)))for(let i=0;i<k;i++){if(topi&&y>1.5)continue;const a=i/k*6.283+y*3,x=Math.sin(a)*rr*.5,z=Math.cos(a)*rr*.46-.04;if(z>.25&&y<1.55)continue;D(G.sph,Wm(M.chain(M.T(x,y-(1-n)*0,z),M.S(sz,sz*.9,sz))),i%2?L.hc:shadeA(L.hc,.82),NC)}}
+  if(near){
     if(L.hair==='poni'||L.hair==='bob')D(G.sph,Wm(M.chain(M.T(0,1.62,.3),M.S(.42,.12,.18))),L.hc,NC);
     if(L.hair==='panjang'||L.hair==='kuncir2')D(G.sph,Wm(M.chain(M.T(.1,1.64,.3),M.RZ(-.22),M.S(.38,.1,.17))),L.hc,NC)}
   // wajah: mata besar krem khas Kota Seni (President pakai kacamata hitam)
