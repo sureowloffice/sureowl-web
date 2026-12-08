@@ -11,7 +11,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#BFE3FF;font-family:In
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
 .card{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top));background:var(--krem);border:3px solid var(--ink);border-radius:14px;padding:6px 12px;font:800 14px Inter;box-shadow:0 3px 0 var(--ink);text-align:right;line-height:1.35}
 #hTime{font:400 24px Bangers;letter-spacing:1px}
-#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.96);background:rgba(43,29,14,.95);color:#fff;font:800 14px/1.35 Inter;padding:10px 16px;border-radius:14px;border:2px solid #FFD23F;box-shadow:0 4px 0 rgba(0,0,0,.35);opacity:0;transition:opacity .2s,transform .2s;width:max-content;max-width:min(88vw,420px);text-align:center;z-index:200;pointer-events:none;white-space:normal}
+#toast{position:fixed;left:50%;top:calc(205px + env(safe-area-inset-top));transform:translate(-50%,-50%) scale(.96);background:rgba(43,29,14,.95);color:#fff;font:800 14px/1.35 Inter;padding:10px 16px;border-radius:14px;border:2px solid #FFD23F;box-shadow:0 4px 0 rgba(0,0,0,.35);opacity:0;transition:opacity .2s,transform .2s;width:max-content;max-width:min(88vw,420px);text-align:center;z-index:200;pointer-events:none;white-space:normal}
 #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #arrow{position:absolute;font:400 40px Bangers;color:var(--emas);-webkit-text-stroke:2px var(--ink);transform:translate(-50%,-100%);animation:bob .6s ease-in-out infinite alternate}
 @keyframes bob{to{margin-top:-10px}}
@@ -381,7 +381,7 @@ body.ovr #kanan{display:none!important}
 
 .wajibFollow{background:#FFF3C4;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font:700 12px/1.4 Inter;margin-bottom:8px}.wajibFollow a{font-weight:900;color:#C2185B}
 
-.kjRow{display:grid;grid-template-columns:34px 1fr auto;grid-template-areas:'ic tx go' 'q q go';gap:4px 8px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:7px 8px;margin:6px 0}
+.kjRow{display:grid;grid-template-columns:34px 1fr auto;grid-template-areas:'ic tx go' 'q q go' 'c c go';gap:4px 8px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:7px 8px;margin:6px 0}
 .kjRow .ic{grid-area:ic;font-size:24px}.kjRow .tx{grid-area:tx;font:800 13px Inter}.kjRow .tx small{display:block;font:600 11px Inter;opacity:.75}
 .kjQ{grid-area:q;display:flex;align-items:center;gap:6px}.kjQ button{width:34px;height:32px;border:2px solid var(--ink);border-radius:9px;background:#FFF6E0;font:900 17px Inter;padding:0}.kjQ b{min-width:26px;text-align:center;font:900 16px Inter}.kjQ .kjMax{width:auto;padding:0 9px;font:800 11px Inter}
 .kjGo{grid-area:go;border:2px solid var(--ink);border-radius:10px;background:#7CC36A;font:900 12px/1.1 Inter;padding:8px 10px}.kjGo small{font:800 11px Inter}
@@ -535,3 +535,27 @@ body.show #hud,body.show #kanan,body.show #tutCard,body.show #aktivBar,body.show
 .row.ord .cuk{background:#C8EBC0}.row.ord .krg{background:#F6D3D3}
 #jamBar{position:fixed;left:50%;top:162px;transform:translateX(-50%);z-index:30;background:rgba(26,20,48,.92);color:#FFF;border:2px solid #FFF;border-radius:999px;padding:5px 12px;font:800 12px Inter,sans-serif;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #jamUI #jAjak{height:36px;border-radius:10px;border:2px solid #FFF;background:#FF4FA3;color:#FFF;font:800 12px Inter,sans-serif;padding:0 10px}
+
+.kjR{flex:1;min-width:60px;accent-color:#2E9E6E;height:28px}
+.kjCepat{grid-area:c;display:flex;gap:6px}.kjCepat button{flex:1;height:28px;border:2px solid var(--ink);border-radius:9px;background:#FFE8A3;font:800 11px Inter;padding:0}.kjCepat .kjMax{background:#9FE0B0}
+
+/* ✨ tombol lebih menarik: warna per fungsi, kilap, ikon timbul, mantul pas dipencet */
+#toast{pointer-events:auto;font-size:13px;padding:8px 14px;max-width:78vw}
+#btns .sm,#ctl .sm{background:radial-gradient(circle at 35% 28%,#fff 0 18%,transparent 19%),linear-gradient(180deg,var(--c1,#FFF6E0),var(--c2,#F0DDB0));transition:transform .08s}
+#btns .sm::before,#ctl .sm::before{content:'';position:absolute;left:14%;top:8%;width:72%;height:34%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0));pointer-events:none}
+#ctl .sm{font-size:26px!important;filter:drop-shadow(0 2px 0 rgba(0,0,0,.12))}
+#ctl .sm small{font:900 10px Inter;letter-spacing:.3px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+#ctl .sm:active,#ctl #bAksi:active{transform:translateY(3px) scale(.94)!important}
+#ctl #bTas{--c1:#FFD0C8;--c2:#F49A8A}
+#ctl #bPergi{--c1:#FFE58A;--c2:#F5B82E;background:radial-gradient(circle at 35% 28%,#fff 0 16%,transparent 17%),linear-gradient(180deg,#FFE58A,#F5B82E)!important}
+#ctl #bLompat{--c1:#CDEBFF;--c2:#7CC4F5}
+#ctl #bEmo{--c1:#FFD6EC;--c2:#F59AC6}
+#ctl #bBenih{--c1:#D8F5C8;--c2:#8FD47A}
+#ctl #bAksi:not(.cas){background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.9) 0 14%,transparent 15%),linear-gradient(180deg,#C8F5D2,#5FC27A)!important}
+#ctl #bAksi #aIc{filter:drop-shadow(0 3px 0 rgba(0,0,0,.18));font-size:42px}
+#ctl #bAksi #aNm{font:900 12px Inter;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+#bMenu,#bKam{background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 55%)!important}
+/* 💡 penjelasan tombol (muncul sekali pas pertama dipencet) */
+#tipTombol{position:fixed;right:12px;bottom:calc(300px + env(safe-area-inset-bottom));max-width:230px;background:#FFF6E0;color:#2B1D0E;border:3px solid #2B1D0E;border-radius:14px;box-shadow:0 4px 0 #2B1D0E;padding:9px 12px;font:600 12px/1.4 Inter;z-index:30;animation:tipMasuk .25s ease-out}
+#tipTombol b{display:block;font:900 13px Inter;margin-bottom:2px}
+@keyframes tipMasuk{from{transform:translateY(8px);opacity:0}}
