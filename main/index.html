@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#F4E9D2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Bangers&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/main/game.css?v=61">
+<link rel="stylesheet" href="/main/game.css?v=62">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -38,7 +38,7 @@
     <button id="bPergi" class="sm">🧭<small>Pergi</small></button>
     <button id="bTas" class="sm">🎒<small>Tas</small></button>
     <button id="bEmo" class="sm">😊<small>Gaya</small></button>
-    <button id="bLompat" class="sm">🦘<small>Lompat</small></button>
+    <button id="bLompat" class="sm"><svg class="icLompat" viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><g stroke="#2B1D0E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20 15 L20 25"/><path d="M20 17 L12 10"/><path d="M20 17 L28 10"/><path d="M20 25 L14 30 L16 35"/><path d="M20 25 L26 29 L30 27"/><path d="M6 33 h5 M5 37 h8 M29 36 h6" stroke="#5B8DB8" stroke-width="2"/></g><circle cx="20" cy="9.5" r="4.6" fill="#F5D3B0" stroke="#2B1D0E" stroke-width="2.2"/><path d="M15.6 8.4 Q20 3.6 24.4 8.4" fill="#3A2414" stroke="#2B1D0E" stroke-width="1.6"/></svg><small>Lompat</small></button>
     <button id="bBenih" class="sm hide"><span id="bnIc">🌱</span><small>Benih</small></button>
     <button id="bAksi" class="big b2"><span id="aIc">✋</span><small id="aNm"></small></button>
     <button id="bAlat" class="hide"></button><button id="bPakai" class="hide"></button><div id="aksiHint" class="hide"></div>
@@ -96,7 +96,7 @@
 <script>
 // Muat mesin yang sama dengan video reel, lalu tambal (bola halus, wajah & tangan versi film).
 (async()=>{
-  const V='?v=61';window.__V=61;
+  const V='?v=62';window.__V=62;
   const get=u=>fetch(u+V).then(r=>{if(!r.ok)throw new Error(u);return r.text()});
   const run=src=>{const s=document.createElement('script');s.textContent=src;document.body.appendChild(s)};
   let eng=await get('/engine.js');
