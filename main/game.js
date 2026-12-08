@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 const HALF=d=>d*.4663;
 let LITE=false;try{LITE=localStorage.getItem('ks_lite')==='1'}catch(e){}
-let W=0,H=0,LOWRES=false;function size(){const dpr=LITE?1:Math.min(devicePixelRatio||1,LITE?1:TOUCH?1.5:2);let w=innerWidth*dpr,h=innerHeight*dpr;const mx=TOUCH?1.25e6:2.6e6;if(w*h>mx){const k=Math.sqrt(mx/(w*h));w*=k;h*=k}if(LOWRES){w*=.72;h*=.72}W=glc.width=Math.round(w);H=glc.height=Math.round(h)}
+let W=0,H=0,LOWRES=false;function size(){const dpr=LITE?1:Math.min(devicePixelRatio||1,LITE?1:TOUCH?1.5:2);let w=innerWidth*dpr,h=innerHeight*dpr;const mx=TOUCH?1.0e6:2.6e6;if(w*h>mx){const k=Math.sqrt(mx/(w*h));w*=k;h*=k}if(LOWRES){w*=.72;h*=.72}W=glc.width=Math.round(w);H=glc.height=Math.round(h)}
 size();addEventListener('resize',size);
 
 // ---------- data ----------
@@ -714,7 +714,7 @@ function tileDraw(x,z,T,t){const cx=x+.5,cz=z+.5;/*tile*/
  const c=T.c;if(c&&!c.ripe&&!c.w&&T.til&&S.tut>=99){const b0=Math.sin(t*3+cx*1.7+cz)*.05;D(G.sph,M.chain(M.T(cx,.78+b0,cz),M.S(.075,.1,.075)),'#4FA8F0',{em:.7,cast:false});D(G.sph,M.chain(M.T(cx,.86+b0,cz),M.S(.035,.05,.035)),'#4FA8F0',{em:.7,cast:false})}if(c){const C=CROP[c.k];const st=c.ripe?3:Math.min(2,Math.floor(c.age/Math.max(1,C.grow)*3));const LY=!c.ripe&&(c.kering||0)>=2,lc=w=>LY?'#A8915A':w;
   if(st==0){for(let k=0;k<4;k++)D(G.sph,M.chain(M.T(cx+(k%2-.5)*.3,.07,cz+(k>1?.15:-.15)),M.S(.05,.04,.05)),'#3E2A18',NC)}
   else plantGfx(cx,cz,c.k,st,lc,t);
-  if(c.ripe)D(G.sph,M.chain(M.T(cx,1.0+Math.sin(t*4)*.05,cz),M.S(.07,.07,.07)),'#FFD23F',{em:1,cast:false})}}
+  if(c.ripe)D(G.sph,M.chain(M.T(cx,(c.k==='jagung'||c.k==='bambu'?1.95:1.0)+Math.sin(t*4)*.05,cz),M.S(.07,.07,.07)),'#FFD23F',{em:1,cast:false})}}
 function forage(t,VZ){for(const f of S.fg){if(f.got||(f.x<16.4)!==(VZ==='rumah'))continue;const it=ITEM[f.k];const y=.15+Math.sin(t*3+f.x)*.03;
  if(f.k=='jamur'){D(G.cyl8,M.chain(M.T(f.x,0,f.z),M.S(.05,.15,.05)),'#F4EFE6',{});D(G.sphHi,M.chain(M.T(f.x,.17,f.z),M.S(.14,.08,.14)),'#C0392B',{})}
  else if(f.k=='bunga'){D(G.box,M.chain(M.T(f.x,0,f.z),M.S(.02,.2,.02)),'#3E8E41',NC);D(G.sphHi,M.chain(M.T(f.x,.22,f.z),M.S(.09,.05,.09)),'#FFC93C',NC)}
@@ -802,10 +802,10 @@ function render(t){
  const hr=INSIDE?12.5:hourNow();const L=light(hr);if(!INSIDE&&S.cuaca&&S.cuaca!=='cerah'){const f=S.cuaca==='hujan'?.68:.86;for(const k of ['top','hor','sunC','sky','gnd'])L[k]=L[k].map(v=>v*f)}
  const sunA=clamp((hr-6)/13);const sun=norm([-.6+sunA*1.2,.95,.7]);
  const lc=[P.x,0,P.z];const LV=M.look(add(lc,scl(sun,30)),lc,[0,1,0]);const LP=M.ortho(-18,18,-18,18,1,70);const LVP=M.mul(LP,LV);
- gl.bindFramebuffer(gl.FRAMEBUFFER,shFB);gl.viewport(0,0,SHS,SHS);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+ if(!TOUCH||FRAMEN%2===0||!SHDONE){SHDONE=1;gl.bindFramebuffer(gl.FRAMEBUFFER,shFB);gl.viewport(0,0,SHS,SHS);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
  gl.useProgram(P_DEPTH.p);gl.uniformMatrix4fv(P_DEPTH.u.uLVP,false,LVP);
  if(!LITE)for(const d of DL){if(!d.cast||d.alpha<1||d.tex)continue;bindGeo(d.g);gl.uniformMatrix4fv(P_DEPTH.u.uM,false,d.m);gl.drawArrays(gl.TRIANGLES,0,d.g.n)}
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ }gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.disable(gl.DEPTH_TEST);gl.useProgram(P_SKY.p);gl.uniform3fv(P_SKY.u.uTop,L.top);gl.uniform3fv(P_SKY.u.uHor,L.hor);bindGeo(skyQ);gl.drawArrays(gl.TRIANGLES,0,6);gl.enable(gl.DEPTH_TEST);
  const asp=W/H;const cp=[cam.tx+Math.sin(cam.yaw)*Math.cos(cam.pitch)*cam.dist,cam.ty+Math.sin(cam.pitch)*cam.dist,cam.tz+Math.cos(cam.yaw)*Math.cos(cam.pitch)*cam.dist];
  if(camBelakang()){const ex=P.x+Math.sin(cam.yaw)*5,ez=P.z+Math.cos(cam.yaw)*5;cp[0]=ex;cp[1]=2.9;cp[2]=ez;VP=M.mul(M.persp(1.05,asp,.1,260),M.look(cp,[P.x-Math.sin(cam.yaw)*1.5,1.0,P.z-Math.cos(cam.yaw)*1.5],[0,1,0]))}
@@ -818,7 +818,7 @@ function render(t){
  gl.depthMask(true);
  tags(t)}
 // label HTML
-const TG=new Map();function tag(k,txt,p,cls){let el=TG.get(k);if(!el){el=document.createElement('div');el.className='tag '+(cls||'');$('tags').appendChild(el);TG.set(k,el)}if(!p){el.style.display='none';return}const s=project(p);el.style.display='';el.style.left=s[0]+'px';el.style.top=s[1]+'px';if(el.textContent!==txt)el.textContent=txt}
+const TG=new Map();function tag(k,txt,p,cls){let el=TG.get(k);if(!el){el=document.createElement('div');el.className='tag '+(cls||'');$('tags').appendChild(el);TG.set(k,el)}if(!p){el.style.display='none';return}const s=project(p);el.style.display='';const hw=cls==='vilsay'?Math.min(110,innerWidth*.3):0;el.style.left=(hw?Math.max(hw+6,Math.min(innerWidth-hw-6,s[0])):s[0])+'px';el.style.top=s[1]+'px';if(el.textContent!==txt)el.textContent=txt}
 function tags(t){antreTag();makanTag();tag('pres','PRESIDENT',PNPC.show&&!INSIDE&&(PNPC.x<16.4)===(zonaNow()==='rumah')?[PNPC.x,1.55,PNPC.z]:null,'pres');for(const n of NPCS)tag(n.u,n.nm+(TOKOH[n.u]?' ❤️'+hatiOf(n.u):''),(n.toko?TOKO===n.toko:!TOKO)&&!(n.vil&&(INSIDE||OVR))&&Math.hypot(n.x-P.x,n.z-P.z)<9?[n.x,n.vil?1.75:1.85,n.z]:null);
  tag('me',TIDUR&&INSIDE?'':(S.seni?SENI[S.seni].ic:'')+'Lv'+lvOf(S.xp||0)+' '+(DON.donatur.has(ME.u)?'💛 ':'')+'@'+(ME.u==='tamu'?'tamu':ME.u),TIDUR&&INSIDE?null:[P.x,1.55,P.z],DON.donatur.has(ME.u)?'don':'');
  tag('emo-me',MY.e||'',MY.e&&Date.now()-MY.eAt<5000&&!INSIDE?[P.x,2.35,P.z]:null,'emo');
@@ -2613,7 +2613,8 @@ function kirimEmo(e){MY.e=e;MY.eAt=Date.now();if(inKota())misiEv('emote');sfx('p
 let misiT=0,kolT=0;let perfN=0,perfT=0,perfDone=false;
 function setLite(v){LITE=v;try{localStorage.setItem('ks_lite',v?'1':'0')}catch(e){}size()}
 let last=performance.now();let saveT=0;let pay5=false;let stepT=0;
-function step(now){try{stepIsi(now)}catch(e){lapErr(e,'step');errLayar(e,'step');last=now;try{render(now/1000)}catch(e2){errLayar(e2,'render')}requestAnimationFrame(step)}}
+// 🔋 hemat baterai/panas di HP: game jalan 30 fps (20 fps pas lagi buka menu), bayangan diperbarui selang-seling
+let FRAMEL=0,FRAMEN=0,SHDONE=0;function step(now){if(TOUCH){const min=UI.busy&&!JAM&&!SHOW&&!MAKANA&&!FISH?50:33;if(now-FRAMEL<min-3){requestAnimationFrame(step);return}FRAMEL=now}FRAMEN++;try{stepIsi(now)}catch(e){lapErr(e,'step');errLayar(e,'step');last=now;try{render(now/1000)}catch(e2){errLayar(e2,'render')}requestAnimationFrame(step)}}
 // kalau ada error, tampilin kode kecil di pojok bawah biar bisa di-screenshot
 var ERRL=0;function errLayar(e,w){if(ERRL>3)return;ERRL++;let b=$('errKecil');if(!b){b=document.createElement('div');b.id='errKecil';b.style.cssText='position:fixed;left:6px;bottom:4px;z-index:9999;font:10px monospace;color:#7a1010;background:rgba(255,255,255,.75);padding:2px 5px;border-radius:4px;max-width:92vw;pointer-events:none';document.body.appendChild(b)}b.textContent+=' ['+w+'] '+String(e&&e.message||e).slice(0,90)+' '+String(e&&e.stack||'').split('\n')[1]?.trim().slice(-40)}
 function stepIsi(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;jagaBusy(dt);
