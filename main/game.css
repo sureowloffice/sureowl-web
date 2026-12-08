@@ -510,7 +510,7 @@ body.show #hud,body.show #kanan,body.show #tutCard,body.show #aktivBar,body.show
 #konserUI .kBtns{display:flex;gap:10px}
 #konserUI .kBtns button{flex:1;height:64px;border-radius:16px;border:3px solid #FFF;background:var(--c);font-size:28px;box-shadow:0 5px 0 rgba(0,0,0,.4)}
 #konserUI .kBtns button.on{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.4);filter:brightness(1.25)}
-.tag.vilsay{background:#EDE4FF;border:2px solid #6C2BFF;max-width:220px;white-space:normal;font-weight:700}
+.tag.vilsay{background:#EDE4FF;border:2px solid #6C2BFF;max-width:min(220px,60vw);width:max-content;white-space:normal;font-weight:700}
 /* 🎣 mancing */
 #reelUI{position:fixed;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:65;background:rgba(255,248,231,.97);border:3px solid var(--ink);border-radius:18px;padding:12px;box-shadow:0 5px 0 var(--ink);touch-action:none;user-select:none}
 #reelUI .rTop b{font:900 16px Inter,sans-serif}#reelUI .rTop small{display:block;font:600 11px Inter,sans-serif;opacity:.75;margin:2px 0 8px}
@@ -576,3 +576,8 @@ body.show #hud,body.show #kanan,body.show #tutCard,body.show #aktivBar,body.show
 #panel.ava #pBox{max-height:42vh!important;overflow:auto!important}
 .avTab{display:flex;gap:5px;overflow-x:auto;margin:2px 0 6px;scrollbar-width:none}.avTab::-webkit-scrollbar{display:none}
 .avTab button{flex:none;border:2px solid var(--ink);border-radius:999px;background:#fff;font:800 11px Inter;padding:6px 10px}.avTab button.on{background:#FFD23F}
+/* laci bawah: naik dikit dari bawah layar & lebih tinggi biar tombol nggak mepet bawah */
+#panel.sheet{padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+#panel.sheet>*{max-height:64vh!important;border-radius:22px!important;margin:0 8px;width:calc(100% - 16px)!important}
+.kjRow{padding:6px 8px;margin:5px 0;grid-template-areas:'ic tx go' 'q q go' 'c c go'}
+.kjCepat button{height:24px}
