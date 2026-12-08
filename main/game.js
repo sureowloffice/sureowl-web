@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id);
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 const HALF=d=>d*.4663;
-let LITE=false;try{LITE=localStorage.getItem('ks_lite')==='1'}catch(e){}
+let LITE=false;try{LITE=localStorage.getItem('ks_lite2')==='1'}catch(e){}
 let W=0,H=0,LOWRES=false;function size(){const dpr=LITE?1:Math.min(devicePixelRatio||1,LITE?1:TOUCH?1.5:2);let w=innerWidth*dpr,h=innerHeight*dpr;const mx=TOUCH?1.0e6:2.6e6;if(w*h>mx){const k=Math.sqrt(mx/(w*h));w*=k;h*=k}if(LOWRES){w*=.72;h*=.72}W=glc.width=Math.round(w);H=glc.height=Math.round(h)}
 size();addEventListener('resize',size);
 
@@ -682,7 +682,12 @@ function aksiDalam(){if(Math.hypot(P.x-BED[0],P.z-BED[1])<2.0)return rumah();if(
 // 🌱 bentuk tanaman per jenis (biar mirip aslinya): st 1 = kecil, 2 = besar/berbunga, 3 = siap panen
 function daun(x,y,z,yaw,tilt,len,w,c){D(G.sph,M.chain(M.T(x,y,z),M.RY(yaw),M.RX(tilt),M.T(0,0,len*.5),M.S(w,.012,len*.5)),c,NC)}
 const PSKALA={wortel:1.7,stroberi:1.7,tomat:1.45,pewarna:1.55,kapas:1.35,gandum:1.25,labu:1.3};
-function plantGfx(cx,cz,k,st,lc,t){if(LITE||Math.abs(cx-cam.tx)>9||Math.abs(cz-cam.tz)>9){const C=CROP[k],h=k==='jagung'||k==='bambu'?st*.35:(st==1?.18:.3);D(G.sph,M.chain(M.T(cx,h*.6,cz),M.S(.22,h,.22)),lc(k==='gandum'&&st==3?'#D9B44A':'#4E9F3D'),{});if(st==3)D(G.sphHi,M.chain(M.T(cx+.1,h*.9,cz+.12),M.S(.1,.1,.1)),C.col,NC);return}const sw=Math.sin(t*1.6+cx*.9+cz*1.3)*.04,G1=lc('#4E9F3D'),G2=lc('#6CBF4E');
+function plantGfx(cx,cz,k,st,lc,t){if(Math.abs(cx-cam.tx)>(LITE?6.5:9)||Math.abs(cz-cam.tz)>(LITE?6.5:9)){/* versi hemat tapi tetap mirip */const G1=lc('#4E9F3D'),R=st==3;
+  if(k==='jagung'||k==='bambu'){const h=st*.45;for(const o of [-.12,.12])D(G.cyl8,M.chain(M.T(cx+o,0,cz),M.S(.05,h,.05)),k==='bambu'?lc('#8BD17A'):G1,{});if(k==='jagung'){D(G.box,M.chain(M.T(cx,h*.6,cz),M.RY(.6),M.S(.5,.03,.08)),G1,NC);if(R)D(G.sph,M.chain(M.T(cx+.09,h*.5,cz),M.S(.06,.15,.06)),'#F2C94C',NC)}return}
+  if(k==='gandum'){D(G.box,M.chain(M.T(cx,0,cz),M.S(.5,st*.25,.4)),R?'#D9B44A':G1,NC);return}
+  if(k==='labu'){D(G.sph,M.chain(M.T(cx,.06,cz),M.S(.32,.06,.32)),G1,NC);if(R)D(G.sphHi,M.chain(M.T(cx,.17,cz+.04),M.S(.24,.17,.22)),'#E67E22',{});return}
+  if(k==='wortel'){D(G.sph,M.chain(M.T(cx,.14,cz),M.S(.2,.16,.2)),G1,NC);if(R)D(G.cyl16,M.chain(M.T(cx,0,cz),M.S(.1,.08,.1)),'#FF8A2A',NC);return}
+  const h=st==1?.18:.3,col={tomat:'#E53935',stroberi:'#E53950',kapas:'#FAFAFA',pewarna:'#D63384'}[k];D(G.sph,M.chain(M.T(cx,h*.7,cz),M.S(.24,h,.24)),G1,{});if(st>=2&&col)for(let q=0;q<3;q++)D(G.sph,M.chain(M.T(cx+Math.cos(q*2.1)*.17,h*.9+(q%2)*.06,cz+Math.sin(q*2.1)*.17),M.S(.07,.07,.07)),R||k==='pewarna'?col:'#9CCB6A',NC);return}const sw=Math.sin(t*1.6+cx*.9+cz*1.3)*.04,G1=lc('#4E9F3D'),G2=lc('#6CBF4E');
  if(k==='wortel'){const n=st==1?4:6,h=st==1?.18:.32;for(let i=0;i<n;i++){const a=i/n*6.28;D(G.box,M.chain(M.T(cx,0,cz),M.RY(a),M.RX(.35+sw),M.S(.012,h,.012)),G1,NC);for(let j=1;j<3;j++)D(G.sph,M.chain(M.T(cx,0,cz),M.RY(a),M.RX(.35+sw),M.T(0,h*j/3,0),M.S(.045,.012,.03)),G2,NC)}
   if(st>=2){D(G.cyl16,M.chain(M.T(cx,-.02,cz),M.S(st==3?.085:.055,st==3?.1:.06,st==3?.085:.055)),'#FF8A2A',NC)}if(st==3){for(const [ox,oz] of [[.16,.1],[-.14,-.08]]){D(G.cyl16,M.chain(M.T(cx+ox,-.02,cz+oz),M.S(.06,.08,.06)),'#FF8A2A',NC)}}return}
  if(k==='tomat'){const h=st==1?.3:.62;bx(cx+.17,0,cz-.12,.03,h+.15,.03,'#A0703F',NC);D(G.cyl8,M.chain(M.T(cx,0,cz),M.RZ(sw),M.S(.025,h,.025)),G1,NC);
@@ -2317,7 +2322,7 @@ function ciap(){if(!AC||MUTE)return;const t=AC.currentTime;for(let k=0;k<3;k++){
 let ERRN=0,ERRK={};function lapErr(e,w){try{const m=String(e&&e.message||e).slice(0,160),k=w+m;if(ERRK[k]||ERRN>=4)return;console.error(w,e);try{if(w!=='step')errLayar(e,w)}catch(_){}ERRK[k]=1;ERRN++;api('mainBug',{u:ME&&ME.u||'tamu',t:'[OTOMATIS '+w+'] '+m+'\n'+String(e&&e.stack||'').slice(0,600),info:infoHP()+' | v'+(window.__V||''),gambar:''}).catch(()=>{})}catch(_){}}
 window.addEventListener('error',e=>lapErr(e.error||e.message,'window'));window.addEventListener('unhandledrejection',e=>lapErr(e.reason,'promise'));
 // layar biru/abu kosong = grafis HP 'hilang' (biasanya HP kehabisan memori / app ditinggal). Simpan, terus muat ulang otomatis.
-let CTXL=0;function grafisHilang(w){if(CTXL)return;CTXL=1;try{saveLocal()}catch(_){}let n=0;try{n=+(sessionStorage.getItem('ks_ctx')||0)+1;sessionStorage.setItem('ks_ctx',n);if(n>=2)localStorage.setItem('ks_lite','1')}catch(_){}lapErr('grafis hilang ('+w+') ke-'+n,'ctx');try{toast('🔄 Grafis dimuat ulang…')}catch(_){}setTimeout(()=>location.reload(),900)}
+let CTXL=0;function grafisHilang(w){if(CTXL)return;CTXL=1;try{saveLocal()}catch(_){}let n=0;try{n=+(sessionStorage.getItem('ks_ctx')||0)+1;sessionStorage.setItem('ks_ctx',n);if(n>=2)localStorage.setItem('ks_lite2','1')}catch(_){}lapErr('grafis hilang ('+w+') ke-'+n,'ctx');try{toast('🔄 Grafis dimuat ulang…')}catch(_){}setTimeout(()=>location.reload(),900)}
 try{glc.addEventListener('webglcontextlost',e=>{e.preventDefault();grafisHilang('lost')},false);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gl.isContextLost&&gl.isContextLost())grafisHilang('balik')})}catch(_){}
 let busyT=0;function jagaBusy(dt){if(!UI.busy){busyT=0;return}const ada=!$('panel').classList.contains('hide')||UI.dlg||JAM||PINDAH||TIDUR||INTRO||!$('muralUI').classList.contains('hide')||!$('dlg').classList.contains('hide')||!$('gate').classList.contains('hide')||SPIN||OVR||BIDIK||RODA.el||TOURING||BUS||$('zoneFade').classList.contains('on');if(ada){busyT=0;return}busyT+=dt;if(busyT>2){UI.busy=false;busyT=0;lapErr('UI.busy nyangkut','busy')}}
 // ---------- 🍽️ makan ----------
@@ -2624,7 +2629,7 @@ function netStep(dt){if(inKota()&&!document.hidden){netT+=dt;if(netT>1.6){netT=0
 function kirimEmo(e){MY.e=e;MY.eAt=Date.now();if(inKota())misiEv('emote');sfx('pop');netT=99;$('emoBar').classList.add('hide')}
 // ---------- loop ----------
 let misiT=0,kolT=0;let perfN=0,perfT=0,perfDone=false;
-function setLite(v){LITE=v;try{localStorage.setItem('ks_lite',v?'1':'0')}catch(e){}size()}
+function setLite(v){LITE=v;try{localStorage.setItem('ks_lite2',v?'1':'0')}catch(e){}size()}
 let last=performance.now();let saveT=0;let pay5=false;let stepT=0;
 // 🔋 hemat baterai/panas di HP: game jalan 30 fps (20 fps pas lagi buka menu), bayangan diperbarui selang-seling
 let FRAMEL=0,FRAMEN=0,SHDONE=0;function step(now){if(TOUCH){const min=UI.busy&&!JAM&&!SHOW&&!MAKANA&&!FISH?50:33;if(now-FRAMEL<min-3){requestAnimationFrame(step);return}FRAMEL=now}FRAMEN++;try{stepIsi(now)}catch(e){lapErr(e,'step');errLayar(e,'step');last=now;try{render(now/1000)}catch(e2){errLayar(e2,'render')}requestAnimationFrame(step)}}
@@ -2651,7 +2656,7 @@ function stepIsi(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=no
   const dx=PNPC.tx-PNPC.x,dz=PNPC.tz-PNPC.z,dd=Math.hypot(dx,dz);if(dd>.05){const s2=Math.min(dd,1.8*dt);PNPC.x+=dx/dd*s2;PNPC.z+=dz/dd*s2;PNPC.yaw=Math.atan2(dx,dz)}else PNPC.yaw=Math.atan2(P.x-PNPC.x,P.z-PNPC.z);
   if(Math.floor(t*4)%4==0)hud();
  }
- if(S&&!perfDone&&!UI.busy&&!document.hidden){perfN++;perfT+=dt;if(perfT>8){const lb=perfT/perfN;if(!LITE&&lb>1/26){setLite(true);toast('HP lo agak berat, mode ringan dinyalain biar lancar')}else if(LITE&&!LOWRES&&lb>1/20){LOWRES=true;size();perfDone=true;toast('Grafis dikecilin dikit lagi biar lancar')}else perfDone=true;perfN=0;perfT=0}}
+ if(S&&!perfDone&&!UI.busy&&!document.hidden){perfN++;perfT+=dt;if(perfT>8){const lb=perfT/perfN;if(!LITE&&lb>1/(TOUCH?20:26)){setLite(true);toast('HP lo agak berat, mode ringan dinyalain biar lancar')}else if(LITE&&!LOWRES&&lb>1/20){LOWRES=true;size();perfDone=true;toast('Grafis dikecilin dikit lagi biar lancar')}else perfDone=true;perfN=0;perfT=0}}
  if(S&&SPIN)P.yaw+=dt*1.1;
  fxStep(dt);if(SHAKE>.01){cam.tx+=(Math.random()-.5)*SHAKE;cam.tz+=(Math.random()-.5)*SHAKE;SHAKE*=.82}
  if(S){try{festStep(dt)}catch(e){lapErr(e,"st")}try{tombolSeni()}catch(e){lapErr(e,"st")}try{portalStep()}catch(e){lapErr(e,"st")}try{zonaStep()}catch(e){lapErr(e,"st")}try{miniStep(dt)}catch(e){lapErr(e,"st")}try{bubbleStep()}catch(e){lapErr(e,"st")}try{hotbarStep()}catch(e){lapErr(e,"st")}try{logStep(dt)}catch(e){lapErr(e,"st")}try{evStep(dt)}catch(e){lapErr(e,"st")}try{ngamenStep(dt,performance.now()/1000)}catch(e){lapErr(e,"st")}try{busStep(dt)}catch(e){lapErr(e,"st")}try{burungStep(dt)}catch(e){lapErr(e,"st")}try{panduStep(dt)}catch(e){lapErr(e,"st")}try{aktivStep(dt)}catch(e){lapErr(e,"st")}try{ambStep(dt)}catch(e){lapErr(e,"st")}try{idleStep(dt)}catch(e){lapErr(e,"st")}try{fishStep(dt)}catch(e){lapErr(e,"st")}try{petStep(dt)}catch(e){lapErr(e,"st")}try{if(TOKO==='kandang')ayamStep(dt)}catch(e){lapErr(e,"st")}try{casStep()}catch(e){lapErr(e,"st")}try{tidurJaga(dt)}catch(e){lapErr(e,"st")}try{lompatStep(dt)}catch(e){lapErr(e,"st")}try{lombaStep(dt)}catch(e){lapErr(e,"st")}try{tandaPanen()}catch(e){lapErr(e,"st")}try{ovrStep()}catch(e){lapErr(e,"st")}try{vilStep(dt)}catch(e){lapErr(e,"st")}try{showStep(dt)}catch(e){lapErr(e,"st")}try{lukisStep()}catch(e){lapErr(e,"st")}try{bidikStep(dt)}catch(e){lapErr(e,"st")}try{dengarNgamen(dt)}catch(e){lapErr(e,"st")}try{hintStep(dt)}catch(e){lapErr(e,"st")}try{if(AJAK.length&&!UI.busy)tampilAjak()}catch(e){lapErr(e,"st")}try{netStep(dt)}catch(e){lapErr(e,"st")}try{cekFestival()}catch(e){lapErr(e,"st")}try{cekVisit()}catch(e){lapErr(e,"st")}try{babStep(dt)}catch(e){lapErr(e,"st")}try{jalanStep(dt)}catch(e){lapErr(e,"st")}try{misiT+=dt}catch(e){lapErr(e,"st")}try{if(misiT>30){misiT=0;cekMisi()}kolT+=dt}catch(e){lapErr(e,"st")}try{if(kolT>120){kolT=0;koleksi()}}catch(e){lapErr(e,"st")}}
