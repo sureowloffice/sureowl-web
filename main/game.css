@@ -533,3 +533,5 @@ body.show #hud,body.show #kanan,body.show #tutCard,body.show #aktivBar,body.show
 /* 📋 pembeli */
 .row.ord .tx small span{display:inline-block;margin:2px 4px 0 0;padding:1px 6px;border-radius:8px;font-weight:800}
 .row.ord .cuk{background:#C8EBC0}.row.ord .krg{background:#F6D3D3}
+#jamBar{position:fixed;left:50%;top:162px;transform:translateX(-50%);z-index:30;background:rgba(26,20,48,.92);color:#FFF;border:2px solid #FFF;border-radius:999px;padding:5px 12px;font:800 12px Inter,sans-serif;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#jamUI #jAjak{height:36px;border-radius:10px;border:2px solid #FFF;background:#FF4FA3;color:#FFF;font:800 12px Inter,sans-serif;padding:0 10px}
