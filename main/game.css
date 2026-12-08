@@ -559,3 +559,20 @@ body.show #hud,body.show #kanan,body.show #tutCard,body.show #aktivBar,body.show
 #tipTombol{position:fixed;right:12px;bottom:calc(300px + env(safe-area-inset-bottom));max-width:230px;background:#FFF6E0;color:#2B1D0E;border:3px solid #2B1D0E;border-radius:14px;box-shadow:0 4px 0 #2B1D0E;padding:9px 12px;font:600 12px/1.4 Inter;z-index:30;animation:tipMasuk .25s ease-out}
 #tipTombol b{display:block;font:900 13px Inter;margin-bottom:2px}
 @keyframes tipMasuk{from{transform:translateY(8px);opacity:0}}
+
+/* 🧭 kartu panduan ringkas: cuma 1 baris, ketuk buat liat detail (nggak nutup peta lagi) */
+#tutCard{max-width:48vw;padding:5px 9px!important;animation:none!important}
+#tutCard:not(.buka) .tcD,#tutCard:not(.buka) .tcGo,#tutCard:not(.buka) .tcTop span{display:none}
+#tutCard:not(.buka) .tcTop b{font-size:9px}#tutCard:not(.buka) .tcNm{font:800 11px/1.25 Inter}#tutCard:not(.buka) .tcBar{margin:3px 0 0}
+#tutCard:not(.buka)::after{content:'ketuk ›';display:block;font:800 9px Inter;color:#6A4C93;margin-top:2px}
+#aktivBar{top:auto!important;bottom:calc(262px + env(safe-area-inset-bottom));font-size:10.5px!important;max-width:60vw!important}
+/* panel model laci bawah biar yang lagi dibeli/didesain keliatan di atas */
+#panel.sheet>*{max-height:54vh!important;box-shadow:0 -4px 0 rgba(43,29,14,.25)}
+.hBeli{display:flex;align-items:center;gap:6px;background:#FFF3C4;border:2px solid var(--ink);border-radius:12px;padding:7px 8px;margin:6px 0;font:700 12px/1.3 Inter}
+.hBeli span{flex:1}.hBeli small{font:600 10px Inter;opacity:.7}
+.hBeli button{border:2px solid var(--ink);border-radius:10px;font:900 12px Inter;padding:8px 10px;background:#fff}
+.hBeli #hBeliGo{background:#7CC36A}
+/* 🪞 ganti tampilan: panel ringkas pakai tab, avatar keliatan */
+#panel.ava #pBox{max-height:42vh!important;overflow:auto!important}
+.avTab{display:flex;gap:5px;overflow-x:auto;margin:2px 0 6px;scrollbar-width:none}.avTab::-webkit-scrollbar{display:none}
+.avTab button{flex:none;border:2px solid var(--ink);border-radius:999px;background:#fff;font:800 11px Inter;padding:6px 10px}.avTab button.on{background:#FFD23F}
