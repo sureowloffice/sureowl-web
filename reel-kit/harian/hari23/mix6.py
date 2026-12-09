@@ -5,11 +5,11 @@ from cues import make_score
 from scipy.io import wavfile
 sr=SR;rng=np.random.default_rng(19)
 d=json.load(open('tl.json'));TOT=d['TOT'];N=int((TOT+.3)*sr);S=d['S'];E=d['EV'];A=lambda n:S[n][0];B2=lambda n:S[n][1]-S[n][0];O=.4
-subprocess.run(['ffmpeg','-y','-loglevel','error','-i','vo/A_fast.mp3','-ar',str(sr),'-ac','1','vo/A_sr.wav'],check=True)
+subprocess.run(['ffmpeg','-y','-loglevel','error','-i','vo/A_ins.wav','-ar',str(sr),'-ac','1','vo/A_sr.wav'],check=True)
 r,v=wavfile.read('vo/A_sr.wav');v=v.astype(np.float32)/32768
 vo=np.zeros(N);i=int(O*sr);vo[i:i+len(v)]=v[:N-i]
 syn=Synth('/home/claude/score/GeneralUser-GS.sf2')
-sheet=[(0,A('sibuk')-.05,'haru'),(A('sibuk'),A('luar')-.05,'komedi'),(A('luar'),A('cta')-.05,'haru'),(A('cta'),TOT,'heroik')]
+sheet=[(0,A('gabung')-.05,'haru'),(A('gabung'),A('sibuk')-.05,'ceria'),(A('sibuk'),A('luar')-.05,'komedi'),(A('luar'),A('cta')-.05,'haru'),(A('cta'),TOT,'heroik')]
 mus=make_score(sheet,TOT+.3,syn,key=57).mean(1);mus=np.pad(mus,(0,max(0,N-len(mus))))[:N]
 TT=lambda dd:np.arange(int(dd*sr))/sr
 lp=lambda n,k:np.convolve(n,np.ones(k)/k,'same');norm=lambda a:a/(np.abs(a).max()+1e-9)
@@ -44,7 +44,10 @@ for n,(a,b) in S.items():
     if a>0:put(swoosh(),a-.18,.2)
 put(pop(),.05,.5);put(pop(),.4,.4);put(stampS(),E['p1'],.8);put(boom(.8),E['p1'],.35);put(pop(),E['p2'],.4);put(stampS(),A('tari2'),.7)
 put(stampS(),A('lantai2')+.15,.6);put(chime(),A('lantai2')+.5,.4);put(pop(),A('warga')+.1,.45);put(stampS(),E['p6'],.8)
-put(pop(),A('sibuk')+.1,.4)
+put(pop(),A('sibuk')+.1,.4);put(stampS(),A('gabung')+.1,.7)
+for k in range(4):put(pop(),A('gabung')+.5+k*.55,.5)
+put(pop(),A('usul')+.05,.5)
+for k in range(3):put(stampS(),A('usul')+.35+k*.4,.45)
 for n in ['gitar','kibor','drum']:put(stampS(),A(n),.75)
 put(boom(.8),E['p10']+.9,.5);put(stampS(),A('luar')+.15,.5);put(stampS(),E['p13'],.9);put(boom(.8),E['p13'],.4)
 put(stampS(),E['p14'],.6);put(stampS(),E['p15'],.6);put(cheer(2.5),A('cta')+.5,.35)

@@ -1021,6 +1021,11 @@ SHOTS['distrik-musik']={f:u=>({yaw:.45+L(-.1,.1,u),pitch:.5,dist:L(32,24,E(u)),t
  T0('h23-luar',u=>({yaw:L(PI+.28,PI+.12,u),pitch:.1,dist:L(5.2,4.4,sm(u)),tx:STX-1.2,ty:1.4,tz:STZ-4.2}),{props:GR20.concat([ST23()]),ppl:INSIDE().concat(TARI3('sedih','diam').map(p=>Object.assign(p,{yaw:.1})))},OFF,SORE23);
  T0('h23-batal',u=>({yaw:L(PI+.1,PI-.05,u),pitch:.02,dist:L(2.0,1.6,sm(u)),tx:STX-1.4,ty:1.25,tz:STZ-4.5}),{props:GR20.concat([ST23()]),ppl:TARI3('sedih','diam').map((p,k)=>k==1?Object.assign(p,{ex:'haru'}):p)},OFF,SORE23);
  T0('h23-cta',u=>({yaw:L(PI-.5,PI-.25,u),pitch:L(.15,.2,u),dist:L(10,12.5,sm(u)),tx:STX,ty:L(2.2,3.4,u),tz:STZ}),{props:GR20.concat([ST23({l2:[[0,.3],[2,.98]]})]),ppl:TARI3('semangat','tari').map(p=>Object.assign(p,{yaw:0,hop:1})).concat(INSIDE(),SIAP)},OFF,SORE23);
+ T0('h23-gabung',u=>({yaw:L(PI-.2,PI-.05,u),pitch:.1,dist:L(6.2,5.4,sm(u)),tx:STX+.2,ty:1.2,tz:STZ-4.0}),{props:GR20.concat([ST23()]),ppl:INSIDE().concat([
+  Pn(1090,STX+5.5,STZ-5.5,-PI/2,null,{col:'#26A69A',ges:null,ex:'semangat',to:[STX-1.8,STZ-3.8],tw:0,dw:1.6}),
+  Pn(1091,STX+6.5,STZ-5.2,-PI/2,'mic',{col:'#FF7043',ges:null,ex:'ketawa',to:[STX-.6,STZ-3.8],tw:.35,dw:1.6}),
+  Pn(1092,STX+7.5,STZ-5.5,-PI/2,'gitarE',{col:'#8D6E63',gc:'#FFD23F',ges:null,ex:'semangat',to:[STX+.6,STZ-3.8],tw:.7,dw:1.6}),
+  Pn(1093,STX+8.5,STZ-5.2,-PI/2,null,{col:'#5C6BC0',ges:null,ex:'senyum',to:[STX+1.8,STZ-3.8],tw:1.05,dw:1.6})])},OFF,SORE23);
  // COVER HARI 21: band + President di layar hijau
  T0('h21-cov-band',u=>({yaw:.0,pitch:-.02,dist:3.9,tx:CVX,ty:.95,tz:CVZ}),{props:GREEN,ppl:[Object.assign(MP('v1',CVX,CVZ+.5,{ex:'teriak'}),{y:0}),Object.assign(MP('g',CVX-.75,CVZ-.2,{ex:'teriak'}),{y:0,yaw:.3}),Object.assign(MP('b2',CVX+.75,CVZ-.2,{ex:'groove'}),{y:0,yaw:-.3})]},OFF,{jam:12.5,ruin:null});
  T0('h21-cov-pres',u=>({yaw:.0,pitch:.02,dist:1.55,tx:CVX,ty:1.3,tz:CVZ}),{props:GREEN},PR('h21-cov-pres',[[0,CVX,CVZ,0,0]],{ex:[[0,'bingung']],ges:[[0,'garuk']]}),{jam:12.5,ruin:null});
