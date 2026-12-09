@@ -2634,8 +2634,8 @@ function kirimEmo(e){MY.e=e;MY.eAt=Date.now();if(inKota())misiEv('emote');sfx('p
 let misiT=0,kolT=0;let perfN=0,perfT=0,perfDone=false;
 function setLite(v){LITE=v;try{localStorage.setItem('ks_lite2',v?'1':'0')}catch(e){}size()}
 let last=performance.now();let saveT=0;let pay5=false;let stepT=0;
-// 🔋 hemat baterai/panas di HP: game jalan 30 fps (20 fps pas lagi buka menu), bayangan diperbarui selang-seling
-let FRAMEL=0,FRAMEN=0,SHDONE=0;function step(now){if(TOUCH){const min=UI.busy&&!JAM&&!SHOW&&!MAKANA&&!FISH?50:33;if(now-FRAMEL<min-3){requestAnimationFrame(step);return}FRAMEL=now}FRAMEN++;try{stepIsi(now)}catch(e){lapErr(e,'step');errLayar(e,'step');last=now;try{render(now/1000)}catch(e2){errLayar(e2,'render')}requestAnimationFrame(step)}}
+// 🔋 hemat baterai/panas di HP: game jalan normal 60 fps (20 fps cuma pas lagi buka menu), bayangan diperbarui selang-seling
+let FRAMEL=0,FRAMEN=0,SHDONE=0;function step(now){if(TOUCH){const min=UI.busy&&!JAM&&!SHOW&&!MAKANA&&!FISH?50:0;if(now-FRAMEL<min-3){requestAnimationFrame(step);return}FRAMEL=now}FRAMEN++;try{stepIsi(now)}catch(e){lapErr(e,'step');errLayar(e,'step');last=now;try{render(now/1000)}catch(e2){errLayar(e2,'render')}requestAnimationFrame(step)}}
 // kalau ada error, tampilin kode kecil di pojok bawah biar bisa di-screenshot
 var ERRL=0;function errLayar(e,w){if(ERRL>3)return;ERRL++;let b=$('errKecil');if(!b){b=document.createElement('div');b.id='errKecil';b.style.cssText='position:fixed;left:6px;bottom:4px;z-index:9999;font:10px monospace;color:#7a1010;background:rgba(255,255,255,.75);padding:2px 5px;border-radius:4px;max-width:92vw;pointer-events:none';document.body.appendChild(b)}b.textContent+=' ['+w+'] '+String(e&&e.message||e).slice(0,90)+' '+String(e&&e.stack||'').split('\n')[1]?.trim().slice(-40)}
 function stepIsi(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;jagaBusy(dt);
