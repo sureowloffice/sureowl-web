@@ -28,5 +28,5 @@ put(stamp(),E[3]+(E[4]-E[3])*.55,.9);put(ding(),E[5]+(E[6]-E[5])*.45,.4);put(pop
 for k in range(3):put(pop(),E[7]+(E[8]-E[7])*(.15+k*.22),.45)
 put(stamp(),E[8]+.05,.7);put(pop(),E[9]+(E[10]-E[9])*.45,.4);put(pop(),E[10]+.05,.5);put(pop(),E[10]+(TOT-E[10])*.4,.5);put(ding(),E[10]+(TOT-E[10])*.62,.4)
 env=np.convolve(np.abs(vo),np.ones(int(.08*SR))/int(.08*SR),'same');duck=1-.55*np.clip(env/ (env.max()*.25),0,1)
-mix=vo*1.0+m*.16*duck+sfx*.35;mix/=max(1e-6,np.abs(mix).max())*1.05
+mix=vo*1.0+sfx*.3;mix/=max(1e-6,np.abs(mix).max())*1.05
 wavfile.write('mix.wav',SR,(mix*32767).astype(np.int16));print('mix ok',len(mix)/SR)
