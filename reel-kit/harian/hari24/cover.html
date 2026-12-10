@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+const W=1080,H=1920,c=document.getElementById('c'),x=c.getContext('2d');
+const ld=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
+function txt(s,X,Y,size,fill,stroke,lw,rot,ext,ec){x.save();x.translate(X,Y);x.rotate(rot||0);x.font=size+'px Bangers';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+ if(ext){for(let k=ext;k>0;k-=2){x.fillStyle=ec||'#111';x.fillText(s,k*.7,k)}}x.lineWidth=lw;x.strokeStyle=stroke;x.strokeText(s,0,0);x.fillStyle=fill;x.fillText(s,0,0);x.restore()}
+function panel(im,cx,cy,w,h,rot,cropY){x.save();x.translate(cx,cy);x.rotate(rot);x.fillStyle='#111';x.fillRect(-w/2+14,-h/2+16,w,h);x.fillStyle='#fff';x.fillRect(-w/2-10,-h/2-10,w+20,h+20);
+ const s=Math.max(w/im.width,h/im.height);const iw=im.width*s,ih=im.height*s;x.beginPath();x.rect(-w/2,-h/2,w,h);x.clip();x.drawImage(im,-iw/2,-h/2-(ih-h)*(cropY||.5),iw,ih);x.restore()}
+(async()=>{await document.fonts.load('100px Bangers');
+ const P=[await ld('p1.jpg'),await ld('p2.jpg')];
+ const g=x.createRadialGradient(W/2,800,50,W/2,800,1300);g.addColorStop(0,'#E0368A');g.addColorStop(1,'#2A0A30');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.save();x.translate(W/2,760);for(let k=0;k<28;k++){x.rotate(Math.PI*2/28);x.fillStyle=k%2?'rgba(255,220,160,.14)':'rgba(0,0,0,.08)';x.beginPath();x.moveTo(0,0);x.lineTo(1600,-170);x.lineTo(1600,170);x.fill()}x.restore();
+ for(let i=0;i<90;i++){const sx=(i*137)%W,sy=(i*71*3)%H;x.fillStyle='rgba(255,255,255,'+(.3+(i%5)/8)+')';x.beginPath();x.arc(sx,sy,2+(i%3)*1.5,0,7);x.fill()}
+ panel(P[0],W/2-30,980,780,700,-.04,.6);
+ panel(P[1],790,1390,420,480,.06,.4);
+ txt('STUDIO BAND vs',W/2,190,96,'#fff','#111',16,-.03,12,'#4A0A3A');
+ txt('STUDIO',W/2,370,230,'#FFE24A','#111',28,-.04,24,'#4A0A3A');
+ txt('DANCE?!',W/2,580,240,'#FFE24A','#111',26,-.04,22,'#4A0A3A');
+ x.save();x.translate(300,1430);x.rotate(-.06);x.fillStyle='#111';x.fillRect(-250+10,-110+12,500,220);x.fillStyle='#FF7043';x.fillRect(-250,-110,500,220);txt('TINGGAL 9',0,-40,100,'#fff','#111',14);txt('WARGA LAGI! 💃',0,55,54,'#111','#111',1);x.restore();
+ x.save();x.translate(W/2,1760);x.rotate(-.02);x.fillStyle='#111';x.fillRect(-470+12,-75+12,940,150);x.fillStyle='#18C77A';x.fillRect(-470,-75,940,150);txt('KIRIM KE TEMEN ANAK DANCE',0,4,96,'#fff','#111',14);x.restore();
+ x.save();x.translate(140,110);x.rotate(-.1);x.fillStyle='#FFE24A';x.fillRect(-100,-44,200,88);x.lineWidth=6;x.strokeStyle='#111';x.strokeRect(-100,-44,200,88);txt('HARI 24',0,4,60,'#111','#111',1);x.restore();
+ window.__done=1})();
+</script></body></html>
