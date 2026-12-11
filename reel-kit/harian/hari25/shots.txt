@@ -1,0 +1,12 @@
+h25-cta 9.75
+h25-saldi 8.44
+h25-jadwal 6.19
+h25-hook 5.80
+h25-protes 5.40
+h25-lantai2 5.28
+h25-ufa2 4.89
+h25-alip 4.55
+h25-jalan 4.45
+h25-ufa 3.93
+h25-dalam2 3.87
+h25-dalam 2.48h25-jadwal 6.19
