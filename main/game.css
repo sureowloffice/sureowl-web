@@ -622,3 +622,6 @@ body.show #hud,body.show #kanan,body.show #tutCard,body.show #aktivBar,body.show
 @keyframes wnaik{0%{color:#1F9D55;transform:scale(1.35)}100%{transform:scale(1)}}
 body.show #wargaChip{visibility:hidden}
 @media (max-width:399px){#wargaChip{left:calc(50% - 15px);padding:2px 5px 2px 5px;column-gap:4px;font-size:12px;border-width:2px;border-radius:11px}#wargaChip .dot{width:7px;height:7px}#wargaChip span{font-size:7px;letter-spacing:.3px}}
+
+#bLewatTut{position:absolute;left:50%;transform:translateX(-50%);top:calc(58px + env(safe-area-inset-top));pointer-events:auto;z-index:3;background:rgba(43,29,14,.82);color:#FFF7E6;border:0;border-radius:999px;padding:5px 12px;font:800 11px Inter,sans-serif}
+body.show #bLewatTut{visibility:hidden}
