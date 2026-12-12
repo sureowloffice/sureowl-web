@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#F4E9D2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Bangers&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/main/game.css?v=69">
+<link rel="stylesheet" href="/main/game.css?v=70">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -17,6 +17,7 @@
 
 <!-- HUD -->
 <div id="hud" class="hide">
+  <button id="bLewatTut" class="hide">⏭️ Lewati tutorial</button>
   <button id="wargaChip" aria-label="Jumlah warga"><i class="dot"></i><b id="wargaN">…</b><span>warga</span></button>
   <div id="miniBox"><canvas id="mini" width="240" height="240"></canvas><div id="miniNm"></div><button id="bPintas" class="pil"><b>☰</b><span>Pintasan</span><i id="pinN" class="hide"></i><em>▾</em></button><div id="pintas" class="hide"><button id="bProfil" class="pil"><b>👤</b><span>Profil</span></button><button id="bOvrMini" class="pil"><b>🔭</b><span>Kota</span></button><button id="bChat" class="pil"><b>💬</b><span>Chat</span><span id="chatN" class="hide">0</span></button></div><button id="bDon"><span>✨ Dukung Kota</span><span class="donMini"><i id="donFill"></i></span><small id="donPct">0%</small></button></div>
   <div id="ovrBar" class="hide"><b>🔭 Seluruh Kota Seni</b><small>Geser buat liat-liat · cubit buat zoom</small><button id="bOvrX">← Balik main</button></div>
@@ -97,7 +98,7 @@
 <script>
 // Muat mesin yang sama dengan video reel, lalu tambal (bola halus, wajah & tangan versi film).
 (async()=>{
-  const V='?v=69';window.__V=69;
+  const V='?v=70';window.__V=70;
   const get=u=>fetch(u+V).then(r=>{if(!r.ok)throw new Error(u);return r.text()});
   const run=src=>{const s=document.createElement('script');s.textContent=src;document.body.appendChild(s)};
   let eng=await get('/engine.js');
