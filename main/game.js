@@ -2736,20 +2736,21 @@ function pickBday(done){let m=0,d=0;const draw=()=>{panel('ULANG TAHUN LO',`<div
   $('pBody').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=+b.dataset.m;draw()});$('pBody').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{d=+b.dataset.d;draw()});
   $('bBd').onclick=()=>{if(!d)return;S.bday={m,d};$('pX').classList.remove('hide');closePanel();save();toast('🎂 Ulang tahun: '+MUSIM[m]+' hari '+d);done()}};draw()}
 function gateMsg(s){$('gMsg').innerHTML='<b>President:</b> '+s}
-let GU=null,GNEW=false;
+let GU=null,GNEW=false,GLOC=null;
 $('gCek').onclick=async()=>{const u=$('gUser').value.trim().replace(/^@/,'').toLowerCase();if(!u)return;
  if(!/^[a-z0-9._]{1,30}$/.test(u))return gateMsg('Itu kayaknya nama tampilan, bukan username. Username IG cuma huruf, angka, titik, sama garis bawah (contoh: <b>budi.santoso_</b>).');
  gateMsg('Bentar, gue cek di Buku Warga…');
  const r=await api('mainCek&u='+encodeURIComponent(u));
  if(!r.ok){gateMsg(r.msg||'Server lagi sibuk, coba lagi ya.');return}
- GU=u;GNEW=!r.pin;$('gStep3').classList.add('hide');$('gStep1').classList.add('hide');$('gStep2').classList.remove('hide');
- if(GNEW){gateMsg(r.buku?'Ketemu! @'+u+(r.lama?' (Warga Lama, ada hadiah awal)':'')+'. Bikin kode 4 angka buat ngunci lahan lo.':'Username baru: @'+u+'. Bikin kode 4 angka, terus LANGSUNG bisa main! Nanti cukup follow @viralindongid + DM kode verifikasi biar semua fitur kebuka.');$('gPinMsg').textContent='Kode ini dipakai tiap mau main. Lupa kode? DM @viralindongid.';$('gPin2').classList.remove('hide')}
+ GU=u;GNEW=!r.pin;GLOC=null;try{const lc=JSON.parse(localStorage.getItem('ks_main_'+u)||'null');if(lc&&(lc.day||0)>1)GLOC=lc}catch(e){}$('gStep3').classList.add('hide');$('gStep1').classList.add('hide');$('gStep2').classList.remove('hide');
+ if(GNEW&&GLOC){gateMsg('🏗️ Server kota baru pindah, jadi bikin kode 4 angka lagi ya (boleh sama kayak dulu). Progres lo di HP ini (Hari '+GLOC.day+') <b>otomatis kebawa</b>, langsung main!');$('gPinMsg').textContent='Kode ini dipakai tiap mau main. Lupa kode? DM @viralindongid.';$('gPin2').classList.remove('hide')}
+ else if(GNEW){gateMsg(r.buku?'Ketemu! @'+u+(r.lama?' (Warga Lama, ada hadiah awal)':'')+'. Bikin kode 4 angka buat ngunci lahan lo.':'Username baru: @'+u+'. Bikin kode 4 angka, terus LANGSUNG bisa main! Nanti cukup follow @viralindongid + DM kode verifikasi biar semua fitur kebuka.');$('gPinMsg').textContent='Kode ini dipakai tiap mau main. Lupa kode? DM @viralindongid.';$('gPin2').classList.remove('hide')}
  else{gateMsg('Selamat datang lagi, @'+u+'! Masukin kode 4 angka lo.');$('gPinMsg').textContent='';$('gPin2').classList.add('hide')}
  GU_LAMA=!!r.lama;$('gPin').focus()};
 let GU_LAMA=false;
 $('gBalik').onclick=()=>{$('gStep2').classList.add('hide');$('gStep1').classList.remove('hide');gateMsg('Tulis username IG lo, gue cek di Buku Warga.')};
 $('gMasuk').onclick=async()=>{const p=$('gPin').value.trim();if(!/^\d{4}$/.test(p))return gateMsg('Kodenya harus 4 angka.');if(GNEW&&$('gPin2').value.trim()!==p)return gateMsg('Kode kedua beda. Ulangin ya.');
- gateMsg('Bentar…');const r=await api('mainMasuk',{u:GU,pin:p,baru:GNEW});
+ gateMsg('Bentar…');const r=await api('mainMasuk',{u:GU,pin:p,baru:GNEW,pindah:GNEW&&GLOC?1:0});
  if(!r.ok)return gateMsg(r.beku?'⛔ Akun @'+GU+' dibekuin admin (biasanya karena belum follow @viralindongid). DM @viralindongid kalau ini salah. Lo masih bisa coba demo.':(r.msg||'Kode salah. Lupa? DM @viralindongid.'));
  if(r.pending)return tungguVerif(r.kode,p);
  ME={u:GU,guest:false,pin:p,tok:r.tok,verif:r.verif!==false,cek:!!r.cek,kode:r.kode||null};if(ME.cek)setTimeout(()=>{const f=()=>{if(UI.busy||UI.dlg||!S||S.tut<1)return setTimeout(f,2500);infoCek(true)};f()},9000);if(r.pulih)setTimeout(()=>{const f=()=>{if(UI.busy||UI.dlg)return setTimeout(f,1500);tampilPulih(r.pulih,true)};f()},4000);let st=r.s;let loc=null;try{loc=JSON.parse(localStorage.getItem('ks_main_'+GU)||'null')}catch(e){}
