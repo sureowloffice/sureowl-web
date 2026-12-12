@@ -7,15 +7,7 @@ const KEEP = 300;          // pesan yang disimpan
 const MAXLEN = 200;        // panjang maksimal pesan
 const BAD = ['anjing','anjg','bangsat','bgst','kontol','kntl','memek','mmk','ngentot','ngentod','jembut','pepek','goblok','tolol','babi','asu','bajingan','perek','lonte','pelacur','fuck','shit','bitch','nigga','judol','slot gacor'];
 
-async function redis(cmds) {
-  const r = await fetch(URL_ + '/pipeline', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json' },
-    body: JSON.stringify(cmds)
-  });
-  if (!r.ok) throw new Error('redis ' + r.status);
-  return (await r.json()).map(x => x.result);
-}
+const { redis } = require('../lib/db');
 
 let wargaCache = { at: 0, set: null };
 async function warga(host) {
@@ -43,7 +35,7 @@ function send(res, code, obj) {
 }
 
 module.exports = async (req, res) => {
-  if (!URL_ || !TOKEN) return send(res, 503, { error: 'Chat belum aktif.' });
+  if (!process.env.SUPABASE_URL && (!URL_ || !TOKEN)) return send(res, 503, { error: 'Chat belum aktif.' });
   try {
     if (req.method === 'GET') {
       const [list] = await redis([['LRANGE', 'chat', '0', '79']]);

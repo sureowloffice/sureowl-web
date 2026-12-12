@@ -16,15 +16,7 @@ const MISI = {
   voting: { koin: 3, ket: 'Lihat voting gedung' }
 };
 
-async function redis(cmds) {
-  const r = await fetch(URL_ + '/pipeline', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json' },
-    body: JSON.stringify(cmds)
-  });
-  if (!r.ok) throw new Error('redis ' + r.status);
-  return (await r.json()).map(x => x.result);
-}
+const { redis } = require('../lib/db');
 
 let wargaCache = { at: 0, set: null };
 let onlineCache = { at: 0, body: null };
@@ -187,7 +179,7 @@ async function profil(u) {
 }
 
 module.exports = async (req, res) => {
-  if (!URL_ || !TOKEN) return send(res, 503, { error: 'Akun kota belum aktif.' });
+  if (!process.env.SUPABASE_URL && (!URL_ || !TOKEN)) return send(res, 503, { error: 'Akun kota belum aktif.' });
   try {
     // ===== Game Lahanku (/main): cek Buku Warga, kode 4 angka, simpan progres =====
     {
