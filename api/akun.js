@@ -960,6 +960,7 @@ const mingguKey = (w = 0) => { const d = new Date(Date.now() + 7 * 3600e3 - w * 
     }
     return send(res, 400, { error: 'Aksi tidak dikenal.' });
   } catch (e) {
-    return send(res, 500, { error: 'Server kota lagi sibuk, coba lagi sebentar.' });
+    console.error('akun', e);
+    return send(res, 500, { error: 'Server kota lagi sibuk, coba lagi sebentar.', d: String((e && e.message) || e).slice(0, 120) });
   }
 };
