@@ -208,8 +208,11 @@ fetch('/warga.json').then(r=>r.json()).then(d=>{WARGA=(d.warga||[]).map(w=>Strin
 let RMH={},RJML={},RMINE=null,RT={},RLOAD={},RHIAS={};
 // muat daftar penghuni cluster. Kalau lagi dimuat, tungguin hasil yang sama (dulu langsung pulang kosong → '0 terisi')
 function muatRumah(cl){if(RLOAD[cl])return RLOAD[cl];RLOAD[cl]=(async()=>{for(let c=0;c<2;c++){try{const j=await api('mainRumah&cl='+cl);if(j&&j.ok){RMH[cl]=j.isi||{};RT[cl]=Date.now();if(j.hias)Object.assign(RHIAS,j.hias);return true}}catch(e){}await new Promise(r=>setTimeout(r,700))}return false})().finally(()=>{RLOAD[cl]=0});return RLOAD[cl]}
-async function muatRumahku(){try{const j=await api('mainRumah&u='+encodeURIComponent(ME&&ME.u||''));if(j.ok){RJML=j.jml||{};RMINE=j.mine||null}}catch(e){}}
-async function loadKompleks(){await muatRumahku();if(RMINE)await muatRumah(RMINE.split(':')[0]);else if(ME&&ME.tok)setTimeout(()=>{if(!RMINE&&!WAY&&S&&S.tut>=99){WAY={ic:'🏘️',nm:'Kompleks warga',p:[GERBANGK[0],GERBANGK[1]-.4]};toast('🏡 Lo belum punya rumah di kompleks! Ikutin panah kuning buat milih rumah.')}},9000)}
+async function muatRumahku(){try{const j=await api('mainRumah&u='+encodeURIComponent(ME&&ME.u||''));if(j.ok){RJML=j.jml||{};RMINE=j.mine||null;if(RMINE&&S&&S.alamat!==RMINE){S.alamat=RMINE;saveLocal()}}}catch(e){}}
+// pemain lama yang belum punya rumah (mis. habis pindah server): langsung dikasih rumah gratis, rumah lama diutamakan kalau masih kosong
+async function rumahOtomatis(){if(!ME||ME.guest||!ME.tok||!S||RMINE||(S.tut||0)<99)return;const cl=senikuCl();if(RCI(cl)<0)return;if(!(await muatRumah(cl)))return;const I=RMH[cl]||{};let n=-1;if(S.alamat){const [a,b]=String(S.alamat).split(':');if(a===cl&&I[+b]==null&&+b>=0&&+b<RMAX)n=+b}if(n<0)for(let i=0;i<RMAX;i++)if(I[i]==null){n=i;break}if(n<0)return;
+ try{const r=await api('mainRumah',{u:ME.u,tok:ME.tok,cl,n,seni:S.seni||''});if(r&&r.ok){(RMH[cl]=RMH[cl]||{})[n]=ME.u;RMINE=cl+':'+n;RJML[cl]=(RJML[cl]||0)+(r.sama?0:1);S.alamat=RMINE;saveLocal();setTimeout(()=>toast('🏡 Rumah lo udah siap: '+alamat(cl,n)+'. Cek di kompleks warga!'),2500)}}catch(e){}}
+async function loadKompleks(){await muatRumahku();if(!RMINE)await rumahOtomatis();if(RMINE)await muatRumah(RMINE.split(':')[0]);else if(ME&&ME.tok)setTimeout(()=>{if(!RMINE&&!WAY&&S&&S.tut>=99){WAY={ic:'🏘️',nm:'Kompleks warga',p:[GERBANGK[0],GERBANGK[1]-.4]};toast('🏡 Lo belum punya rumah di kompleks! Ikutin panah kuning buat milih rumah.')}},9000)}
 const houseOf=h=>(RMH[h.b]||{})[h.j]||'';
 const hcol=u=>{const C=['#F2D7B6','#CFE8D5','#F7D1D1','#D7DDF5','#F5E6A8','#E3D0F0'],Rf=['#B5523B','#3E6FB0','#5E8C3A','#8E44AD','#C0392B','#D4881E'];let h=0;for(const c of u)h=(h*31+c.charCodeAt(0))>>>0;return [C[h%C.length],Rf[(h>>>3)%Rf.length]]};
 let cam={yaw:-.18,pitch:.88,dist:TOUCH?19:17,tx:9,ty:.6,tz:2};
@@ -616,7 +619,7 @@ async function daftarRumah(cl,pil){if(vilTemani()&&panduKini()&&panduKini().id==
 async function ambilRumah(cl,n){const mine=myHouseInfo();const biaya=!mine?0:(mine.b==='baru'&&cl!=='baru')?0:RHARGA;if(S.money<biaya)return toast('💰 Pindah rumah butuh '+biaya+' koin. Koin lo '+S.money+'.');
  if(biaya&&!confirm('Pindah ke '+alamat(cl,n)+'? Bayar 💰'+biaya+'. Rumah lama dilepas.'))return;$('rkAmbil').disabled=true;saveServer&&saveServer();
  const r=await api('mainRumah',{u:ME.u,tok:ME.tok,cl,n,seni:S.seni||''});if(!r.ok){toast(r.msg||'Gagal');delete RMH[cl];return daftarRumah(cl,n)}
- if(!r.sama&&biaya){S.money-=biaya;hud()}if(mine&&RMH[mine.b])delete RMH[mine.b][mine.j];(RMH[cl]=RMH[cl]||{})[n]=ME.u;RMINE=cl+':'+n;RJML[cl]=(RJML[cl]||0)+(r.sama?0:1);save();sfx('koin');closePanel();
+ if(!r.sama&&biaya){S.money-=biaya;hud()}if(mine&&RMH[mine.b])delete RMH[mine.b][mine.j];(RMH[cl]=RMH[cl]||{})[n]=ME.u;RMINE=cl+':'+n;S.alamat=RMINE;RJML[cl]=(RJML[cl]||0)+(r.sama?0:1);save();sfx('koin');closePanel();
  pindah(()=>{keDistrik(cl,n);WAY=null},'🏡 '+alamat(cl,n),'Selamat! Ini rumah baru lo');setTimeout(()=>{P.ex='ketawa';P.exT=performance.now()/1000+1.5;gesMe('hore',1.6);toast('🏡 '+alamat(cl,n)+' sekarang rumah lo! Masuk pintunya = ke lahan lo')},1600)}
 
 function wapresChair(){const [x,z]=CHAIR;const g='#C9A227';bx(x,0,z,.9,.42,.8,'#7A4B22');bx(x,.42,z,.92,.12,.82,'#C0392B');bx(x,.42,z+.36,.92,1.0,.1,g);bx(x,1.42,z+.36,.6,.12,.12,g);
