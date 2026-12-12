@@ -2626,7 +2626,7 @@ async function netTick(){if(netBusy)return;netBusy=true;try{let j;
   Object.assign(r,{rm:o.rm||'',jk:o.jk||'',tx:+o.x||r.x||37,tz:+o.z||r.z||6,ty:isFinite(+o.y)?+o.y:0,lk:o.lk,col:o.col,tas:o.tas,aks:o.aks|0,g:o.g,gt:o.gt,lv:o.lv|0,pt:o.pt||'',seni:o.seni,e:o.e,et:o.et})}
  for(const k of [...OTH.keys()])if(!seen.has(k))dropOth(k);netAwal=true}catch(e){console.warn('netTick',e)}netBusy=false}
 function dropOth(k){OTH.delete(k);tag('o:'+k,'',null);tag('oe:'+k,'',null)}
-function netStep(dt){if(inKota()&&!document.hidden){netT+=dt;if(netT>1.6){netT=0;netTick()}}else{netT=3.4;if(OTH.size)for(const k of [...OTH.keys()])dropOth(k)}
+function netStep(dt){if(inKota()&&!document.hidden){netT+=dt;if(netT>(OTH.size?2:4.5)){netT=0;netTick()}}else{netT=3.4;if(OTH.size)for(const k of [...OTH.keys()])dropOth(k)}
  for(const r of OTH.values()){const dx=r.tx-r.x,dz=r.tz-r.z,d=Math.hypot(dx,dz);if(d>6){r.x=r.tx;r.z=r.tz}else if(d>.05){const st=Math.min(d,Math.max(3.4,d/1.4)*dt);r.x+=dx/d*st;r.z+=dz/d*st;r.yaw=Math.atan2(dx,dz);r.mv=true}else{r.mv=false;r.yaw=r.ty}}
  const el=$('hZona');const fs=festNow()?'🎉 Festival lagi jalan di alun-alun!':festToday()?'🎉 Festival malam ini 19.00 WIB':'';
  const tx=[zonaNow()==='kota'?'🌐 Kota · '+OTH.size+' online':VISIT&&!INSIDE?'🏡 Lahan @'+VISIT.u:'🏡 Lahan lo',fs?'🎉 Festival':''].filter(Boolean).join(' · ');if(el.textContent!==tx)el.textContent=tx;$('ctl').classList.toggle('kota',zonaNow()==='kota')}
