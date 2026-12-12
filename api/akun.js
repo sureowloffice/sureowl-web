@@ -333,7 +333,10 @@ const mingguKey = (w = 0) => { const d = new Date(Date.now() + 7 * 3600e3 - w * 
         if (d === 'list') { const [bl, kd, lp, us, uv, br, dn, cb, ch, bg, cr] = await redis([['SMEMBERS', 'mainbelum'], ['HGETALL', 'mainkode'], ['LRANGE', 'lapor', '0', '49'], ['HGETALL', 'usul'], ['HGETALL', 'usulvote'], ['LRANGE', 'berita', '0', '29'], ['LRANGE', 'donasi', '0', '29'], ['SMEMBERS', 'chatban'], ['LRANGE', 'chat:kota', '0', '79'], ['LRANGE', 'bug', '0', '39'], ['LRANGE', 'curang', '0', '29']]);
           const K = {}; for (let i = 0; i < (kd || []).length; i += 2)K[kd[i]] = kd[i + 1]; const V = {}; for (let i = 0; i < (uv || []).length; i += 2)V[uv[i]] = +uv[i + 1];
           const U = []; for (let i = 0; i < (us || []).length; i += 2) { try { U.push(Object.assign({ id: us[i], v: V[us[i]] || 0 }, JSON.parse(us[i + 1]))) } catch (e) {} }
-          const tunggu = (bl || []).map(u => { const [k, ts] = String(K[u] || '').split('|'); return { u, kode: k || '-', ts: +ts || 0 } }).sort((a, b) => b.ts - a.ts);
+          // daftar tunggu = yang ditandai belum + semua yang punya kode tapi belum disetujui/dibekuin/di Buku Warga (dulu ada yang 'hilang' dari daftar)
+          const [okL, bkL] = await redis([['SMEMBERS', 'mainok'], ['SMEMBERS', 'mainbeku']]); const okS = new Set(okL || []), bkS = new Set(bkL || []); const wS = await warga(host);
+          const semua = [...new Set([...(bl || []), ...Object.keys(K)])].filter(u => !okS.has(u) && !bkS.has(u) && !wS.has(u));
+          const tunggu = semua.map(u => { const [k, ts] = String(K[u] || '').split('|'); return { u, kode: k || '-', ts: +ts || 0 } }).sort((a, b) => b.ts - a.ts);
           if (peran === 'mod') return send(res, 200, { ok: true, peran, modNm, tunggu, lapor: parseL(lp), ban: cb || [], chat: parseL(ch) });
           return send(res, 200, { ok: true, peran, tunggu, lapor: parseL(lp), usul: U.sort((a, b) => b.v - a.v), berita: parseL(br), donasi: parseL(dn), ban: cb || [], chat: parseL(ch), bug: parseL(bg), curang: parseL(cr) }) }
         if (d === 'cekwarga') { let q = String(b.q || '').trim().toLowerCase().replace(/^@/, '').slice(0, 40); if (!q) return send(res, 200, { ok: false, msg: 'Isi username atau kode.' });
@@ -547,7 +550,7 @@ const mingguKey = (w = 0) => { const d = new Date(Date.now() + 7 * 3600e3 - w * 
         const resmi = async () => { const set = await warga(host); if (set.has(gu)) return true; const [ok] = await redis([['SISMEMBER', 'mainok', gu]]); return !!+ok };
         const KATA = ['gitar', 'kuas', 'mangga', 'senja', 'piano', 'biola', 'kanvas', 'drum', 'kopi', 'pelangi', 'bambu', 'wortel', 'labu', 'bintang', 'ombak', 'gunung', 'melati', 'kamera', 'tinta', 'nada'];
         const bikinPulih = async () => { const f = [0, 1, 2].map(() => KATA[crypto.randomInt(KATA.length)]).join('-') + '-' + (10 + crypto.randomInt(90)); await redis([['HSET', 'mainpulih', gu, crypto.createHash('sha256').update('ks-pulih:' + gu + ':' + f).digest('hex')]]); return f };
-        const kodeDM = async () => { const [k] = await redis([['HGET', 'mainkode', gu]]); if (k) return String(k).split('|')[0]; const kk = String(100000 + crypto.randomInt(900000)); await redis([['HSET', 'mainkode', gu, kk + '|' + Date.now()], ['SADD', 'mainbelum', gu]]); return kk };
+        const kodeDM = async () => { const [k] = await redis([['HGET', 'mainkode', gu]]); if (k) { await redis([['SADD', 'mainbelum', gu]]); return String(k).split('|')[0] } const kk = String(100000 + crypto.randomInt(900000)); await redis([['HSET', 'mainkode', gu, kk + '|' + Date.now()], ['SADD', 'mainbelum', gu]]); return kk };
         if (ga === 'mainCek') { if (!/^[a-z0-9._]{1,30}$/.test(gu)) return send(res, 200, { ok: false, msg: 'Username IG cuma huruf kecil, angka, titik, garis bawah.' });
           const b = await inBuku(); const [pin] = await redis([['HGET', 'mainpin', gu]]); return send(res, 200, { ok: true, buku: !!b.ok, lama: !!b.lama, pin: !!pin }) }
         const pin = String(bd.pin || ''); if (!/^\d{4}$/.test(pin)) return send(res, 200, { ok: false, msg: 'Kodenya harus 4 angka.' });
@@ -561,7 +564,7 @@ const mingguKey = (w = 0) => { const d = new Date(Date.now() + 7 * 3600e3 - w * 
           const [bku] = await redis([['SISMEMBER', 'mainbeku', gu]]); if (+bku) return send(res, 200, { ok: false, beku: true, msg: 'Akun ini dibekuin admin. DM @viralindongid kalau ini salah.' });
           const cekIni = !(await resmi()); const kdIni = cekIni ? await kodeDM() : null;
           const [st] = await redis([['GET', 'main:' + gu], ['SADD', 'main:aktif:' + tglJkt(), gu], ['EXPIRE', 'main:aktif:' + tglJkt(), EXP]]); let s0 = null; try { s0 = st ? JSON.parse(st) : null } catch (e) { s0 = null }
-          const bk = await inBuku(); if (bk.ok) await redis([['SREM', 'mainbelum', gu]]);
+          const bk = await inBuku(); if (bk.ok && !cekIni) await redis([['SREM', 'mainbelum', gu]]);
           const [ph] = await redis([['HEXISTS', 'mainpulih', gu]]); const pulih = +ph ? null : await bikinPulih();
           return send(res, 200, { ok: true, s: s0, tok: mainTok(gu), verif: !cekIni && !!bk.ok, cek: cekIni, kode: kdIni, pulih }) }
         if (ga === 'main' && req.method === 'POST') {
