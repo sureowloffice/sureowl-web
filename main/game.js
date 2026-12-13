@@ -403,6 +403,19 @@ function pasarMalamGfx(){try{kembangGfx()}catch(e){}const h=hourNow();if(!(h>=18
 function lewatiTut(){if(!S||S.tut>=99||S.tut<1)return;if(!confirm('Lewati tutorial bertani? Lo tetep dapet 💰150 + benih wortel.'))return;S.tut=99;S.tool=2;S.sel=null;S.money+=150;addInv('wortel_b',12);hud();save();try{delete localStorage.pergiOk;$('bPergi').classList.add('nyala')}catch(e){}
  say(['Oke, tutorialnya dilewatin! 💰150 + benih wortel udah masuk tas.','Ikutin kartu PANDUAN di kanan atas, aku temenin ke kota.'],'🦉 VILINDO',()=>{PNPC.tx=PRESSPOT[0];PNPC.tz=PRESSPOT[1];S.pDone=S.pDone||{};panduArah()})}
 if($('bLewatTut'))$('bLewatTut').onclick=lewatiTut;
+
+// 🌙 MALAM: jam 18.00 ke atas langit gelap, jendela & lampu nyala di lahan, rumah, kota
+function nightF(h){return h>=18||h<5.4?1:h>=17.3?(h-17.3)/.7:h<6.2?(6.2-h)/.8:0}
+const JENDELA=[[191,230,255],[159,216,255],[191,227,255]],HANGAT=hex('#FFD98A');
+function lampuMalam(){const nf=nightF(hourNow());if(nf<=0)return;const glow=[],n0=DL.length;
+ for(let i=0;i<n0;i++){const d=DL[i];if(!d.c||d.tex)continue;const r=d.c[0]*255,g=d.c[1]*255,b=d.c[2]*255;
+  if(JENDELA.some(w=>Math.abs(w[0]-r)<3&&Math.abs(w[1]-g)<3&&Math.abs(w[2]-b)<3)){d.c=HANGAT;d.em=Math.max(d.em,.95*nf);continue}
+  if(!INSIDE&&!TOKO&&(d.g===G.sph||d.g===G.sphHi)&&d.em>=1.2&&d.alpha>=1&&d.m&&d.m[13]>.9&&d.m[13]<6.5&&r>200&&g>170)glow.push(d)}
+ if(INSIDE||TOKO)return;glow.sort((a,b)=>Math.hypot(a.m[12]-cam.tx,a.m[14]-cam.tz)-Math.hypot(b.m[12]-cam.tx,b.m[14]-cam.tz));
+ for(const d of glow.slice(0,LITE?24:60)){const x=d.m[12],y=d.m[13],z=d.m[14],R=1.2+y*.35;
+  D(G.cyl16,M.chain(M.T(x,.03,z),M.S(R,.01,R)),'#FFD58A',{em:1,alpha:.2*nf,cast:false});D(G.cyl16,M.chain(M.T(x,.032,z),M.S(R*.55,.01,R*.55)),'#FFE7B0',{em:1,alpha:.16*nf,cast:false});
+  D(G.sph,M.chain(M.T(x,y,z),M.S(.42,.42,.42)),'#FFE7A0',{em:1,alpha:.14*nf,cast:false})}}
+function lahanLampu(){const mlm=hourNow()>=18||hourNow()<5.6;for(const [x,z] of [[HOUSE.x-3,HOUSE.z+2.6],[HOUSE.x+3,HOUSE.z+2.6],[9.4,6],[9.4,16],[1.2,12]]){bx(x,0,z,.09,1.9,.09,'#2B2B30');bx(x,1.9,z,.26,.08,.26,'#2B2B30');D(G.sph,M.chain(M.T(x,1.78,z),M.S(.14,.14,.14)),'#FFE7A0',{em:mlm?1.5:.25,cast:false})}}
 function lombaGfx(){const [x,z]=LOMBAP;for(const q of [-.8,.8])bx(x+q,0,z-.1,.1,1.9,.1,'#5B3A1E');D(G.box,M.chain(M.T(x,1.55,z-.08),M.S(1.9,.75,.05)),'#FFFFFF',{tex:sign('🏆 LOMBA LAHAN','#FFD23F','#5B3A1E'),em:.5,cast:false});D(G.box,M.chain(M.T(x,.9,z-.08),M.S(1.7,.4,.04)),'#FFFFFF',{tex:sign('Juara dapet 💰1.000','#FFF6E0'),em:.4,cast:false})}
 const escH=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // 🎸 STUDIO BAND: janji HARI 20 (Studio Band jadi, lantai 2 Sanggar Tari pas warga 800), HARI 21 (nama band dari voting)
@@ -824,11 +837,11 @@ function person(r,x,z,yaw,t,mv,o){o=o||{};if(PAYUNG&&!o.lie){let h=0;for(const c
  if(o.sweat)for(let k=0;k<2;k++){const q=(t*1.3+k*.5)%1;D(G.sph,M.chain(M.T(x+(k?.25:-.2),1.25-q*.4,z+.1),M.S(.04,.06,.04)),'#8FD3FF',{em:.6,alpha:1-q,cast:false})}}
 
 // ---------- cahaya ----------
-const KEYS={night:{top:'#0B0A26',hor:'#3A3270',sunC:'#8C98D8',sky:'#5E6CB0',gnd:'#323E5E',fog:'#1C1C46'},
+const KEYS={night:{top:'#07061C',hor:'#2A2458',sunC:'#4E5894',sky:'#3A4680',gnd:'#1E2640',fog:'#14143A'},
  dawn:{top:'#6A8CE8',hor:'#FFD3A8',sunC:'#FFE0C0',sky:'#C8BCE0',gnd:'#7E8A70',fog:'#E8C8C0'},
  day:{top:'#4AA8F5',hor:'#D8EEFF',sunC:'#FFF1DC',sky:'#94A8C8',gnd:'#6E8458',fog:'#D6ECFF'},
  dusk:{top:'#4A3A9A',hor:'#FF9A6A',sunC:'#FFD7B8',sky:'#E0C8FF',gnd:'#9A8A7A',fog:'#C89090'}};
-const SCHED=[[0,'night'],[4.4,'night'],[5.4,'dawn'],[6.4,'day'],[17.2,'day'],[18.0,'dusk'],[18.9,'night'],[24,'night']];
+const SCHED=[[0,'night'],[4.4,'night'],[5.4,'dawn'],[6.3,'day'],[16.9,'day'],[17.5,'dusk'],[18.0,'night'],[24,'night']];
 function light(h){h=((h%24)+24)%24;let i=0;while(i<SCHED.length-2&&h>=SCHED[i+1][0])i++;const [h0,k0]=SCHED[i],[h1,k1]=SCHED[i+1];const f=h1>h0?clamp((h-h0)/(h1-h0)):0;const ss=f*f*(3-2*f);const o={};
  for(const k of ['top','hor','sunC','sky','gnd','fog'])o[k]=lerp3(hex(KEYS[k0][k]),hex(KEYS[k1][k]),ss);return o}
 let JAMUJI=null;const hourNow=()=>{if(JAMUJI!=null)return JAMUJI;const d=new Date(Date.now()+7*3600e3);return d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600};
@@ -853,7 +866,7 @@ function render(t){
  const VZ=OVR?'semua':INTRO?(INTRO.x>16.4?'kota':'rumah'):zonaNow(),ZR=VZ!=='kota',ZK=VZ!=='rumah';
  try{if(INSIDE)room(t);else if(TOKO)tokoRoom(t);else{
  D(G.box,M.chain(M.T(OVR?60:26,-.5,OVR?30:22),M.S(OVR?260:100,.5,OVR?190:92)),'#6FB556',{cast:false});
- try{if(ZR){lapakDraw(VISIT?VISIT.u:ME.u);if(!VISIT){tandaTut();hartaGfx(t)}lahanDetail(t);orderGfx(t);kebunHias(.5,20.6,13.4,27.2,3,1);fence();house();gerbangDraw();trees();for(const [x,z] of [[19,1],[19.5,5.2],[19,9.5],[21.5,3],[21.5,7.5]])D(G.sphHi,M.chain(M.T(x,1.6,z),M.S(1.3,1.2,1.3)),daun('#4CAF50'),{})}if(ZK){path();building(SHOP.studio,t);building(SHOP.benih,t);building(SHOP.roti,t);if(!ZR)trees();plaza(t);wargaHouses();balaiKota(t);papan(t);}}catch(e){lapErr(e,"rnd5")}
+ try{if(ZR){lapakDraw(VISIT?VISIT.u:ME.u);if(!VISIT){tandaTut();hartaGfx(t)}lahanDetail(t);orderGfx(t);kebunHias(.5,20.6,13.4,27.2,3,1);fence();house();lahanLampu();gerbangDraw();trees();for(const [x,z] of [[19,1],[19.5,5.2],[19,9.5],[21.5,3],[21.5,7.5]])D(G.sphHi,M.chain(M.T(x,1.6,z),M.S(1.3,1.2,1.3)),daun('#4CAF50'),{})}if(ZK){path();building(SHOP.studio,t);building(SHOP.benih,t);building(SHOP.roti,t);if(!ZR)trees();plaza(t);wargaHouses();balaiKota(t);papan(t);}}catch(e){lapErr(e,"rnd5")}
  try{if(ZR){const TT=VISIT?VISIT.tiles:S.tiles;for(let x=0;x<FW;x++)for(let z=0;z<FD;z++){try{tileDraw(x,z,TT[x*FD+z]||{},t)}catch(e){lapErr(e,'tile')}}}}catch(e){lapErr(e,"rnd6")}
  try{forage(t,ZR&&!ZK?'rumah':'kota');if(VZ==='semua')forage(t,'rumah');fxDraw();if(ZR&&(VISIT?VISIT.kandang:S.kandang))kandangDraw(t);}catch(e){lapErr(e,"rnd7")}
  try{cuacaFx(t,ZK?'kota':'rumah');if(S.cuaca==='hujan')for(let i=0;i<80;i++){const x=cam.tx+((i*7.13)%26)-13,z=cam.tz+((i*3.71)%22)-11,y=6-((t*9+i*1.37)%6.5);D(G.box,M.chain(M.T(x,y,z),M.S(.025,.4,.025)),'#9FD8FF',{em:.4,alpha:.55,cast:false})}}catch(e){lapErr(e,"rnd8")}}
@@ -868,7 +881,7 @@ function render(t){
  if(zonaNow()==='kota'&&!INSIDE&&!TOKO){try{pasarMalamGfx()}catch(e){}}for(const r of OTH.values()){if(!isFinite(r.yaw))r.yaw=0;if(!isFinite(r.x)||!isFinite(r.z)){r.x=r.tx||37;r.z=r.tz||6}try{person(r,r.x,r.z,r.yaw,t,r.mv,{hold:(r.g==='gitar'||r.g==='kamera')&&(Date.now()-SKEW-(r.gt||0))<4000?r.g:null,ex:r.g==='kena'?'kaget':'senyum',ges:r.g&&(Date.now()-SKEW-(r.gt||0))<(r.g==='tari'?6000:r.g==='gitar'||r.g==='kamera'?4000:2500)?r.g:'diam',ga:(Date.now()-SKEW-(r.gt||0))/1000});r.drawT=t}catch(e){lapErr(e,'oth')}}
  for(const w of JALAN.filter((w,i)=>i<jalanAktif()&&(!LITE||i<3||w.nonton)))if(OVR||Math.abs(w.x-cam.tx)<16&&Math.abs(w.z-cam.tz)<16)person(w,w.x,w.z,w.yaw,t,w.mv&&!(w.gT>t),{ex:w.g==='kena'&&w.gT>t?'kaget':'senyum',ges:w.gT>t?w.g:'diam',ga:t-(w.gS||0)})}}}catch(e){lapErr(e,"scene")}
  // ---- GL ----
- const hr=INSIDE?12.5:hourNow();const L=light(hr);if(!INSIDE&&S.cuaca&&S.cuaca!=='cerah'){const f=S.cuaca==='hujan'?.68:.86;for(const k of ['top','hor','sunC','sky','gnd'])L[k]=L[k].map(v=>v*f)}
+ const hr=INSIDE||TOKO?12.5:hourNow();const L=light(hr);{const hn=hourNow(),nf=nightF(hn);if((INSIDE||TOKO)&&nf>0){const W=[1,.86,.66];for(const k of ['sunC','sky','gnd']){const s=k==='sunC'?1-.38*nf:1-.22*nf;L[k]=L[k].map((v,i)=>v*s*(1-nf+nf*W[i]))}L.top=L.top.map(v=>v*(1-.75*nf));L.hor=L.hor.map(v=>v*(1-.6*nf))}}lampuMalam();if(!INSIDE&&S.cuaca&&S.cuaca!=='cerah'){const f=S.cuaca==='hujan'?.68:.86;for(const k of ['top','hor','sunC','sky','gnd'])L[k]=L[k].map(v=>v*f)}
  const sunA=clamp((hr-6)/13);const sun=norm([-.6+sunA*1.2,.95,.7]);
  const lc=[P.x,0,P.z];const LV=M.look(add(lc,scl(sun,30)),lc,[0,1,0]);const LP=M.ortho(-18,18,-18,18,1,70);const LVP=M.mul(LP,LV);
  if(true){SHDONE=1;gl.bindFramebuffer(gl.FRAMEBUFFER,shFB);gl.viewport(0,0,SHS,SHS);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
@@ -954,7 +967,7 @@ function isBday(){if(!S||!S.bday)return false;const q=tgl(S.day);return q.m===S.
 function junk(tiles){let n=0;for(const T of tiles)if(T.t)n++;return n}
 function pulih(){const j=junk(S.tiles);let pl=0;for(const T of S.tiles)if(T.c)pl++;return Math.round(60*Math.max(0,1-j/Math.max(1,S.j0||j))+40*Math.min(1,pl/96))}
 function pulihBar(){const p=pulih();return `<div class="pulih"><div>🌱 Lahan Pulih <b>${p}%</b></div><div class="bar"><i style="width:${p}%"></i></div><small>Bersihin rumput, batu, tunggul (60%) + tanami petak (40%).</small></div>`}
-function hud(){if($('bLewatTut'))$('bLewatTut').classList.toggle('hide',!(S&&S.tut>=1&&S.tut<99));const q=tgl(S.day);$('hDay').textContent=MUSIM_IC[q.m]+' '+MUSIM[q.m]+' · '+q.d+'/7'+(isBday()?' 🎂':'');const hn=hourNow(),hh=Math.floor(hn),mm=Math.floor((hn-hh)*60);$('hTime').firstChild.nodeValue=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+' ';$('hWx').textContent=S.cuaca==='hujan'?'🌧️':hourNow()>=19||hourNow()<5?'🌙':S.cuaca==='berawan'?'⛅':'☀️';$('hMoney').textContent='💰 '+S.money;
+function hud(){if($('bLewatTut'))$('bLewatTut').classList.toggle('hide',!(S&&S.tut>=1&&S.tut<99));const q=tgl(S.day);$('hDay').textContent=MUSIM_IC[q.m]+' '+MUSIM[q.m]+' · '+q.d+'/7'+(isBday()?' 🎂':'');const hn=hourNow(),hh=Math.floor(hn),mm=Math.floor((hn-hh)*60);$('hTime').firstChild.nodeValue=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+' ';$('hWx').textContent=S.cuaca==='hujan'?'🌧️':hourNow()>=18||hourNow()<5.4?'🌙':S.cuaca==='berawan'?'⛅':'☀️';$('hMoney').textContent='💰 '+S.money;
 }
 
 // ---------- aksi ----------
@@ -2833,7 +2846,7 @@ addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});addEvent
 $('load').classList.add('hide');
 // pratinjau cepat: ?tamu=1
 if(new URLSearchParams(location.search).get('tamu'))$('gTamu').click();
-window.__G={kembangApi:(x,z,n)=>kembangApi(x,z,n),cekHarian:()=>cekHarian(),panelSiaran:()=>panelSiaran(),jalanAktif:()=>jalanAktif(),jalanN:()=>JALAN.length,get misiL(){return S.misi&&S.misi.list.map(m=>m.k)},cekMisi:()=>cekMisi(),SOLIDcek:(x,z)=>SOLID.filter(([cx,cz,w,d])=>Math.abs(x-cx)<w/2+.25&&Math.abs(z-cz)<d/2+.25),free:(x,z)=>free(x,z),inWalk:(x,z)=>inWalk(x,z),get HPREV(){return HPREV},set HPREV(v){HPREV=v},get ERRK(){return ERRK},setRumah:v=>{RMINE=v},myHouseInfo:()=>myHouseInfo(),openTas:()=>openTas(),bikinAvatar:()=>bikinAvatar(()=>{}),panelHias:()=>panelHias(),makanAnim:k=>makanAnim(k,()=>{}),kotakJual:()=>kotakJual(),ngobrolPembeli:()=>ngobrolPembeli(),get S_(){return S},keluarToko,pintar,get TOKO_(){return TOKO},vilSalah,panelOrder,orderHari,lompat,get JAM(){return JAM},get AYAMS(){return AYAMS},angkatAyam:a=>{HELD=a},get SHOW(){return SHOW},get VIL(){return VIL},vilStep,konserKetuk,setIntro:(x,z)=>{if(INTRO){INTRO.x=x;INTRO.z=z;INTRO.k=20}},get INSIDE(){return INSIDE},setLite,mainKeLahan,get VISIT(){return VISIT},pulang,usePakai,kandangDraw,setJam:h=>{JAMUJI=h},hariBaru,cekHariBaru,tumbuhStep,bayarJam,ayamWaktu,prosesStep,rumah,target,panelStudio,keAlun,tampilTerbuka,lihatKota,panduKini,lemparKoin2:()=>lemparKoin(),get FISH(){return FISH},hartaHari,pedagangHari,panelPedagang,panelAdopsi,tarikPancing,PET,tgl,hourNow,KUCING,loadProyek,panelKoleksi,proyek,miniSeni,get MGS(){return MGS},lihatKota,cam,panelBenih,lemparKoin,pesananHariIni,get WAY(){return WAY},get RHIAS(){return RHIAS},panelGaleri,panelPesanan,tambahXP,get PAMTOP(){return PAMTOP},panelHias,panelKode,rumahPos,panelKado,panelTamu,cekKado,growNight,naikBus,panelPergi,get BUS(){return BUS},masukToko,OTH,PR,cam,tidurAnim,tidur:()=>TIDUR,SK,muatSeniKota,mulaiMural,pasangKriya,mulaiLukis,panelLayar,get S(){return S},get ME(){return ME},free,P,TUT,useAksi,usePakai,dlgNext,sleep,UI,isiFrame,project};
+window.__G={masukRumah:()=>masukRumah(),kembangApi:(x,z,n)=>kembangApi(x,z,n),cekHarian:()=>cekHarian(),panelSiaran:()=>panelSiaran(),jalanAktif:()=>jalanAktif(),jalanN:()=>JALAN.length,get misiL(){return S.misi&&S.misi.list.map(m=>m.k)},cekMisi:()=>cekMisi(),SOLIDcek:(x,z)=>SOLID.filter(([cx,cz,w,d])=>Math.abs(x-cx)<w/2+.25&&Math.abs(z-cz)<d/2+.25),free:(x,z)=>free(x,z),inWalk:(x,z)=>inWalk(x,z),get HPREV(){return HPREV},set HPREV(v){HPREV=v},get ERRK(){return ERRK},setRumah:v=>{RMINE=v},myHouseInfo:()=>myHouseInfo(),openTas:()=>openTas(),bikinAvatar:()=>bikinAvatar(()=>{}),panelHias:()=>panelHias(),makanAnim:k=>makanAnim(k,()=>{}),kotakJual:()=>kotakJual(),ngobrolPembeli:()=>ngobrolPembeli(),get S_(){return S},keluarToko,pintar,get TOKO_(){return TOKO},vilSalah,panelOrder,orderHari,lompat,get JAM(){return JAM},get AYAMS(){return AYAMS},angkatAyam:a=>{HELD=a},get SHOW(){return SHOW},get VIL(){return VIL},vilStep,konserKetuk,setIntro:(x,z)=>{if(INTRO){INTRO.x=x;INTRO.z=z;INTRO.k=20}},get INSIDE(){return INSIDE},setLite,mainKeLahan,get VISIT(){return VISIT},pulang,usePakai,kandangDraw,setJam:h=>{JAMUJI=h},hariBaru,cekHariBaru,tumbuhStep,bayarJam,ayamWaktu,prosesStep,rumah,target,panelStudio,keAlun,tampilTerbuka,lihatKota,panduKini,lemparKoin2:()=>lemparKoin(),get FISH(){return FISH},hartaHari,pedagangHari,panelPedagang,panelAdopsi,tarikPancing,PET,tgl,hourNow,KUCING,loadProyek,panelKoleksi,proyek,miniSeni,get MGS(){return MGS},lihatKota,cam,panelBenih,lemparKoin,pesananHariIni,get WAY(){return WAY},get RHIAS(){return RHIAS},panelGaleri,panelPesanan,tambahXP,get PAMTOP(){return PAMTOP},panelHias,panelKode,rumahPos,panelKado,panelTamu,cekKado,growNight,naikBus,panelPergi,get BUS(){return BUS},masukToko,OTH,PR,cam,tidurAnim,tidur:()=>TIDUR,SK,muatSeniKota,mulaiMural,pasangKriya,mulaiLukis,panelLayar,get S(){return S},get ME(){return ME},free,P,TUT,useAksi,usePakai,dlgNext,sleep,UI,isiFrame,project};
 requestAnimationFrame(step);
 })();
 
