@@ -625,3 +625,9 @@ body.show #wargaChip{visibility:hidden}
 
 #bLewatTut{position:absolute;left:50%;transform:translateX(-50%);top:calc(58px + env(safe-area-inset-top));pointer-events:auto;z-index:3;background:rgba(43,29,14,.82);color:#FFF7E6;border:0;border-radius:999px;padding:5px 12px;font:800 11px Inter,sans-serif}
 body.show #bLewatTut{visibility:hidden}
+
+#comboBesar{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;text-align:center;color:#FFD23F;text-shadow:0 4px 0 #2B1D0E,0 0 18px rgba(255,210,63,.6);font:900 58px/1 Inter,sans-serif}
+#comboBesar small{display:block;font-size:15px;letter-spacing:2px;color:#FFF7E6;margin-top:2px}
+#comboBesar.pf b{color:#FFF;text-shadow:0 4px 0 #2B1D0E,0 0 22px #FF5FA2}
+#comboBesar.pop{animation:cbPop .35s ease}
+@keyframes cbPop{0%{transform:translate(-50%,-50%) scale(1.5)}100%{transform:translate(-50%,-50%) scale(1)}}
