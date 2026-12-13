@@ -1520,7 +1520,7 @@ const lalu=ts=>{const m=Math.floor((Date.now()-ts)/60000);return m<1?'barusan':m
 function jamRamai(){return Math.floor(hourNow())===20}
 function jamRamaiLagi(){const h=hourNow();if(Math.floor(h)===20)return 0;let menit=Math.round((20-h)*60);if(menit<0)menit+=1440;return menit}
 let ramaiT=0;function aktivStep(dt){const el=$('aktivBar');if(!el||!S)return;const diKota=zonaNow()==='kota'&&!TOKO&&!INSIDE&&S.tut>=99;
- if(Date.now()-AKTIV.ts>60000)muatAktiv();setTimeout(muatLomba,4000);aktivT-=dt;
+ if(Date.now()-AKTIV.ts>60000){muatAktiv();setTimeout(muatLomba,4000)}aktivT-=dt;
  if(jamRamai()&&diKota&&diFestival(P.x,P.z)){ramaiT+=dt;if(ramaiT>60){ramaiT=0;tambahXP(5);toast('🎸 Nonton konser: +5 XP')}}
  if(!diKota){el.classList.add('hide');return}if(aktivT>0){if(aktivT<41)el.classList.add('hide');return}aktivT=45;el.classList.remove('hide');
  const L=AKTIV.L.filter(e=>e.u!==ME.u&&Date.now()-e.ts<864e5*2),bar=[];
