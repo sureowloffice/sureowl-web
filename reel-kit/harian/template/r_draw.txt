@@ -4,6 +4,6 @@ window.draw=async(f,t)=>{const FX=window.FX;
   let pz=1;for(const p of FX.punch){const d=t-p;if(d>=0&&d<.6)pz=Math.max(pz,1+.09*(d<.06?d/.06:Math.exp(-(d-.06)*6)))}
   let sx=0,sy=0;for(const s0 of FX.shake){const d=t-s0;if(d>=0&&d<.5){const a=30*Math.exp(-d*7);sx+=Math.sin(d*93)*a;sy+=Math.cos(d*71)*a}}
   const CM=__cam(t,S);x.save();x.translate(W/2+sx+CM.sx,H/2+sy+CM.sy);x.rotate(CM.rot);x.scale(pz*1.04*CM.z,pz*1.04*CM.z);x.translate(-W*CM.fx,-H*CM.fy);__trans(im,t);x.restore();
-  x.save();x.globalCompositeOperation='screen';x.globalAlpha=.14;x.filter='blur(30px)';x.drawImage(c,0,0);x.restore();x.filter='none';
+  x.save();x.globalCompositeOperation='screen';x.globalAlpha=.05;x.filter='blur(30px)';x.drawImage(c,0,0);x.restore();x.filter='none';
   cine(im,t);vignette();
   for(const n in S){const d=t-S[n][0];if(S[n][0]>0&&d>=0&&d<.08){x.fillStyle='rgba(255,255,255,'+(.15*(1-d/.08))+')';x.fillRect(0,0,W,H)}}

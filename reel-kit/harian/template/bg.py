@@ -12,7 +12,7 @@ def dmask(n):
     if n in MK:return MK[n]
     fx,fy,rx,ru,rd=DOF[n];yy,xx=np.mgrid[0:1920,0:1080].astype(np.float32);dx=(xx/1080-fx)/rx;dy=(yy/1920-fy);dy=np.where(dy<0,dy/ru,dy/rd);d=np.sqrt(dx*dx+dy*dy)
     m=np.clip(1.6-d*1.0,0,1);m=cv2.GaussianBlur(m,(0,0),25);MK[n]=cv2.merge([m,m,m]);return MK[n]
-rng=np.random.default_rng(3);GR=[rng.normal(0,3,(h,w)).astype(np.int16) for _ in range(4)]
+rng=np.random.default_rng(3);GR=[rng.normal(0,1.4,(h,w)).astype(np.int16) for _ in range(4)]
 for n in d['S']:
     od='fr_'+n;shutil.rmtree(od,ignore_errors=True);os.makedirs(od)
     subprocess.run(['ffmpeg','-loglevel','error','-i','c/h27-%s.mp4'%n,'-q:v','2',od+'/%04d.jpg'],check=True)
@@ -23,6 +23,7 @@ for f in range(N):
     im=cv2.imread(L[k])
     if im.shape[:2]!=(1920,1080):im=cv2.resize(im,(1080,1920),interpolation=cv2.INTER_LANCZOS4)
     hsv=cv2.cvtColor(im,cv2.COLOR_BGR2HSV);hsv[...,1]=cv2.convertScaleAbs(hsv[...,1],alpha=1.12);im=cv2.cvtColor(hsv,cv2.COLOR_HSV2BGR)
+    bl2=cv2.GaussianBlur(im,(0,0),1.6);im=cv2.addWeighted(im,1.7,bl2,-.7,0)
     if n in DOF:
         sm=cv2.resize(im,(270,480),interpolation=cv2.INTER_AREA);sm=cv2.GaussianBlur(sm,(0,0),3.2);bl=cv2.resize(sm,(1080,1920),interpolation=cv2.INTER_LINEAR);m=dmask(n);im=(im.astype(np.float32)*m+bl.astype(np.float32)*(1-m)).astype(np.uint8)
     g4=cv2.resize(im,(270,480),interpolation=cv2.INTER_AREA);gr=cv2.cvtColor(g4,cv2.COLOR_BGR2GRAY);_,hm=cv2.threshold(gr,205,255,cv2.THRESH_TOZERO);bm=cv2.GaussianBlur(cv2.merge([hm,hm,hm]),(0,0),9);im=cv2.add(im,cv2.resize(cv2.multiply(bm,np.array([.35,.38,.42])*0+.38,dtype=cv2.CV_8U) if False else (bm*.38).astype(np.uint8),(1080,1920)))
