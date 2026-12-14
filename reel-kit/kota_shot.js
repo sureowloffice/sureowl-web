@@ -1085,6 +1085,33 @@ SHOTS['distrik-musik']={f:u=>({yaw:.45+L(-.1,.1,u),pitch:.5,dist:L(32,24,E(u)),t
  T0('h26-lagu',u=>({yaw:L(PI-.2,PI-.05,u),pitch:.1,dist:L(6.2,5,u),tx:STX,ty:1.5,tz:STZ}),{props:GR20.concat([ST23()]),ppl:INSIDE().map(p=>Object.assign(p,{ges:'dagu',ex:'bingung',gk:null,ek:null}))},OFF,SENJA26_6);
  T0('h26-panggung',u=>({yaw:0,pitch:.05,dist:L(11,5.2,sm(u)),tx:SX,ty:BY+1.3,tz:SZ+1.2}),{props:GR20.concat([STS(1)]),ppl:CRW_6(20,(p,k)=>({ges:'tunjuk',ex:'kaget'}))},OFF,SENJA26_6);
  T0('h26-cta',u=>({yaw:L(.85,.7,u),pitch:.06,dist:L(3.4,2.9,u),tx:SX+2.6,ty:1.15,tz:SZ+12.3}),{props:GR20.concat([STS(1)],FOOD_6),ppl:ANTRE_6('ketawa')},OFF,SENJA26_6);
+ // ===================== HARI 27: LAGU PERTAMA REBUTAN (siang) =====================
+ const SIANG27={jam:12.8,ruin:null,cine:{fov:.87,noruin:1}},SORE27={jam:16.4,ruin:null,cine:{fov:.87,noruin:1}},MALAM27={jam:19.6,ruin:null,cine:{fov:.87,noruin:1}};
+ const DUK=(x,z,yaw,o)=>Pn(1140,x,z,yaw,null,Object.assign({col:'#26A69A',ges:'tunjuk',ex:'teriak',hop:1},o||{}));
+ const PAT=(x,z,yaw,o)=>Pn(1141,x,z,yaw,null,Object.assign({col:'#EF6C00',ges:'lambai',ex:'semangat',hop:1},o||{}));
+ const SAN=(x,z,yaw,o)=>Pn(1142,x,z,yaw,null,Object.assign({col:'#EC407A',ges:'lambai',ex:'ketawa',hop:1},o||{}));
+ const PRS7=(x,z,y,ges,ex,o)=>Object.assign({i:150,pres:1,x,z,yaw:0,y,ges,ex},o||{});
+ const DRM7=(x,z,yaw,o)=>Pn(1030,x,z,yaw,null,Object.assign({col:'#5C6BC0',ges:'tunjuk',ex:'marah',gk:[[0,'tunjuk'],[.6,'semangat'],[1.2,'tunjuk'],[1.8,'semangat'],[2.4,'tunjuk']],hop:1},o||{}));
+ const CRW7=(n,f)=>CR.slice(0,n).map((p,k)=>Object.assign({},p,{ges:'diam',ex:'senyum',hop:0},f?f(p,k):{}));
+ const SZ7=SZ+9;
+ T0('h27-teriak',u=>({yaw:L(.08,-.04,u),pitch:.02,dist:L(2.0,1.55,sm(u)),tx:SX+.4,ty:1.42,tz:SZ7}),{props:GR20.concat([STS(.15)]),ppl:[DUK(SX+.4,SZ7,0)].concat(CRW7(18))},OFF,SIANG27);
+ T0('h27-ribut',u=>({yaw:L(-.12,.08,u),pitch:.08,dist:L(4.6,3.8,u),tx:SX,ty:BY+1.2,tz:FZ+.6}),{props:GR20.concat([STS(.15)]),ppl:[PRS7(SX,FZ+.9,BY,'garuk','kaget')].concat(DST_6(BKZ+.3,BY,'marah',{gk:null,ges:'tunjuk',hop:1}).slice(0,3).map((p,k)=>Object.assign(p,{x:SX-1.6+k*.8})),[DRM7(SX+1.6,BKZ+.3,PI*0,{y:BY}),Object.assign(MP('d2',SX+2.4,BKZ+.5,{ex:'marah'}),{y:BY,yaw:0})])},OFF,SIANG27);
+ T0('h27-komen',u=>({yaw:L(.3,.15,u),pitch:.04,dist:L(2.8,2.3,u),tx:SX+.4,ty:1.15,tz:SZ7}),{props:GR20.concat([STS(.15)]),ppl:[DUK(SX+.4,SZ7,0,{ges:'dada',ex:'ketawa'})].concat(CRW7(18))},OFF,SIANG27);
+ T0('h27-dewa',u=>({yaw:L(.25,.05,u),pitch:.1,dist:L(8,6.2,sm(u)),tx:SX,ty:BY+1,tz:FZ}),{props:GR20.concat([STS(.15)]),ppl:ROCK().map(p=>Object.assign(p,{ex:'kaget',gk:null,ges:'garuk'})).concat([PRS7(SX,FZ+1,BY,'garuk','kaget')])},OFF,SIANG27);
+ T0('h27-reality',u=>({yaw:L(PI-.25,PI-.1,u),pitch:.1,dist:L(6.2,5.2,u),tx:STX,ty:1.5,tz:STZ}),{props:GR20.concat([ST23()]),ppl:INSIDE().map(p=>Object.assign(p,{ex:'sedih',ges:'dagu',gk:null,ek:null}))},OFF,SORE27);
+ T0('h27-space',u=>({yaw:L(PI-.5,PI-.3,u),pitch:L(.2,.42,u),dist:L(11,13,sm(u)),tx:STX,ty:L(2,5,u),tz:STZ}),{props:GR20.concat([ST23(),SKY22]),ppl:INSIDE({ex:'groove'})},OFF,MALAM27);
+ T0('h27-drummer',u=>({yaw:L(PI-.25,PI-.08,u),pitch:.05,dist:L(2.6,2.1,sm(u)),tx:STX+2.4,ty:1.2,tz:STZ-4.8}),{props:GR20.concat([ST23()]),ppl:[DRM7(STX+2.4,STZ-4.8,PI)]},OFF,SORE27);
+ T0('h27-dance',u=>({yaw:L(.35,.15,u),pitch:.06,dist:L(4,3.4,u),tx:SX+.5,ty:BY+1.1,tz:FZ+.2}),{props:GR20.concat([STS(.15)]),ppl:DST_6(FZ,BY,'bingung',{gk:null,ges:'garuk',hop:0})},OFF,SIANG27);
+ T0('h27-sadar',u=>({yaw:.05,pitch:.03,dist:L(2.3,1.8,u),tx:SX,ty:BY+1.25,tz:FZ+.9}),{props:GR20.concat([STS(.15)]),ppl:[PRS7(SX,FZ+.9,BY,'dagu','bingung',{gk:[[0,'dagu'],[1.6,'tunjuk']]})]},OFF,SIANG27);
+ T0('h27-lawas',u=>({yaw:L(.2,.05,u),pitch:.03,dist:L(2.3,1.9,u),tx:SX-3,ty:1.15,tz:SZ7}),{props:GR20.concat([STS(.15)]),ppl:[Pn(1143,SX-3,SZ7,0,null,{col:'#8D6E63',ges:'dada',ex:'senyum'})]},OFF,SORE27);
+ T0('h27-aneh',u=>({yaw:L(-.2,-.05,u),pitch:.03,dist:L(2.3,1.9,u),tx:SX+3,ty:1.15,tz:SZ7}),{props:GR20.concat([STS(.15)]),ppl:[Pn(1144,SX+3,SZ7,0,null,{col:'#7E57C2',ges:'junjung',ex:'ketawa',hop:1,gk:[[0,'junjung'],[.4,'tari'],[.8,'junjung'],[1.2,'tari']]})]},OFF,SORE27);
+ T0('h27-kapan',u=>({yaw:L(.15,0,u),pitch:.03,dist:L(2.3,1.9,u),tx:SX,ty:1.15,tz:SZ7+2}),{props:GR20.concat([STS(.15)]),ppl:[Pn(1145,SX,SZ7+2,0,null,{col:'#78909C',ges:'pinggang',ex:'bengong'})]},OFF,SORE27);
+ T0('h27-naik',u=>({yaw:L(-.3,.1,u),pitch:.1,dist:L(9,7.2,sm(u)),tx:SX,ty:BY+1,tz:FZ}),{props:GR20.concat([STS(1)]),ppl:[DUK(SX-1.2,FZ+.4,0,{ges:'lambai',ex:'semangat'}),PAT(SX,FZ+.4,0),SAN(SX+1.2,FZ+.4,0),PRS7(SX+2.6,FZ+.6,BY,'tepuk','ketawa')].map(p=>Object.assign(p,{y:BY})).concat(CRW7(28,(p,k)=>({ges:'tepuk',ex:'semangat',hop:1})))},OFF,SORE27);
+ T0('h27-tiga',u=>({yaw:L(.12,-.08,u),pitch:.04,dist:L(3.8,3.2,u),tx:SX,ty:BY+1.15,tz:FZ+.4}),{props:GR20.concat([STS(1)]),ppl:[DUK(SX-1.2,FZ+.4,0,{ges:'lambai',ex:'semangat'}),PAT(SX,FZ+.4,0),SAN(SX+1.2,FZ+.4,0)].map(p=>Object.assign(p,{y:BY}))},OFF,SORE27);
+ T0('h27-sanesha',u=>({yaw:L(-.2,-.05,u),pitch:.03,dist:L(2.3,1.9,u),tx:SX+1.2,ty:BY+1.15,tz:FZ+.4}),{props:GR20.concat([STS(1)]),ppl:[SAN(SX+1.2,FZ+.4,0,{ges:'tunjuk',ex:'semangat',y:BY})]},OFF,SORE27);
+ T0('h27-segel',u=>({yaw:L(PI-.45,PI-.3,u),pitch:L(.1,.32,u),dist:L(12,14,sm(u)),tx:STX,ty:L(2.2,4.2,u),tz:STZ-1}),{props:GR20.concat([ST23()]),ppl:INSIDE({ex:'groove'})},OFF,SORE27);
+ T0('h27-pilih',u=>({yaw:L(PI-.2,PI-.05,u),pitch:.1,dist:L(6.2,5,u),tx:STX,ty:1.5,tz:STZ}),{props:GR20.concat([ST23()]),ppl:INSIDE().map(p=>Object.assign(p,{ges:'dagu',ex:'bingung',gk:null,ek:null}))},OFF,SORE27);
+ T0('h27-cta',u=>({yaw:L(.3,.1,u),pitch:.1,dist:L(10,8,u),tx:SX,ty:2,tz:SZ+1.5}),{props:GR20.concat([STS(1)]),ppl:ROCK().concat([DUK(SX-1.2,SZ+3.2,0,{ges:'lambai',ex:'semangat'}),PAT(SX,SZ+3.2,0),SAN(SX+1.2,SZ+3.2,0)],CRF(26))},OFF,SORE27);
  // COVER HARI 21: band + President di layar hijau
  T0('h21-cov-band',u=>({yaw:.0,pitch:-.02,dist:3.9,tx:CVX,ty:.95,tz:CVZ}),{props:GREEN,ppl:[Object.assign(MP('v1',CVX,CVZ+.5,{ex:'teriak'}),{y:0}),Object.assign(MP('g',CVX-.75,CVZ-.2,{ex:'teriak'}),{y:0,yaw:.3}),Object.assign(MP('b2',CVX+.75,CVZ-.2,{ex:'groove'}),{y:0,yaw:-.3})]},OFF,{jam:12.5,ruin:null});
  T0('h21-cov-pres',u=>({yaw:.0,pitch:.02,dist:1.55,tx:CVX,ty:1.3,tz:CVZ}),{props:GREEN},PR('h21-cov-pres',[[0,CVX,CVZ,0,0]],{ex:[[0,'bingung']],ges:[[0,'garuk']]}),{jam:12.5,ruin:null});
