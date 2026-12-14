@@ -1094,7 +1094,7 @@ SHOTS['distrik-musik']={f:u=>({yaw:.45+L(-.1,.1,u),pitch:.5,dist:L(32,24,E(u)),t
  const DRM7=(x,z,yaw,o)=>Pn(1030,x,z,yaw,null,Object.assign({col:'#5C6BC0',ges:'tunjuk',ex:'marah',gk:[[0,'tunjuk'],[.6,'semangat'],[1.2,'tunjuk'],[1.8,'semangat'],[2.4,'tunjuk']],hop:1},o||{}));
  const CRW7=(n,f)=>CR.slice(0,n).map((p,k)=>Object.assign({},p,{ges:'diam',ex:'senyum',hop:0},f?f(p,k):{}));
  const SZ7=SZ+9;
- T0('h27-teriak',u=>({yaw:L(.08,-.04,u),pitch:.02,dist:L(2.0,1.55,sm(u)),tx:SX+.4,ty:1.42,tz:SZ7}),{props:GR20.concat([STS(.15)]),ppl:[DUK(SX+.4,SZ7,0)].concat(CRW7(18))},OFF,SIANG27);
+ T0('h27-teriak',u=>({yaw:L(.12,-.02,u),pitch:.04,dist:L(1.85,1.3,sm(u)),tx:SX+.4,ty:.8,tz:SZ7}),{props:GR20.concat([STS(.15)]),ppl:[DUK(SX+.4,SZ7,0)].concat(CRW7(18))},OFF,SIANG27);
  T0('h27-ribut',u=>({yaw:L(-.12,.08,u),pitch:.08,dist:L(4.6,3.8,u),tx:SX,ty:BY+1.2,tz:FZ+.6}),{props:GR20.concat([STS(.15)]),ppl:[PRS7(SX,FZ+.9,BY,'garuk','kaget')].concat(DST_6(BKZ+.3,BY,'marah',{gk:null,ges:'tunjuk',hop:1}).slice(0,3).map((p,k)=>Object.assign(p,{x:SX-1.6+k*.8})),[DRM7(SX+1.6,BKZ+.3,PI*0,{y:BY}),Object.assign(MP('d2',SX+2.4,BKZ+.5,{ex:'marah'}),{y:BY,yaw:0})])},OFF,SIANG27);
  T0('h27-komen',u=>({yaw:L(.3,.15,u),pitch:.04,dist:L(2.8,2.3,u),tx:SX+.4,ty:1.15,tz:SZ7}),{props:GR20.concat([STS(.15)]),ppl:[DUK(SX+.4,SZ7,0,{ges:'dada',ex:'ketawa'})].concat(CRW7(18))},OFF,SIANG27);
  T0('h27-dewa',u=>({yaw:L(.25,.05,u),pitch:.1,dist:L(8,6.2,sm(u)),tx:SX,ty:BY+1,tz:FZ}),{props:GR20.concat([STS(.15)]),ppl:ROCK().map(p=>Object.assign(p,{ex:'kaget',gk:null,ges:'garuk'})).concat([PRS7(SX,FZ+1,BY,'garuk','kaget')])},OFF,SIANG27);

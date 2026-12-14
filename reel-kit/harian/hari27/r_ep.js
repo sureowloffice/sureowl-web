@@ -1,7 +1,7 @@
   const NW=window.P.NW;const WT=(NW.ig||0)+(NW.tt||0);const G=window.P.SG;
   window.__SY=1360;
   if(t>=3)badgeHari(t,0);wargaPill(t,0);handle(t);
-  if(IN('teriak')){balloon(t,.1,B('teriak'),['PAK!','LAGU PERTAMANYA','AKU MILIKMU AJA!'],W/2,560,'ig','dukon_buts',-.2)}
+  if(IN('teriak')){balloon(t,.1,B('teriak'),['PAK!','LAGU PERTAMANYA','AKU MILIKMU AJA!'],W/2,330,'ig','dukon_buts',-.05)}
   if(IN('ribut')){glowTitle(t,A('ribut')+.05,B('ribut'),'LAGU PERTAMA REBUTAN!',330,'#FFFFFF','#FFD23F',96);boom(t,A('ribut')+.5,B('ribut'),'RIBUT!',W*.72,H*.47,'#FF5FA2',.12);for(let k=0;k<3;k++){const d=((t-A('ribut'))*1.5+k/3)%1;x.save();x.globalAlpha=Math.sin(d*Math.PI);x.font='90px serif';x.fillText('💢',W*(.2+k*.25),H*(.42-d*.06));x.restore()}}
   if(IN('komen')){komenS(t,A('komen')+.05,B('komen'),'dukon_buts','lagu:aku milik mu',560,2,'ig');if(t>A('komen')+.6)pillTxt('❤️ 2 LIKE · TERBANYAK',W/2,820,52,'#E53935','#fff',popS(t,A('komen')+.6),.02)}
   if(IN('dewa')){songCard(t,A('dewa')+.05,B('dewa'),'AKU MILIKMU','Dewa 19 · Format Masa Depan (1994)',G[5]-.1,560)}
