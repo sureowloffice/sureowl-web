@@ -131,8 +131,9 @@ function __bassDraw(r,L,Wm,t,play){const NC={cast:false};const bpm=r.__gv||100,b
   D(G.sph,Wm(__seg(S,E,.09)),L.arm,NC);D(G.sph,Wm(M.chain(M.T(E[0],E[1],E[2]),M.S(.08,.08,.08))),L.arm,NC);D(G.sph,Wm(__seg(E,T2,.08)),L.arm,NC);D(G.sph,Wm(M.chain(M.T(T2[0],T2[1],T2[2]),M.S(.075,.08,.07))),L.skin,NC)}}
 
 const __DANCE=[{R:{a:.3,f:2.9,e:.1},L:{a:.3,f:2.9,e:.1}},{R:{a:.1,f:1.5,e:0},L:{a:.15,f:.2,e:1.9}},{R:{a:.15,f:.2,e:1.9},L:{a:.1,f:1.5,e:0}},{R:{a:1.5,f:0,e:0},L:{a:1.5,f:0,e:0}},{R:{a:.3,f:2.8,e:.1},L:{a:.25,f:-.45,e:.2}},{R:{a:.25,f:-.45,e:.2},L:{a:.3,f:2.8,e:.1}},{R:{a:.6,f:2.0,e:.9},L:{a:.6,f:2.0,e:.9}},{R:{a:.7,f:-.3,e:1.9},L:{a:.7,f:-.3,e:1.9}}];
+const __OSC={diam:{a:[.05,1.7],e:[.08,1.3]},tunjuk:{f:[.22,7,.2],e:[.15,7,.2]},semangat:{a:[.16,8.5],z:[.12,8.5]},garuk:{e:[.35,15,0],f:[.1,15,0]},dagu:{e:[.1,2.4,.3]},dada:{f:[.08,3,0]},mic:{f:[.06,4,.3]},angkat:{a:[.12,5,.2],z:[.1,5,.2]},pinggang:{a:[.04,1.5]},kasih:{f:[.1,3,.2]},bingung:{e:[.18,2.2],a:[.08,2.2]},junjung:{f:[.18,6],e:[.12,6]},dorong:{f:[.15,4]},tari:{a:[.5,6],z:[.4,6],f:[.3,3]},lambai:{}};
 function __arms(r,L,Wm,t,sw){const H=window.__HERO,me=H&&r.u&&r.u.toLowerCase()===H.u,TT=me?(H.T||0):t;const NC={cast:false};if(!me&&r.__ges==='hit'){__hit(r,L,Wm,t);return}if(!me&&r.__ges&&/^(bass|kibor|drumkit|rebana|talempong)0?$/.test(r.__ges)){const pl=!r.__ges.endsWith('0');if(r.__ges.startsWith('rebana'))__rebana(r,L,Wm,t,pl);else if(r.__ges.startsWith('talempong'))__talempong(r,L,Wm,t,pl);else if(r.__ges.startsWith('kibor'))__kibor(r,L,Wm,t,pl);else if(r.__ges.startsWith('drumkit'))__drumkit(r,L,Wm,t,pl);else if(r.__hold==='gitarE')__gitarE(r,L,Wm,t,pl);else __bassDraw(r,L,Wm,t,pl);return}
- let A=__GS.diam,B=__GS.diam,f=1;if((!me||!H.ges)&&r.__ges){A=B=__GS[r.__ges]||__GS.diam}
+ let A=__GS.diam,B=__GS.diam,f=1;if((!me||!H.ges)&&r.__ges){const gn=r.__ges;if(r.__gC!==gn){r.__gPv=r.__gC||gn;r.__gC=gn;r.__gTt=t}const q=Math.min(1,(t-(r.__gTt||0))/.32);B=__GS[gn]||__GS.diam;A=q<1?(__GS[r.__gPv]||__GS.diam):B;f=q*q*(3-2*q)}
  if(!me&&r.__ges==='dance'){const P=__DANCE;const bp=t*(r.__gv||118)/60;const k=Math.floor(bp)%P.length;A=P[(k+P.length-1)%P.length];B=P[k];const q=Math.min(1,(bp%1)/.22);f=q*q*(3-2*q)}
  const K3=window.__K3;if(!me&&!r.__ges&&K3&&K3.crowd&&K3.crowd.argue&&sw===0&&r.u&&r.u.startsWith('warga')){const i=Math.round((r.ph||0)/1.7);const g=['semangat','tunjuk','pinggang','tunjuk'][(i+Math.floor(t*1.2+i*.4))%4];A=B=__GS[g];r.__ex=i%2?'marah':'teriak';
   const P0=Wm(M.T(0,2.55,0));const sl=K3.say||[];
@@ -140,7 +141,7 @@ function __arms(r,L,Wm,t,sw){const H=window.__HERO,me=H&&r.u&&r.u.toLowerCase()=
   else if(i<14&&Math.floor(t*.8+i*.37)%2==0)__bb(P0[12],P0[13],P0[14],['RUMAH!','GEDUNG!','RUMAH DULU!','GEDUNG!!'][i%4],.55,'#FFFFFF')}
  else if(!me&&!r.__ges)r.__ex=null;if(me&&H.ges){let i=-1;for(let k=0;k<H.ges.length;k++)if(TT>=H.ges[k][0])i=k;
   if(i>=0){B=__GS[H.ges[i][1]]||__GS.diam;A=i>0?(__GS[H.ges[i-1][1]]||__GS.diam):(H.ges[0][0]<=0?B:__GS.diam);const q=Math.min(1,(TT-H.ges[i][0])/.3);f=q*q*(3-2*q)}}
- for(const s of [-1,1]){const a=s>0?A.R:A.L,b=s>0?B.R:B.L;const g=k=>(a[k]||0)+((b[k]||0)-(a[k]||0))*f;const bb=f>.5?b:a;
+ for(const s of [-1,1]){const a=s>0?A.R:A.L,b=s>0?B.R:B.L;const OS=__OSC[r.__ges]||__OSC.diam,php=(r.ph||0)+(s>0?0:1.3);const g=k=>(a[k]||0)+((b[k]||0)-(a[k]||0))*f+(OS[k]?OS[k][0]*Math.sin(t*OS[k][1]+php)*(OS[k].length>2&&s<0?OS[k][2]:1):0);const bb=f>.5?b:a;
   if(me)r.__hold=H.hold||null;const wv=bb.wv?Math.sin(t*9)*.4:bb.cl?Math.sin(t*14+(r.ph||0))*.25*s:bb.st?Math.sin(t*11+(r.ph||0))*.22:0;const hp=bb.hm?Math.sin((t*(r.__sp||1)*4.5+(r.ph||0))*6.283):0;const hs=hp>0?hp:hp*.35;const sh=M.chain(M.T(s*.36,.88,0),M.RZ(s*g('a')),M.RX(-g('f')-s*sw*.8-hs*.55));
   D(G.sph,Wm(M.chain(sh,M.T(0,-.12,0),M.S(.09,.15,.09))),L.arm,NC);
   const el=M.chain(sh,M.T(0,-.24,0),M.RZ(s*(g('z')+wv)),M.RX(-g('e')-hs*.5));
@@ -223,6 +224,33 @@ function __bbTex(txt,bg){const C=window.__BBT||(window.__BBT={});const k=txt+bg;
  return C[k]=texFromCanvas(cv)}
 function __bb(px,py,pz,txt,sz,bg){const c=window.__CAMO;const yw=c?c.yaw:0;const tg=txt[0]=='@'&&window.__NT=='D';const TX=__bbTex(txt,bg||'#FFFFFF');const hh=sz*.2;D(G.box,M.chain(M.T(px,py+(tg?sz*.12:0),pz),M.RY(yw),M.S(tg?hh*(TX.__ar||4):sz,tg?hh:sz/2,.0005)),'#FFFFFF',{tex:TX,em:1,cast:false})}
 
+
+// ===== lapisan akting: badan & kepala ikut ekspresi/gestur (HARI 28+) =====
+function __act(R,p,P,t){const ph=(p.i||0)*1.731,ex=R.__ex||'',g=R.__ges||'diam';if(R.__exP!==ex){R.__exP=ex;R.__exT=t}if(R.__gP2!==g){R.__gP2=g;R.__gT2=t}const de=t-(R.__exT||0),dg=t-(R.__gT2||0);const S=Math.sin;
+ let rx=0,rz=0,ry=0,b=0,hx=0,hz=0,hy=0;
+ // napas & lirik pelan untuk semua
+ b+=.012*S(t*2.1+ph);ry+=.05*S(t*.7+ph);hy+=.16*S(t*.45+ph*.7);hx+=.05*S(t*1.3+ph);hz+=.04*S(t*.8+ph*1.3);
+ // tiap ganti gestur: badan sedikit "masuk" ke gerakan
+ if(dg<.35){const q=1-dg/.35;b+=.04*q*S(dg*18);rx+=.06*q}
+ const E={teriak:1,marah:1}[ex];
+ if(E){rx+=.13+.03*S(t*21+ph);hx+=.12*Math.abs(S(t*6.5+ph));rz+=.04*S(t*11+ph);b+=.02*Math.abs(S(t*13+ph))}
+ if(ex==='ketawa'){b+=.045*Math.abs(S(t*9+ph));hx+=-.16+.1*S(t*9+ph);rz+=.07*S(t*4.5+ph);rx+=-.05}
+ if(ex==='semangat'){b+=.05*Math.abs(S(t*7+ph));rz+=.06*S(t*3.5+ph);hx+=.08*S(t*7+ph)}
+ if(ex==='senyum'){rz+=.035*S(t*1.6+ph);hz+=.08*S(t*1.1+ph)}
+ if(ex==='kaget'){const k=Math.exp(-de*4);rx+=-.22*k-.04;b+=.12*k*Math.max(0,S(de*14));hx+=-.18*k-.05;hz+=.06*S(t*3+ph)}
+ if(ex==='sedih'){rx+=.12;hx+=.32+.03*S(t*1.2+ph);b+=-.02;hy*=.4}
+ if(ex==='bingung'||g==='garuk'||g==='dagu'){hz+=.24*S(t*1.4+ph);hy+=.2*S(t*.8+ph);rz+=.03*S(t*1.4+ph)}
+ if(ex==='bengong'){hz+=.18;hx+=.06;hy*=.2;ry*=.3}
+ if(ex==='merem'||g==='tidur'){hx+=.36+.12*Math.max(0,S(t*1.1+ph));rx+=.06;hy*=.2}
+ if(ex==='groove'||g==='tari'){hx+=.13*S(t*8+ph);rz+=.07*S(t*4+ph);b+=.03*Math.abs(S(t*8+ph))}
+ if(ex==='nyanyi'){hx+=-.1+.06*S(t*5+ph);hz+=.08*S(t*2.4+ph)}
+ if(g==='tunjuk'||g==='pencet'){rx+=.06;hx+=.06*Math.abs(S(t*7+ph))}
+ if(g==='lambai'){rz+=.05*S(t*9);hz+=.08*S(t*4.5)}
+ if(g==='mic'||P.talk){hx+=.08*Math.abs(S(t*5.5+ph));hz+=.06*S(t*2.2+ph);hy+=.12*S(t*1.1+ph)}
+ if(g==='pinggang'){rz+=.05*S(t*1.2+ph);hz+=-.12}
+ if(g==='dada'){rx+=-.05;hx+=-.06+.05*S(t*3)}
+ if(g==='junjung'||g==='angkat'){b+=.03*Math.abs(S(t*6+ph))}
+ R.__hrx=hx;R.__hrz=hz;R.__hry=hy;return {rx,rz,ry,b}}
 // orang yang diatur satu per satu: {i,x,z,yaw,ges,ex,role,hold,lama,mv,y,bb,bbz,bbc,t0,t1}
 function __pplF(K,T,t,man,REC){for(const p of K.ppl){if(p.t0!=null&&T<p.t0)continue;if(p.t1!=null&&T>p.t1)continue;if(p.owl){__owlSil(p,T,t);continue}const R=REC(p.i);
  if(p.lama&&!R.__lm){R.col=['#8C8577','#7E7466','#958A78','#6F6A60'][p.i%4];R.__lm=1;R._Lk=null}if(p.col&&R.col!==p.col){R.col=p.col;R._Lk=null}
@@ -232,7 +260,7 @@ function __pplF(K,T,t,man,REC){for(const p of K.ppl){if(p.t0!=null&&T<p.t0)conti
   else{const u=Math.min(1,(T-o.t1)/(p.dw||.35));const tg=p.to||[ox,oz];x=ox+(tg[0]-ox)*u;z=oz+(tg[1]-oz)*u;p.__mv=u<1;P=u<1?Object.assign({},p,{yaw:Math.atan2(tg[0]-ox,tg[1]-oz)}):Object.assign({},p,p.end||{})}
   R.__ges=P.ges||'diam';R.__ex=P.ex||null}
  else if(p.to){const u=Math.min(1,Math.max(0,(T-(p.tw||0))/(p.dw||2)));x=p.x+(p.to[0]-p.x)*u;z=p.z+(p.to[1]-p.z)*u;p.__mv=u<1}
- const bob=(p.__mv?Math.abs(Math.sin(t*9+p.i))*.06:0)+(P.y||0)+(P.hop?Math.abs(Math.sin(t*8+p.i))*.12:0)+(P.lie?.16:0);window.__MRX=P.lie?-Math.PI/2:(P.bend||0)+(p.gv&&(R.__ges==='bass'||R.__ges==='kibor')?.07*Math.pow(Math.abs(Math.sin(Math.PI*(t*p.gv/60))),3):0);window.__MS=p.ms||1;man(p.i,x,z,P.yaw||0,!!p.__mv,bob+(p.y||0),false);window.__MRX=0;window.__MS=1;
+ const bob=(p.__mv?Math.abs(Math.sin(t*9+p.i))*.06:0)+(P.y||0)+(P.hop?Math.abs(Math.sin(t*8+p.i))*.12:0)+(P.lie?.16:0);window.__MRX=P.lie?-Math.PI/2:(P.bend||0)+(p.gv&&(R.__ges==='bass'||R.__ges==='kibor')?.07*Math.pow(Math.abs(Math.sin(Math.PI*(t*p.gv/60))),3):0);window.__MS=p.ms||1;const AC=(p.noact||P.lie)?null:__act(R,p,P,t);if(AC){window.__MRX+=AC.rx;window.__MRZ=AC.rz;window.__MRY=AC.ry}man(p.i,x,z,P.yaw||0,!!p.__mv,bob+(p.y||0)+(AC?AC.b:0),false);window.__MRX=0;window.__MRZ=0;window.__MRY=0;window.__MS=1;
  if(p.lama&&window.__CINE){for(let k=0;k<3;k++){const q=((t*.6+k*.33+p.i*.1)%1);D(G.sph,M.chain(M.T(x+(k-1)*.12,.15+q*.5,z),M.S(.06+q*.1,.06+q*.1,.06+q*.1)),'#BFAF92',{alpha:.35*(1-q),cast:false})}}
  if(p.beret&&(p.beretT==null||T>=p.beretT)){const hy=bob+(p.hy||1.0);D(G.sphHi,M.chain(M.T(x,hy+.02,z),M.RY(P.yaw||0),M.RZ(-.25),M.T(.03,0,0),M.S(.24,.07,.22)),p.beret===1?'#C62828':p.beret);D(G.sphHi,M.chain(M.T(x,hy+.09,z),M.RY(P.yaw||0),M.S(.03,.04,.03)),'#7f1d1d')}
  if(p.helm&&(p.helmT==null||T>=p.helmT)){const hy=bob+(p.hy||1.0);D(G.sphHi,M.chain(M.T(x,hy,z),M.RY(P.yaw||0),M.S(.2,.13,.21)),'#FFC400');D(G.box,M.chain(M.T(x,hy-.01,z),M.RY(P.yaw||0),M.T(0,0,.08),M.S(.36,.025,.34)),'#F2B705')}
