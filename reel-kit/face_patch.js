@@ -23,6 +23,7 @@ function __face(r,L,Wm,t,near){const H=window.__HERO,me=H&&r.u&&r.u.toLowerCase(
  else if(RL==='kepsek'){for(const sx of [-1,1])D(G.sph,Wm(M.chain(M.T(sx*.17,1.33,.455),M.S(.11,.1,.012))),'#1A1A1A',{alpha:.85,cast:false});D(G.sph,Wm(M.chain(M.T(0,1.35,.46),M.S(.06,.015,.01))),'#1A1A1A',NC)}
  else if(RL==='dokter'){D(G.sph,Wm(M.chain(M.T(0,1.62,.4),M.S(.12,.12,.03))),'#E8EDF2',{em:.5,cast:false});D(G.sph,Wm(M.chain(M.T(0,1.62,.41),M.S(.04,.04,.02))),'#9AA3AD',NC);D(G.sphHi,Wm(M.chain(M.T(0,1.66,0),M.S(.52,.08,.5))),'#DDE3EA',NC)}
  if(!near||(me&&(r.__mo||0)>.05))return;
+ if((r.__talkA||0)>.06&&k!=='teriak'&&k!=='ketawa'&&k!=='nyanyi'){const a=Math.min(1,r.__talkA);D(G.sph,Wm(M.chain(M.T(0,1.12,.41),M.S(.045+.02*a,.012+.05*a,.025))),'#3A1A22',NC);if(a>.35)D(G.sph,Wm(M.chain(M.T(0,1.14+.012*a,.428),M.S(.038,.008,.008))),'#FFFFFF',NC);return}
  if(k==='nguap'){D(G.sph,Wm(M.chain(M.T(0,1.11,.41),M.S(.06,.085,.025))),'#3A1A22',NC);return}
  if(k==='teriak'||k==='sakit'){D(G.sph,Wm(M.chain(M.T(0,1.115,.41),M.S(.065,.04+.015*Math.abs(Math.sin(t*9+ph)),.025))),'#3A1A22',NC);D(G.sph,Wm(M.chain(M.T(0,1.145,.427),M.S(.05,.01,.01))),'#FFFFFF',NC);return}
  if(k==='kaget'){D(G.sph,Wm(M.chain(M.T(0,1.12,.41),M.S(.045,.055,.025))),'#3A1A22',NC);return}
@@ -246,6 +247,7 @@ function __act(R,p,P,t){const ph=(p.i||0)*1.731,ex=R.__ex||'',g=R.__ges||'diam';
  if(ex==='nyanyi'){hx+=-.1+.06*S(t*5+ph);hz+=.08*S(t*2.4+ph)}
  if(g==='tunjuk'||g==='pencet'){rx+=.06;hx+=.06*Math.abs(S(t*7+ph))}
  if(g==='lambai'){rz+=.05*S(t*9);hz+=.08*S(t*4.5)}
+ const TA=R.__talkA||0;if(TA>0){hx+=.07*TA+.03*S(t*7+ph)*TA;hz+=.05*S(t*2.3+ph)*TA;hy+=.1*S(t*1.2+ph)}
  if(g==='mic'||P.talk){hx+=.08*Math.abs(S(t*5.5+ph));hz+=.06*S(t*2.2+ph);hy+=.12*S(t*1.1+ph)}
  if(g==='pinggang'){rz+=.05*S(t*1.2+ph);hz+=-.12}
  if(g==='dada'){rx+=-.05;hx+=-.06+.05*S(t*3)}
@@ -254,7 +256,7 @@ function __act(R,p,P,t){const ph=(p.i||0)*1.731,ex=R.__ex||'',g=R.__ges||'diam';
 // orang yang diatur satu per satu: {i,x,z,yaw,ges,ex,role,hold,lama,mv,y,bb,bbz,bbc,t0,t1}
 function __pplF(K,T,t,man,REC){for(const p of K.ppl){if(p.t0!=null&&T<p.t0)continue;if(p.t1!=null&&T>p.t1)continue;if(p.owl){__owlSil(p,T,t);continue}const R=REC(p.i);
  if(p.lama&&!R.__lm){R.col=['#8C8577','#7E7466','#958A78','#6F6A60'][p.i%4];R.__lm=1;R._Lk=null}if(p.col&&R.col!==p.col){R.col=p.col;R._Lk=null}
- if(p.pres&&!R.own){R.own=1;R.u=(window.__HERO||{}).u;R._Lk=null}R.__ges=p.ges||'diam';R.__ex=p.ex||null;R.__role=p.role||null;R.__hold=p.hold||null;const KV=(A,d)=>{if(A==null)return d;if(typeof A=='number')return A;if(T<=A[0][0])return A[0][1];for(let k=1;k<A.length;k++)if(T<A[k][0]){const f=(T-A[k-1][0])/(A[k][0]-A[k-1][0]);return A[k-1][1]+(A[k][1]-A[k-1][1])*f}return A[A.length-1][1]};R.__ha=KV(p.ha,1);R.__hs=p.hs?KV(p.hs,6):6;R.__gc=p.gc||null;R.__gv=p.gv||0;R.__ht=p.ht||null;R.__ht2=p.ht2||null;if(p.gck){let g=p.gck[0][1];for(const q of p.gck)if(T>=q[0])g=q[1];R.__gc=g}if(p.gk){let g=p.gk[0][1];for(const q of p.gk)if(T>=q[0])g=q[1];R.__ges=g}if(p.hk){let g=p.hk[0][1];for(const q of p.hk)if(T>=q[0])g=q[1];R.__hold=g}if(p.ek){let g=p.ek[0][1];for(const q of p.ek)if(T>=q[0])g=q[1];R.__ex=g}
+ if(p.pres&&!R.own){R.own=1;R.u=(window.__HERO||{}).u;R._Lk=null}R.__ges=p.ges||'diam';R.__ex=p.ex||null;{const TK=window.__TALK;R.__talkA=0;if(TK&&(p.pres||p.talk)&&!p.mute){const gi=Math.floor((T+TK.off)*TK.fps);const v=TK.env[gi]||0;R.__talkA=v}}R.__role=p.role||null;R.__hold=p.hold||null;const KV=(A,d)=>{if(A==null)return d;if(typeof A=='number')return A;if(T<=A[0][0])return A[0][1];for(let k=1;k<A.length;k++)if(T<A[k][0]){const f=(T-A[k-1][0])/(A[k][0]-A[k-1][0]);return A[k-1][1]+(A[k][1]-A[k-1][1])*f}return A[A.length-1][1]};R.__ha=KV(p.ha,1);R.__hs=p.hs?KV(p.hs,6):6;R.__gc=p.gc||null;R.__gv=p.gv||0;R.__ht=p.ht||null;R.__ht2=p.ht2||null;if(p.gck){let g=p.gck[0][1];for(const q of p.gck)if(T>=q[0])g=q[1];R.__gc=g}if(p.gk){let g=p.gk[0][1];for(const q of p.gk)if(T>=q[0])g=q[1];R.__ges=g}if(p.hk){let g=p.hk[0][1];for(const q of p.hk)if(T>=q[0])g=q[1];R.__hold=g}if(p.ek){let g=p.ek[0][1];for(const q of p.ek)if(T>=q[0])g=q[1];R.__ex=g}
  let x=p.x,z=p.z;let P=p;if(p.orb){const o=p.orb,tt=Math.min(T,o.t1),an=o.a0+o.w*tt,ox=o.cx+o.r*Math.sin(an),oz=o.cz+o.r*Math.cos(an);
   if(T<o.t1){x=ox;z=oz;P=Object.assign({},p,{yaw:an+Math.PI/2*Math.sign(o.w),hop:0});p.__mv=true}
   else{const u=Math.min(1,(T-o.t1)/(p.dw||.35));const tg=p.to||[ox,oz];x=ox+(tg[0]-ox)*u;z=oz+(tg[1]-oz)*u;p.__mv=u<1;P=u<1?Object.assign({},p,{yaw:Math.atan2(tg[0]-ox,tg[1]-oz)}):Object.assign({},p,p.end||{})}
